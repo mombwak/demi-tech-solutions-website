@@ -5,16 +5,25 @@
 
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { PageView } from './types.ts';
+import { ENGINEERING_DIVISIONS } from './data/divisions.ts';
 import { getPageFromLocation, updateBrowserUrl } from './utils/navigation.ts';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
-import { CompanyIntro } from './components/CompanyIntro.tsx';
-import { CoreSolutions } from './components/CoreSolutions.tsx';
+import {
+  HomeDivisionsSection,
+  HomeSolutionsPreviewSection,
+  HomeFinalCtaSection,
+} from './components/HomeSections.tsx';
 import { WhyUs } from './components/WhyUs.tsx';
 import { ProjectsPortfolio } from './components/ProjectsPortfolio.tsx';
+import { EngineeringProcessSection } from './components/EngineeringProcessSection.tsx';
+import { MaintenanceSection } from './components/MaintenanceSection.tsx';
+import { ProjectEnquiryForm } from './components/ProjectEnquiryForm.tsx';
+import { ServicePageLayout } from './components/ServicePageLayout.tsx';
+import { IntegratedSolutionsPage } from './components/IntegratedSolutionsPage.tsx';
+import { CompanyIntro } from './components/CompanyIntro.tsx';
 import { ConsultationSection } from './components/ConsultationSection.tsx';
 import { TechnicianNetworkSection } from './components/TechnicianNetworkSection.tsx';
-import { IndustriesSection } from './components/IndustriesSection.tsx';
 import { AboutSection } from './components/AboutSection.tsx';
 import { InsightsSection } from './components/InsightsSection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
@@ -23,7 +32,7 @@ import { ProposalRequestSection } from './components/ProposalRequestSection.tsx'
 import { Footer } from './components/Footer.tsx';
 import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton.tsx';
 
-// Code-split heavy modals to drastically reduce initial bundle size and boost initial load speed
+// Code-split modals for fast initial load
 const ConsultationModal = lazy(() =>
   import('./components/ConsultationModal.tsx').then((m) => ({ default: m.ConsultationModal }))
 );
@@ -38,15 +47,24 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<PageView>(() => getPageFromLocation());
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [technicianModalOpen, setTechnicianModalOpen] = useState(false);
-  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [adminModalOpen, setAdminModalOpen] = useState(() => getPageFromLocation() === 'admin');
 
-  // Sync browser back/forward buttons, clean URLs, and deep links
+  // Ensure initial URL metadata & canonical tags match current route
+  useEffect(() => {
+    updateBrowserUrl(currentPage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync browser back/forward navigation & deep links
   useEffect(() => {
     const syncRoute = () => {
       const resolvedPage = getPageFromLocation();
       setCurrentPage(resolvedPage);
+      updateBrowserUrl(resolvedPage);
 
-      // Deep link to consultation modal if requested in URL
+      if (resolvedPage === 'admin') {
+        setAdminModalOpen(true);
+      }
       if (
         window.location.search.includes('consultation=open') ||
         window.location.hash === '#consultation'
@@ -66,12 +84,28 @@ export default function App() {
   const handleNavigate = (page: PageView) => {
     setCurrentPage(page);
     updateBrowserUrl(page);
+    if (page === 'admin') {
+      setAdminModalOpen(true);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const scrollToHomeEnquiry = () => {
+    if (currentPage !== 'home') {
+      handleNavigate('contact');
+      return;
+    }
+    const el = document.getElementById('home-project-enquiry');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const activeDivision = ENGINEERING_DIVISIONS.find((d) => d.page === currentPage);
+
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col font-sans antialiased selection:bg-black selection:text-white">
-      {/* Accessibility: Skip to Main Content Link for screen readers & keyboard navigation */}
+    <div className="min-h-screen bg-white text-neutral-900 flex flex-col font-sans antialiased selection:bg-[#0F766E] selection:text-white">
+      {/* Skip Link for Keyboard & Screen Reader Accessibility */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-black focus:text-white focus:text-xs focus:font-bold focus:shadow-xl focus:outline-none"
@@ -79,177 +113,132 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Sticky Architectural Header */}
+      {/* Header */}
       <Header
         currentPage={currentPage}
         onNavigate={handleNavigate}
         onOpenConsultation={() => setConsultationModalOpen(true)}
       />
 
-      {/* Main Content Area Routed by PageView with accessible landmark */}
+      {/* Main Content */}
       <main id="main-content" role="main" tabIndex={-1} className="flex-1 focus:outline-none">
-        {currentPage === 'home' && (
+        {(currentPage === 'home' || currentPage === 'admin') && (
           <>
             <Hero
               onOpenConsultation={() => setConsultationModalOpen(true)}
               onExploreSolutions={() => handleNavigate('solutions')}
+              onStartEnquiry={scrollToHomeEnquiry}
             />
-            <CompanyIntro
-              onLearnMore={() => handleNavigate('about')}
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <CoreSolutions
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <HomeDivisionsSection onNavigate={handleNavigate} />
+            <HomeSolutionsPreviewSection onNavigate={handleNavigate} />
             <WhyUs />
             <ProjectsPortfolio
+              compactHomeMode={true}
               onOpenConsultation={() => setConsultationModalOpen(true)}
+              onViewAllProjects={() => handleNavigate('projects')}
             />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
+            <EngineeringProcessSection />
+            <MaintenanceSection onStartProject={scrollToHomeEnquiry} />
+            <HomeFinalCtaSection
+              onStartProject={scrollToHomeEnquiry}
+              onOpenPaidConsultation={() => setConsultationModalOpen(true)}
             />
-            <TechnicianNetworkSection
-              onOpenApplication={() => setTechnicianModalOpen(true)}
-            />
-            <IndustriesSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <InsightsSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <section id="home-project-enquiry" className="py-16 sm:py-24 bg-neutral-100 border-b border-neutral-200">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <ProjectEnquiryForm
+                  id="homepage-enquiry"
+                  sourcePage="homepage"
+                  heading="Start Your Project or Request an Engineering Assessment"
+                  subheading="Share your facility location, selected divisions, and project stage. General enquiries are free of charge, or schedule a paid site assessment anytime."
+                  onOpenPaidConsultation={() => setConsultationModalOpen(true)}
+                />
+              </div>
+            </section>
           </>
+        )}
+
+        {/* Dedicated Engineering Division Landing Pages */}
+        {activeDivision && (
+          <ServicePageLayout
+            division={activeDivision}
+            onNavigate={handleNavigate}
+            onOpenConsultation={() => setConsultationModalOpen(true)}
+          />
+        )}
+
+        {/* Integrated Technology Solutions Hub (/solutions/) */}
+        {currentPage === 'solutions' && (
+          <IntegratedSolutionsPage
+            onNavigate={handleNavigate}
+            onOpenConsultation={() => setConsultationModalOpen(true)}
+          />
         )}
 
         {currentPage === 'about' && (
           <>
-            <AboutSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <AboutSection onOpenConsultation={() => setConsultationModalOpen(true)} />
             <CompanyIntro
               onLearnMore={() => handleNavigate('solutions')}
               onOpenConsultation={() => setConsultationModalOpen(true)}
             />
             <WhyUs />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-          </>
-        )}
-
-        {currentPage === 'solutions' && (
-          <>
-            <CoreSolutions
-              isStandalonePage={true}
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <IndustriesSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <EngineeringProcessSection />
+            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
           </>
         )}
 
         {currentPage === 'projects' && (
           <>
-            <ProjectsPortfolio
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <ProjectsPortfolio onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <EngineeringProcessSection />
+            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
           </>
         )}
 
         {currentPage === 'insights' && (
           <>
-            <InsightsSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <InsightsSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
           </>
         )}
 
         {currentPage === 'technician-network' && (
           <>
-            <TechnicianNetworkSection
-              onOpenApplication={() => setTechnicianModalOpen(true)}
-            />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <TechnicianNetworkSection onOpenApplication={() => setTechnicianModalOpen(true)} />
+            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
           </>
         )}
 
         {currentPage === 'investors' && (
           <>
-            <InvestorsSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <InvestorsSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
           </>
         )}
 
         {currentPage === 'proposals' && (
           <>
-            <ProposalRequestSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <ProposalRequestSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ConsultationSection onOpenConsultation={() => setConsultationModalOpen(true)} />
           </>
         )}
 
         {currentPage === 'contact' && (
           <>
-            <ContactSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
-            <ConsultationSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
-            />
+            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ConsultationSection onOpenConsultation={() => setConsultationModalOpen(true)} />
           </>
         )}
       </main>
 
-      {/* Corporate Architectural Footer */}
+      {/* Footer */}
       <Footer
         onNavigate={handleNavigate}
         onOpenConsultation={() => setConsultationModalOpen(true)}
         onOpenAdminPortal={() => setAdminModalOpen(true)}
       />
 
-      {/* Modals & Dialogs (Loaded on-demand to optimize speed) */}
+      {/* Lazy-Loaded Modals */}
       <Suspense fallback={null}>
         {consultationModalOpen && (
           <ConsultationModal
@@ -271,7 +260,7 @@ export default function App() {
         )}
       </Suspense>
 
-      {/* Floating WhatsApp Action */}
+      {/* Floating WhatsApp Direct Access */}
       <WhatsAppFloatingButton />
     </div>
   );

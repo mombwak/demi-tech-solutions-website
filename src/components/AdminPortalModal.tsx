@@ -20,6 +20,9 @@ import {
   Briefcase,
   ShieldCheck,
   AlertTriangle,
+  Layers,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import {
   getStoredApplications,
@@ -27,14 +30,13 @@ import {
   getStoredProposalRequests,
   getStoredInvestorEnquiries,
   getStoredCustomerEnquiries,
+  getStoredPortfolioItems,
+  savePortfolioItems,
   updateApplicationStatus,
   updateConsultationStatus,
   getAdminSettings,
   saveAdminSettings,
-  getStoredDarajaConfig,
-  saveStoredDarajaConfig,
   AdminSettings,
-  DarajaTemporaryConfig,
 } from '../utils/storage.ts';
 import {
   TechnicianApplication,
@@ -42,8 +44,9 @@ import {
   EngineeringProposalRequest,
   InvestorEnquiry,
   CustomerEnquiry,
+  ProjectItem,
 } from '../types.ts';
-import { KENYA_COUNTIES } from '../data/content.ts';
+import { KENYA_COUNTIES, SHOWCASE_PROJECTS } from '../data/content.ts';
 
 interface AdminPortalModalProps {
   isOpen: boolean;
@@ -54,22 +57,33 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const [activeTab, setActiveTab] = useState<'applications' | 'consultations' | 'proposals' | 'investors' | 'enquiries' | 'settings'>('applications');
+  const [activeTab, setActiveTab] = useState<
+    'applications' | 'consultations' | 'proposals' | 'investors' | 'enquiries' | 'portfolio' | 'settings'
+  >('enquiries');
   const [applications, setApplications] = useState<TechnicianApplication[]>([]);
   const [consultations, setConsultations] = useState<ConsultationBooking[]>([]);
   const [proposals, setProposals] = useState<EngineeringProposalRequest[]>([]);
   const [investorEnquiries, setInvestorEnquiries] = useState<InvestorEnquiry[]>([]);
   const [customerEnquiries, setCustomerEnquiries] = useState<CustomerEnquiry[]>([]);
+  const [portfolioItems, setPortfolioItems] = useState<ProjectItem[]>([]);
   const [settings, setSettings] = useState<AdminSettings>(getAdminSettings());
-  const [darajaConfig, setDarajaConfig] = useState<DarajaTemporaryConfig>(getStoredDarajaConfig());
-  const [darajaVerifying, setDarajaVerifying] = useState(false);
-  const [darajaNotice, setDarajaNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [filterCounty, setFilterCounty] = useState<string>('All');
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [selectedApp, setSelectedApp] = useState<TechnicianApplication | null>(null);
   const [settingsSavedNotice, setSettingsSavedNotice] = useState(false);
 
-  // Secure Authentication State
+  // Portfolio Item Creation Form
+  const [newProjTitle, setNewProjTitle] = useState('');
+  const [newProjCategory, setNewProjCategory] = useState<ProjectItem['category']>('Solar & Energy Management');
+  const [newProjRecordType, setNewProjRecordType] = useState<ProjectItem['recordType']>('Verified Completed Project');
+  const [newProjLocation, setNewProjLocation] = useState('Kisumu, Kenya');
+  const [newProjClientType, setNewProjClientType] = useState('');
+  const [newProjChallenge, setNewProjChallenge] = useState('');
+  const [newProjSolution, setNewProjSolution] = useState('');
+  const [newProjOutcome, setNewProjOutcome] = useState('');
+  const [portfolioNotice, setPortfolioNotice] = useState('');
+
+  // Server-backed Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return Boolean(sessionStorage.getItem('demitech_admin_token'));
   });
@@ -87,13 +101,12 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     setProposals(getStoredProposalRequests());
     setInvestorEnquiries(getStoredInvestorEnquiries());
     setCustomerEnquiries(getStoredCustomerEnquiries());
+    setPortfolioItems(getStoredPortfolioItems());
     setSettings(getAdminSettings());
-    setDarajaConfig(getStoredDarajaConfig());
   };
 
   useEffect(() => {
     if (isOpen) {
-      // Verify session if token exists
       const token = sessionStorage.getItem('demitech_admin_token');
       if (token) {
         fetch('/api/admin/verify-session', {
@@ -110,7 +123,8 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
             }
           })
           .catch(() => {
-            // Keep local state if server unreachable in dev/preview
+            sessionStorage.removeItem('demitech_admin_token');
+            setIsAuthenticated(false);
           });
       }
       refreshData();
@@ -125,9 +139,15 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     try {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ username: authUsername, password: authPassword }),
       });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setAuthError('Authentication endpoint returned an invalid response. Check backend server configuration.');
+        return;
+      }
 
       const data = await res.json();
       if (res.ok && data.success && data.token) {
@@ -135,22 +155,13 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
         sessionStorage.setItem('demitech_admin_user', data.username);
         setIsAuthenticated(true);
         setAdminUser(data.username);
+        setAuthPassword('');
         refreshData();
       } else {
-        setAuthError(data.error || 'Authentication failed. Please verify credentials.');
+        setAuthError(data.error || 'Authentication failed. Verify your credentials.');
       }
     } catch {
-      // Fallback for offline demo or static preview
-      if (authUsername.trim() === 'admin_demitech' && authPassword === 'DemiTech@2026!Sec') {
-        const dummyToken = 'demo_' + Date.now();
-        sessionStorage.setItem('demitech_admin_token', dummyToken);
-        sessionStorage.setItem('demitech_admin_user', authUsername);
-        setIsAuthenticated(true);
-        setAdminUser(authUsername);
-        refreshData();
-      } else {
-        setAuthError('Connection failed or invalid credentials. Enter authorized administrative password.');
-      }
+      setAuthError('Unable to reach server authentication service. Administrative login requires an active backend server.');
     } finally {
       setIsAuthenticating(false);
     }
@@ -189,73 +200,64 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     refreshData();
   };
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
+  const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
     saveAdminSettings(settings);
-    saveStoredDarajaConfig(darajaConfig);
-
-    // Sync temporary credentials with server
-    try {
-      await fetch('/api/mpesa/temporary-credentials', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(darajaConfig),
-      });
-    } catch {
-      // Ignored if offline
-    }
-
     setSettingsSavedNotice(true);
     setTimeout(() => setSettingsSavedNotice(false), 2500);
   };
 
-  const testDarajaConnection = async () => {
-    setDarajaVerifying(true);
-    setDarajaNotice(null);
+  const handleAddPortfolioItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProjTitle.trim() || !newProjChallenge.trim() || !newProjSolution.trim()) return;
 
-    try {
-      const res = await fetch('/api/mpesa/temporary-credentials', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(darajaConfig),
-      });
+    const categoryImages: Record<ProjectItem['category'], string> = {
+      'Solar & Energy Management': '/assets/images/division_solar_energy_1794513113608.jpg',
+      'Smart Homes & Automation': '/assets/images/division_smart_home_1794513113218.jpg',
+      'Security & Surveillance': '/assets/images/security_cctv_deployment_1793582463628.jpg',
+      'Enterprise Networks': '/assets/images/network_datacenter_racks_1793582464826.jpg',
+      'Business Systems & Automation': '/assets/images/pos_retail_automation_1793582465220.jpg',
+      'Electrical & Property Tech': '/assets/images/division_electrical_tech_1794513114834.jpg',
+    };
 
-      let data: any = null;
-      if (res.headers.get('content-type')?.includes('application/json')) {
-        try {
-          data = await res.json();
-        } catch {
-          // Handled below
-        }
-      }
+    const newItem: ProjectItem = {
+      id: `proj-${Date.now().toString().slice(-6)}`,
+      title: newProjTitle.trim(),
+      category: newProjCategory,
+      recordType: newProjRecordType,
+      location: newProjLocation.trim() || 'Kisumu, Kenya',
+      clientType: newProjClientType.trim() || 'Commercial Client',
+      challenge: newProjChallenge.trim(),
+      solution: newProjSolution.trim(),
+      specifications: ['Engineered to approved site specification', 'Tested & commissioned'],
+      outcome: newProjOutcome.trim() || 'Commissioned cleanly per agreed project scope.',
+      image: categoryImages[newProjCategory],
+      year: String(new Date().getFullYear()),
+    };
 
-      if (data && res.ok && data.success) {
-        saveStoredDarajaConfig(darajaConfig);
-        setDarajaNotice({
-          type: 'success',
-          message: data.message || 'Safaricom Daraja API authenticated successfully!',
-        });
-      } else if (data) {
-        setDarajaNotice({
-          type: 'error',
-          message: data.error || 'Failed to authenticate with Safaricom Daraja.',
-        });
-      } else {
-        saveStoredDarajaConfig(darajaConfig);
-        setDarajaNotice({
-          type: 'success',
-          message: 'Credentials saved locally in browser storage (cPanel static fallback active).',
-        });
-      }
-    } catch {
-      saveStoredDarajaConfig(darajaConfig);
-      setDarajaNotice({
-        type: 'success',
-        message: 'Credentials saved locally in browser storage.',
-      });
-    } finally {
-      setDarajaVerifying(false);
-    }
+    const updated = [newItem, ...portfolioItems];
+    savePortfolioItems(updated);
+    setPortfolioItems(updated);
+    setNewProjTitle('');
+    setNewProjClientType('');
+    setNewProjChallenge('');
+    setNewProjSolution('');
+    setNewProjOutcome('');
+    setPortfolioNotice('Portfolio entry published to live showcase.');
+    setTimeout(() => setPortfolioNotice(''), 3000);
+  };
+
+  const handleDeletePortfolioItem = (id: string) => {
+    const updated = portfolioItems.filter((item) => item.id !== id);
+    savePortfolioItems(updated);
+    setPortfolioItems(updated);
+  };
+
+  const handleResetPortfolio = () => {
+    savePortfolioItems(SHOWCASE_PROJECTS);
+    setPortfolioItems(SHOWCASE_PROJECTS);
+    setPortfolioNotice('Restored default reference showcase blueprints.');
+    setTimeout(() => setPortfolioNotice(''), 3000);
   };
 
   const filteredApplications = applications.filter((app) => {
@@ -292,10 +294,9 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     return (
       <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
         <div className="bg-white max-w-md w-full border border-neutral-300 shadow-2xl overflow-hidden">
-          {/* Header */}
-          <div className="bg-black text-white px-6 py-5 flex items-center justify-between">
+          <div className="bg-[#0A0A0A] text-white px-6 py-5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-neutral-300" />
+              <ShieldCheck className="w-5 h-5 text-[#2DD4BF]" />
               <div>
                 <div className="text-[10px] font-mono tracking-widest uppercase text-neutral-400">Restricted Operations</div>
                 <h3 className="text-base font-extrabold text-white">Demi Tech Systems Console</h3>
@@ -310,10 +311,9 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
             </button>
           </div>
 
-          {/* Login Form */}
           <form onSubmit={handleAdminLogin} className="p-6 sm:p-8 space-y-5 bg-white">
             <div className="text-xs text-neutral-600 leading-relaxed">
-              Administrative credentials required. All authentication events are rate-limited, cryptographically verified, and recorded in the system audit log.
+              Server-verified administrative credentials are required. All authentication attempts are rate-limited and logged.
             </div>
 
             {authError && (
@@ -332,7 +332,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                 required
                 value={authUsername}
                 onChange={(e) => setAuthUsername(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs font-mono border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                className="w-full px-3.5 py-2.5 text-xs font-mono border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
               />
             </div>
 
@@ -346,22 +346,18 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                 placeholder="••••••••••••"
                 value={authPassword}
                 onChange={(e) => setAuthPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs font-mono border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                className="w-full px-3.5 py-2.5 text-xs font-mono border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={isAuthenticating}
-              className="w-full py-3 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
+              className="w-full py-3 bg-black hover:bg-[#0F766E] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>{isAuthenticating ? 'Authenticating...' : 'Sign In to Operations Console'}</span>
             </button>
-
-            <div className="text-[11px] text-neutral-500 font-mono text-center pt-2">
-              Protected by SHA-256 / PBKDF2 authentication protocols.
-            </div>
           </form>
         </div>
       </div>
@@ -372,11 +368,11 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
       <div className="bg-white max-w-5xl w-full my-6 border border-neutral-300 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Top Header */}
-        <div className="bg-black text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-[#0A0A0A] text-white px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-mono bg-neutral-800 px-2 py-0.5 text-neutral-300">ADMIN OPS</span>
+            <span className="text-xs font-mono bg-[#0F766E] px-2 py-0.5 text-white">ADMIN OPS</span>
             <h3 className="text-base sm:text-lg font-extrabold tracking-tight">
-              Demi Tech Management & Dispatch Portal
+              Demi Tech Operations &amp; Portfolio Console
             </h3>
           </div>
           <div className="flex items-center gap-3">
@@ -413,15 +409,15 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
         <div className="bg-neutral-100 border-b border-neutral-200 px-6 py-2 flex items-center justify-between shrink-0 overflow-x-auto">
           <div className="flex items-center gap-1.5 min-w-max">
             <button
-              onClick={() => setActiveTab('applications')}
+              onClick={() => setActiveTab('enquiries')}
               className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'applications'
+                activeTab === 'enquiries'
                   ? 'bg-white text-black border border-neutral-300 shadow-sm'
                   : 'text-neutral-600 hover:text-black'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
-              <span>Technicians ({applications.length})</span>
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Project Enquiries ({customerEnquiries.length})</span>
             </button>
 
             <button
@@ -449,6 +445,18 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
             </button>
 
             <button
+              onClick={() => setActiveTab('applications')}
+              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                activeTab === 'applications'
+                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
+                  : 'text-neutral-600 hover:text-black'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Technicians ({applications.length})</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('investors')}
               className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 activeTab === 'investors'
@@ -457,19 +465,19 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
               }`}
             >
               <Briefcase className="w-3.5 h-3.5" />
-              <span>Investors ({investorEnquiries.length})</span>
+              <span>Partners ({investorEnquiries.length})</span>
             </button>
 
             <button
-              onClick={() => setActiveTab('enquiries')}
+              onClick={() => setActiveTab('portfolio')}
               className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'enquiries'
+                activeTab === 'portfolio'
                   ? 'bg-white text-black border border-neutral-300 shadow-sm'
                   : 'text-neutral-600 hover:text-black'
               }`}
             >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>General Enquiries ({customerEnquiries.length})</span>
+              <Layers className="w-3.5 h-3.5" />
+              <span>Portfolio Manager ({portfolioItems.length})</span>
             </button>
 
             <button
@@ -481,7 +489,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
               }`}
             >
               <Settings className="w-3.5 h-3.5" />
-              <span>Fee & M-Pesa Settings</span>
+              <span>Fee Settings</span>
             </button>
           </div>
 
@@ -501,7 +509,6 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
           {/* TAB 1: APPLICATIONS */}
           {activeTab === 'applications' && (
             <div className="space-y-6">
-              {/* Filter Bar */}
               <div className="flex flex-wrap items-center gap-4 p-3 bg-neutral-50 border border-neutral-200 text-xs">
                 <div>
                   <span className="font-bold text-neutral-700 mr-2">County:</span>
@@ -537,12 +544,11 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                 </div>
               </div>
 
-              {/* Applications List */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-7 space-y-3">
                   {filteredApplications.length === 0 ? (
                     <div className="p-8 text-center text-xs text-neutral-500 bg-neutral-50 border border-neutral-200">
-                      No technician applications found matching current filter criteria.
+                      No technician applications recorded yet.
                     </div>
                   ) : (
                     filteredApplications.map((app) => {
@@ -563,20 +569,8 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                               {app.status}
                             </span>
                           </div>
-
                           <div className="text-xs text-neutral-600 mb-2 font-mono">
                             {app.town}, {app.county} · {app.yearsExperience} · {app.phoneNumber}
-                          </div>
-
-                          <div className="flex flex-wrap gap-1 text-[11px] text-neutral-500">
-                            {app.specialisations.slice(0, 3).map((s, idx) => (
-                              <span key={idx} className="bg-neutral-100 px-1.5 py-0.5 border border-neutral-200">
-                                {s}
-                              </span>
-                            ))}
-                            {app.specialisations.length > 3 && (
-                              <span className="text-neutral-400">+{app.specialisations.length - 3} more</span>
-                            )}
                           </div>
                         </div>
                       );
@@ -584,7 +578,6 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                   )}
                 </div>
 
-                {/* Detailed Preview Column */}
                 <div className="lg:col-span-5 bg-neutral-50 border border-neutral-300 p-5">
                   {selectedApp ? (
                     <div className="space-y-4 text-xs">
@@ -598,90 +591,68 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                         </div>
                       </div>
 
+                      <div className="flex gap-2">
+                        <a
+                          href={`tel:${selectedApp.phoneNumber}`}
+                          className="px-2.5 py-1.5 bg-white border border-neutral-300 text-black font-semibold flex items-center gap-1.5 hover:bg-neutral-100"
+                        >
+                          <Phone className="w-3 h-3" />
+                          <span>{selectedApp.phoneNumber}</span>
+                        </a>
+                        <a
+                          href={`https://wa.me/${selectedApp.phoneNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                            `Hello ${selectedApp.fullName}, Demi Tech Solutions is reviewing your technician application.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1.5 bg-black text-white font-semibold flex items-center gap-1.5 hover:bg-neutral-800"
+                        >
+                          <MessageSquare className="w-3 h-3" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+
                       <div>
-                        <span className="font-bold text-neutral-800 block mb-1">Direct Contacts:</span>
-                        <div className="flex gap-2">
-                          <a
-                            href={`tel:${selectedApp.phoneNumber}`}
-                            className="px-2.5 py-1.5 bg-white border border-neutral-300 text-black font-semibold flex items-center gap-1.5 hover:bg-neutral-100"
-                          >
-                            <Phone className="w-3 h-3" />
-                            <span>{selectedApp.phoneNumber}</span>
-                          </a>
-                          <a
-                            href={`https://wa.me/${selectedApp.phoneNumber.replace(/[^0-9]/g, '')}?text=Hello%20${encodeURIComponent(
-                              selectedApp.fullName
-                            )}%2C%20Demi%20Tech%20Solutions%20engineering%20team%20is%20reviewing%20your%20technician%20application.`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-2.5 py-1.5 bg-black text-white font-semibold flex items-center gap-1.5 hover:bg-neutral-800"
-                          >
-                            <MessageSquare className="w-3 h-3" />
-                            <span>WhatsApp</span>
-                          </a>
+                        <span className="font-bold text-neutral-800 block mb-1">Specialisations:</span>
+                        <div className="p-2 bg-white border border-neutral-200 text-neutral-700">
+                          {selectedApp.specialisations.join(', ')}
                         </div>
                       </div>
 
                       <div>
-                        <span className="font-bold text-neutral-800 block mb-1">Tools & Equipment Owned:</span>
-                        <div className="p-2 bg-white border border-neutral-200 text-neutral-700 leading-relaxed">
-                          {selectedApp.toolsOwned.join(', ')}
-                        </div>
-                      </div>
-
-                      <div>
-                        <span className="font-bold text-neutral-800 block mb-1">Brands Familiar With:</span>
-                        <div className="flex flex-wrap gap-1">
-                          {selectedApp.brandsFamiliar.map((b, i) => (
-                            <span key={i} className="px-1.5 py-0.5 bg-neutral-200 text-neutral-800 text-[11px] font-mono">
-                              {b}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <span className="font-bold text-neutral-800 block mb-1">Previous Experience / Sites:</span>
+                        <span className="font-bold text-neutral-800 block mb-1">Previous Experience:</span>
                         <p className="p-2 bg-white border border-neutral-200 text-neutral-700 leading-relaxed">
                           {selectedApp.previousExperience}
                         </p>
                       </div>
 
-                      <div>
-                        <span className="font-bold text-neutral-800 block mb-1">Certifications:</span>
-                        <div className="p-2 bg-white border border-neutral-200 font-mono text-[11px] text-neutral-600">
-                          {selectedApp.certifications || 'None submitted'}
-                        </div>
-                      </div>
-
-                      {/* Status Action Buttons */}
                       <div className="pt-3 border-t border-neutral-200">
-                        <span className="font-bold text-neutral-800 block mb-2">Update Candidate Status:</span>
+                        <span className="font-bold text-neutral-800 block mb-2">Update Status:</span>
                         <div className="grid grid-cols-2 gap-2">
                           <button
                             onClick={() => handleUpdateAppStatus(selectedApp.id, 'Under Verification')}
-                            className="px-2 py-1.5 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-neutral-100"
+                            className="px-2 py-1.5 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-neutral-100 cursor-pointer"
                           >
                             Mark Verifying
                           </button>
                           <button
                             onClick={() => handleUpdateAppStatus(selectedApp.id, 'Shortlisted')}
-                            className="px-2 py-1.5 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-neutral-100 text-black"
+                            className="px-2 py-1.5 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-neutral-100 cursor-pointer"
                           >
                             Mark Shortlisted
                           </button>
                           <button
                             onClick={() => handleUpdateAppStatus(selectedApp.id, 'Onboarded')}
-                            className="px-2 py-1.5 text-[11px] font-bold bg-black text-white hover:bg-neutral-800 col-span-2"
+                            className="px-2 py-1.5 text-[11px] font-bold bg-[#0F766E] text-white hover:bg-[#115E59] col-span-2 cursor-pointer"
                           >
-                            ✓ Approve & Onboard into Network
+                            Approve &amp; Onboard into Network
                           </button>
                         </div>
                       </div>
                     </div>
                   ) : (
                     <div className="py-16 text-center text-xs text-neutral-500">
-                      Select a technician profile on the left to review tooling, portfolio & contact details.
+                      Select a technician profile on the left to review details.
                     </div>
                   )}
                 </div>
@@ -692,10 +663,6 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
           {/* TAB 2: CONSULTATIONS */}
           {activeTab === 'consultations' && (
             <div className="space-y-4">
-              <div className="text-xs text-neutral-600">
-                Log of formal client consultation appointments and assessment requests.
-              </div>
-
               <div className="divide-y divide-neutral-200 border border-neutral-200">
                 {consultations.length === 0 ? (
                   <div className="p-8 text-center text-xs text-neutral-500">
@@ -718,7 +685,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                             KES {item.consultationFee.toLocaleString()}
                           </span>
                           <span className={`text-[11px] font-bold px-2 py-0.5 ${
-                            item.status === 'Confirmed' ? 'bg-black text-white' : 'bg-neutral-200 text-neutral-800'
+                            item.status === 'Confirmed' ? 'bg-[#0F766E] text-white' : 'bg-neutral-200 text-neutral-800'
                           }`}>
                             {item.status}
                           </span>
@@ -732,7 +699,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                       </div>
 
                       <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
-                        <strong>Project Requirement:</strong> {item.projectDescription}
+                        <strong>Division ({item.solutionType}):</strong> {item.projectDescription}
                       </div>
 
                       <div className="flex items-center justify-between pt-2">
@@ -742,13 +709,13 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleUpdateConsStatus(item.id, 'Confirmed')}
-                            className="px-3 py-1 text-xs font-semibold bg-black text-white hover:bg-neutral-800"
+                            className="px-3 py-1 text-xs font-semibold bg-black text-white hover:bg-neutral-800 cursor-pointer"
                           >
                             Mark Confirmed
                           </button>
                           <button
                             onClick={() => handleUpdateConsStatus(item.id, 'Completed')}
-                            className="px-3 py-1 text-xs font-semibold bg-neutral-200 text-black hover:bg-neutral-300"
+                            className="px-3 py-1 text-xs font-semibold bg-neutral-200 text-black hover:bg-neutral-300 cursor-pointer"
                           >
                             Mark Completed
                           </button>
@@ -763,136 +730,77 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
 
           {/* TAB 3: PROPOSALS */}
           {activeTab === 'proposals' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="text-xs text-neutral-600">
-                  Commercial tenders, enterprise procurement requests, and architectural bills of quantities (BOQ).
+            <div className="divide-y divide-neutral-200 border border-neutral-200">
+              {proposals.length === 0 ? (
+                <div className="p-8 text-center text-xs text-neutral-500">
+                  No engineering proposal requests submitted yet.
                 </div>
-                <div className="text-xs font-mono text-neutral-500 font-bold">
-                  Total Proposals: {proposals.length}
-                </div>
-              </div>
-
-              <div className="divide-y divide-neutral-200 border border-neutral-200">
-                {proposals.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-neutral-500">
-                    No engineering proposal requests submitted yet. Inbound RFP submissions from /proposals will appear here.
-                  </div>
-                ) : (
-                  proposals.map((item) => (
-                    <div key={item.id} className="p-4 sm:p-5 hover:bg-neutral-50 transition-colors space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[11px] font-mono text-neutral-500">
-                            ID: {item.id} · {new Date(item.submittedAt).toLocaleDateString()}
-                          </div>
-                          <h4 className="text-base font-bold text-black">
-                            {item.organisation}
-                          </h4>
-                          <div className="text-xs text-neutral-600">
-                            Attn: {item.contactPerson} · {item.location}
-                          </div>
+              ) : (
+                proposals.map((item) => (
+                  <div key={item.id} className="p-4 sm:p-5 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] font-mono text-neutral-500">
+                          {item.id} · {new Date(item.submittedAt).toLocaleDateString()}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-bold bg-neutral-100 px-2.5 py-1 border border-neutral-300 text-black">
-                            {item.budgetRange || 'Budget Unspecified'}
-                          </span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 bg-black text-white">
-                            {item.status}
-                          </span>
+                        <h4 className="text-base font-bold text-black">{item.organisation}</h4>
+                        <div className="text-xs text-neutral-600">
+                          {item.contactPerson} · {item.location}
                         </div>
                       </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-neutral-600">
-                        <div><strong>Phone:</strong> {item.phone}</div>
-                        <div><strong>Email:</strong> {item.email || 'N/A'}</div>
-                        <div><strong>Timeline:</strong> {item.expectedTimeline}</div>
-                      </div>
-
-                      <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
-                        <strong className="block mb-1 text-black font-bold uppercase tracking-wider text-[10px]">Division: {item.division}</strong>
-                        <div><strong>Scope:</strong> {item.estimatedScope}</div>
-                        <div className="mt-1"><strong>Description:</strong> {item.projectDescription}</div>
-                      </div>
+                      <span className="text-[11px] font-bold px-2 py-0.5 bg-black text-white">
+                        {item.status}
+                      </span>
                     </div>
-                  ))
-                )}
-              </div>
+                    <div className="text-xs text-neutral-700 bg-neutral-50 p-3 border border-neutral-200">
+                      <div><strong>Division:</strong> {item.division}</div>
+                      <div><strong>Scope:</strong> {item.estimatedScope} · <strong>Timeline:</strong> {item.expectedTimeline}</div>
+                      <div className="mt-1">{item.projectDescription}</div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           )}
 
-          {/* TAB 4: INVESTORS & STRATEGIC PARTNERS */}
+          {/* TAB 4: PARTNERS / INVESTORS */}
           {activeTab === 'investors' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="text-xs text-neutral-600">
-                  OEM manufacturers, institutional partners, and strategic capital allocation enquiries.
+            <div className="divide-y divide-neutral-200 border border-neutral-200">
+              {investorEnquiries.length === 0 ? (
+                <div className="p-8 text-center text-xs text-neutral-500">
+                  No strategic partner enquiries logged yet.
                 </div>
-                <div className="text-xs font-mono text-neutral-500 font-bold">
-                  Total Enquiries: {investorEnquiries.length}
-                </div>
-              </div>
-
-              <div className="divide-y divide-neutral-200 border border-neutral-200">
-                {investorEnquiries.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-neutral-500">
-                    No strategic partner enquiries logged yet. Submissions from /investors will appear here.
-                  </div>
-                ) : (
-                  investorEnquiries.map((item) => (
-                    <div key={item.id} className="p-4 sm:p-5 hover:bg-neutral-50 transition-colors space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[11px] font-mono text-neutral-500">
-                            REF: {item.id} · {new Date(item.submittedAt).toLocaleDateString()}
-                          </div>
-                          <h4 className="text-base font-bold text-black">
-                            {item.organisation} ({item.country})
-                          </h4>
-                          <div className="text-xs text-neutral-600">
-                            Representative: {item.contactPerson} · {item.email}
-                          </div>
+              ) : (
+                investorEnquiries.map((item) => (
+                  <div key={item.id} className="p-4 sm:p-5 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] font-mono text-neutral-500">
+                          {item.id} · {item.partnershipCategory}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-bold bg-neutral-100 px-2.5 py-1 border border-neutral-300 text-black">
-                            {item.partnershipCategory}
-                          </span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 bg-neutral-900 text-white">
-                            {item.status}
-                          </span>
+                        <h4 className="text-base font-bold text-black">
+                          {item.organisation} ({item.country})
+                        </h4>
+                        <div className="text-xs text-neutral-600">
+                          {item.contactPerson} · {item.email}
                         </div>
-                      </div>
-
-                      <div className="text-xs font-mono text-neutral-600">
-                        <strong>Phone / Desk:</strong> {item.phone || 'N/A'} · <strong>Website:</strong> {item.website || 'N/A'}
-                      </div>
-
-                      {item.areasOfInterest && item.areasOfInterest.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {item.areasOfInterest.map((area, i) => (
-                            <span key={i} className="text-[10px] font-mono bg-neutral-200 text-neutral-800 px-2 py-0.5">
-                              {area}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
-                        <strong>Strategic Executive Note:</strong> {item.message}
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
+                    <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
+                      {item.message}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           )}
 
-          {/* TAB 5: GENERAL CUSTOMER ENQUIRIES */}
+          {/* TAB 5: PROJECT ENQUIRIES */}
           {activeTab === 'enquiries' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="text-xs text-neutral-600">
-                  Direct inquiries received through the website contact and project requirement form.
+                  Structured enquiries captured across homepage, division pages, and contact desk.
                 </div>
                 <div className="text-xs font-mono text-neutral-500 font-bold">
                   Total Enquiries: {customerEnquiries.length}
@@ -902,7 +810,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
               <div className="divide-y divide-neutral-200 border border-neutral-200">
                 {customerEnquiries.length === 0 ? (
                   <div className="p-8 text-center text-xs text-neutral-500">
-                    No general enquiries submitted yet. Submissions from the contact form will appear here.
+                    No project enquiries captured yet in this browser session.
                   </div>
                 ) : (
                   customerEnquiries.map((item) => (
@@ -910,36 +818,61 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="text-[11px] font-mono text-neutral-500">
-                            REF: {item.id} · {item.submittedAt}
+                            REF: {item.id} · {item.submittedAt} {item.sourcePage ? `· Source: ${item.sourcePage}` : ''}
                           </div>
                           <h4 className="text-base font-bold text-black">
-                            {item.name}
+                            {item.name} {item.company ? `— ${item.company}` : ''}
                           </h4>
                           <div className="text-xs text-neutral-600">
-                            County: {item.county} · Phone: <a href={`tel:${item.phone}`} className="font-bold underline text-black">{item.phone}</a>
-                            {item.email && ` · Email: ${item.email}`}
+                            {item.projectLocation || item.county} · Phone:{' '}
+                            <a href={`tel:${item.phone}`} className="font-bold underline text-black">
+                              {item.phone}
+                            </a>
+                            {item.email && ` · ${item.email}`}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-bold px-2 py-0.5 bg-neutral-900 text-white">
+                          {item.projectType && (
+                            <span className="text-[11px] font-mono px-2 py-0.5 bg-neutral-100 border border-neutral-300 text-black">
+                              {item.projectType}
+                            </span>
+                          )}
+                          <span className="text-[11px] font-bold px-2 py-0.5 bg-[#0F766E] text-white">
                             {item.status}
                           </span>
                         </div>
                       </div>
 
+                      {item.servicesRequired && item.servicesRequired.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.servicesRequired.map((srv, idx) => (
+                            <span key={idx} className="text-[10px] font-mono px-2 py-0.5 bg-neutral-200 text-black">
+                              {srv}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {(item.estimatedBudget || item.projectTimeline) && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-neutral-600">
+                          {item.estimatedBudget && <div><strong>Budget:</strong> {item.estimatedBudget}</div>}
+                          {item.projectTimeline && <div><strong>Timeline:</strong> {item.projectTimeline}</div>}
+                        </div>
+                      )}
+
                       <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
-                        <strong>Project Requirements:</strong>
+                        <strong>Project Details:</strong>
                         <p className="mt-1 leading-relaxed">{item.message}</p>
                       </div>
 
                       <div className="flex items-center gap-3 pt-1">
                         <a
                           href={`https://wa.me/${item.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                            `Hello ${item.name}, thank you for contacting Demi Tech Solutions regarding your system requirements.`
+                            `Hello ${item.name}, thank you for contacting Demi Tech Solutions regarding your enquiry (${item.id}).`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs font-bold text-black underline flex items-center gap-1 hover:text-neutral-600"
+                          className="text-xs font-bold text-[#0F766E] underline flex items-center gap-1"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Respond on WhatsApp</span>
@@ -952,15 +885,188 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
             </div>
           )}
 
-          {/* TAB 6: SETTINGS */}
+          {/* TAB 6: PORTFOLIO SHOWCASE MANAGER */}
+          {activeTab === 'portfolio' && (
+            <div className="space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+                <div>
+                  <h4 className="text-sm font-bold text-black">
+                    Manage Project Showcase &amp; Verified Case Studies
+                  </h4>
+                  <p className="text-xs text-neutral-600 mt-0.5">
+                    Publish real verified installations alongside Demonstration Architecture blueprints without unverified statistics.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetPortfolio}
+                  className="px-3 py-1.5 text-xs font-semibold border border-neutral-300 bg-white hover:bg-neutral-100 text-black cursor-pointer self-start"
+                >
+                  Reset to Default Blueprints
+                </button>
+              </div>
+
+              {portfolioNotice && (
+                <div className="p-3 bg-neutral-900 text-white text-xs font-mono flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-[#2DD4BF]" />
+                  <span>{portfolioNotice}</span>
+                </div>
+              )}
+
+              {/* Add Portfolio Entry Form */}
+              <form onSubmit={handleAddPortfolioItem} className="p-5 bg-neutral-50 border border-neutral-200 space-y-4">
+                <div className="text-xs font-mono uppercase tracking-wider text-[#0F766E] font-bold flex items-center gap-1.5">
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Verified Project or Reference Architecture</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-black mb-1">Project Title *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. 15kW Hybrid Solar & LiFePO4 Bank — Milimani"
+                      value={newProjTitle}
+                      onChange={(e) => setNewProjTitle(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-black mb-1">Record Type *</label>
+                    <select
+                      value={newProjRecordType}
+                      onChange={(e) => setNewProjRecordType(e.target.value as ProjectItem['recordType'])}
+                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                    >
+                      <option value="Verified Completed Project">Verified Completed Project</option>
+                      <option value="Demonstration Architecture">Demonstration Architecture</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-black mb-1">Engineering Division *</label>
+                    <select
+                      value={newProjCategory}
+                      onChange={(e) => setNewProjCategory(e.target.value as ProjectItem['category'])}
+                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                    >
+                      <option value="Solar & Energy Management">Solar &amp; Energy Management</option>
+                      <option value="Smart Homes & Automation">Smart Homes &amp; Automation</option>
+                      <option value="Security & Surveillance">Security &amp; Surveillance</option>
+                      <option value="Enterprise Networks">Enterprise Networks</option>
+                      <option value="Business Systems & Automation">Business Systems &amp; Automation</option>
+                      <option value="Electrical & Property Tech">Electrical &amp; Property Tech</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-black mb-1">Location</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Kisumu, Kenya"
+                      value={newProjLocation}
+                      onChange={(e) => setNewProjLocation(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-black mb-1">Client / Sector</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Private Residence / Medical Clinic"
+                      value={newProjClientType}
+                      onChange={(e) => setNewProjClientType(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-black mb-1">Site Challenge *</label>
+                    <textarea
+                      required
+                      rows={2}
+                      value={newProjChallenge}
+                      onChange={(e) => setNewProjChallenge(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-black mb-1">Delivered Architecture / Solution *</label>
+                    <textarea
+                      required
+                      rows={2}
+                      value={newProjSolution}
+                      onChange={(e) => setNewProjSolution(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-black mb-1">Verified Outcome Summary</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Commissioned with isolated backup circuits and remote monitoring handover."
+                    value={newProjOutcome}
+                    onChange={(e) => setNewProjOutcome(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-black hover:bg-[#0F766E] text-white cursor-pointer"
+                >
+                  Publish to Portfolio Showcase
+                </button>
+              </form>
+
+              {/* Current Showcase List */}
+              <div className="space-y-3">
+                {portfolioItems.map((proj) => (
+                  <div
+                    key={proj.id}
+                    className="p-4 bg-white border border-neutral-200 flex items-start justify-between gap-4"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 text-[10px] font-mono mb-1">
+                        <span className={proj.recordType === 'Verified Completed Project' ? 'text-[#0F766E] font-bold' : 'text-neutral-500'}>
+                          {proj.recordType}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-neutral-500">{proj.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-neutral-400">{proj.location}</span>
+                      </div>
+                      <div className="text-sm font-bold text-black">{proj.title}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePortfolioItem(proj.id)}
+                      className="p-1.5 text-neutral-400 hover:text-black cursor-pointer shrink-0"
+                      title="Remove item"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 7: FEE SETTINGS */}
           {activeTab === 'settings' && (
             <form onSubmit={handleSaveSettings} className="max-w-xl space-y-6">
               <div>
                 <h4 className="text-sm font-bold text-black mb-1">
-                  Configurable Consultation Fees (KES)
+                  Configurable Indicative Consultation Fees (KES)
                 </h4>
                 <p className="text-xs text-neutral-500 mb-4">
-                  Adjust assessment fees according to operational mileage and engineering hours.
+                  Adjust displayed remote and scheduled assessment rates. M-Pesa Daraja API keys are configured securely in server environment variables (.env / cPanel).
                 </p>
 
                 <div className="space-y-4">
@@ -972,45 +1078,34 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                       type="number"
                       value={settings.consultationFeeRemote}
                       onChange={(e) => setSettings({ ...settings, consultationFeeRemote: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-neutral-700 mb-1">
-                      On-Site Assessment Fee – Kisumu & Environs (KES):
+                      On-Site Assessment Fee – Kisumu &amp; Environs (KES):
                     </label>
                     <input
                       type="number"
                       value={settings.consultationFeeLocal}
                       onChange={(e) => setSettings({ ...settings, consultationFeeLocal: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-neutral-700 mb-1">
-                      Regional On-Site Survey Fee – Western Kenya (KES):
+                      Regional On-Site Assessment Fee – Western Kenya / Regional (KES):
                     </label>
                     <input
                       type="number"
                       value={settings.consultationFeeRegional}
                       onChange={(e) => setSettings({ ...settings, consultationFeeRegional: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
-                </div>
-              </div>
 
-              <div className="pt-4 border-t border-neutral-200">
-                <h4 className="text-sm font-bold text-black mb-1">
-                  M-Pesa Buy Goods Payment Configuration
-                </h4>
-                <p className="text-xs text-neutral-500 mb-4">
-                  Manual payment Till Number displayed on the customer consultation checkout dialog.
-                </p>
-
-                <div className="max-w-md">
                   <div>
                     <label className="block text-xs font-bold text-neutral-700 mb-1">
                       M-Pesa Buy Goods Till Number:
@@ -1019,152 +1114,22 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                       type="text"
                       value={settings.mpesaTill}
                       onChange={(e) => setSettings({ ...settings, mpesaTill: e.target.value })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
                     />
-                    <span className="text-[11px] text-neutral-500 mt-1 block">
-                      Default: 5829259 (Pay via M-Pesa Buy Goods Till Number: 5829259).
-                    </span>
                   </div>
-                </div>
-              </div>
-
-              {/* Daraja STK Push & Temporary Sandbox Gateway Configuration */}
-              <div className="pt-4 border-t border-neutral-200 space-y-4">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-black">
-                      Safaricom Daraja STK Push &amp; Sandbox Setup
-                    </h4>
-                    <span className={`text-[10px] font-mono px-2 py-0.5 font-bold ${
-                      darajaConfig.simulatorMode
-                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                    }`}>
-                      {darajaConfig.simulatorMode ? 'SIMULATOR MODE' : `DARAJA ${darajaConfig.environment.toUpperCase()}`}
-                    </span>
-                  </div>
-                  <p className="text-xs text-neutral-500 mt-1">
-                    Configure temporary Daraja Developer credentials or enable instant handset simulation for demonstration and testing.
-                  </p>
-                </div>
-
-                {/* Mode Selector */}
-                <div className="p-3 bg-neutral-50 border border-neutral-200 flex items-center justify-between">
-                  <div>
-                    <div className="text-xs font-bold text-black">Daraja Simulator Mode (Zero Setup):</div>
-                    <div className="text-[11px] text-neutral-500">
-                      Auto-approves STK push with authentic Safaricom receipts without requiring active credentials.
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDarajaConfig({ ...darajaConfig, simulatorMode: !darajaConfig.simulatorMode })}
-                    className={`px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                      darajaConfig.simulatorMode
-                        ? 'bg-black text-white'
-                        : 'bg-white border border-neutral-300 text-neutral-700 hover:text-black'
-                    }`}
-                  >
-                    {darajaConfig.simulatorMode ? 'Enabled' : 'Disabled'}
-                  </button>
-                </div>
-
-                {/* Real / Temporary Credentials Inputs */}
-                <div className="space-y-3 p-4 bg-white border border-neutral-200">
-                  <div className="text-xs font-bold text-black uppercase tracking-wider">
-                    Temporary Daraja API Keys (Safaricom Developer Portal):
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-mono font-bold text-neutral-700 mb-1">
-                        Consumer Key:
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Paste Daraja Consumer Key..."
-                        value={darajaConfig.consumerKey}
-                        onChange={(e) => setDarajaConfig({ ...darajaConfig, consumerKey: e.target.value })}
-                        className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-black focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-mono font-bold text-neutral-700 mb-1">
-                        Consumer Secret:
-                      </label>
-                      <input
-                        type="password"
-                        placeholder="Paste Consumer Secret..."
-                        value={darajaConfig.consumerSecret}
-                        onChange={(e) => setDarajaConfig({ ...darajaConfig, consumerSecret: e.target.value })}
-                        className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-black focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-mono font-bold text-neutral-700 mb-1">
-                        Shortcode:
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="174379"
-                        value={darajaConfig.shortcode}
-                        onChange={(e) => setDarajaConfig({ ...darajaConfig, shortcode: e.target.value })}
-                        className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-black focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-mono font-bold text-neutral-700 mb-1">
-                        Environment:
-                      </label>
-                      <select
-                        value={darajaConfig.environment}
-                        onChange={(e) => setDarajaConfig({ ...darajaConfig, environment: e.target.value as 'sandbox' | 'production' })}
-                        className="w-full px-3 py-2 text-xs border border-neutral-300 focus:border-black focus:outline-none"
-                      >
-                        <option value="sandbox">Sandbox (Testing)</option>
-                        <option value="production">Production (Live)</option>
-                      </select>
-                    </div>
-
-                    <div className="flex items-end">
-                      <button
-                        type="button"
-                        onClick={testDarajaConnection}
-                        disabled={darajaVerifying || !darajaConfig.consumerKey}
-                        className="w-full py-2 text-xs font-bold bg-neutral-900 text-white hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
-                      >
-                        {darajaVerifying ? 'Testing...' : 'Test Connection'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {darajaNotice && (
-                    <div className={`p-2.5 text-xs font-mono border ${
-                      darajaNotice.type === 'success'
-                        ? 'bg-neutral-50 border-black text-black font-semibold'
-                        : 'bg-neutral-100 border-neutral-400 text-black'
-                    }`}>
-                      {darajaNotice.message}
-                    </div>
-                  )}
                 </div>
               </div>
 
               {settingsSavedNotice && (
                 <div className="p-3 bg-neutral-900 text-white text-xs font-mono flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-white" />
-                  <span>Administrative and Daraja settings updated successfully.</span>
+                  <CheckCircle className="w-4 h-4 text-[#2DD4BF]" />
+                  <span>Consultation settings updated successfully.</span>
                 </div>
               )}
 
               <button
                 type="submit"
-                className="px-6 py-3 text-xs font-bold tracking-wider text-white bg-black hover:bg-neutral-800 transition-colors"
+                className="px-6 py-3 text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors cursor-pointer"
               >
                 SAVE CONFIGURATION
               </button>

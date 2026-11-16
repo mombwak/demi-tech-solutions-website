@@ -89,18 +89,18 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
   return (
     <div className="bg-white text-neutral-900">
       {/* Hero Header */}
-      <section className="bg-black text-white pt-16 pb-20 border-b border-neutral-800">
+      <section className="bg-[#0A0A0A] text-white pt-16 pb-20 border-b border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="text-xs font-mono uppercase tracking-widest text-neutral-400 mb-4">
-              Corporate Growth & Capital Deployment
+            <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-4">
+              Corporate Growth &amp; Strategic Alliances
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6">
-              INVESTORS & STRATEGIC PARTNERS.
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6 text-balance">
+              INVESTORS &amp; STRATEGIC PARTNERS.
             </h1>
-            <div className="w-16 h-1 bg-white mb-6" />
+            <div className="w-16 h-1 bg-[#2DD4BF] mb-6" />
             <p className="text-base sm:text-lg text-neutral-300 leading-relaxed">
-              We collaborate with international technology manufacturers, regional equipment distributors, institutional infrastructure investors, and enterprise software vendors to build resilient technology ecosystems across Kenya and East Africa.
+              We collaborate with hardware OEMs, authorised equipment distributors, software vendors, and institutional partners to deliver dependable technology infrastructure across Kenya and East Africa.
             </p>
           </div>
         </div>
@@ -110,14 +110,14 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
       <section className="py-16 sm:py-24 border-b border-neutral-200 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
-            <div className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-2">
-              Corporate Thesis
+            <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-2">
+              Corporate Positioning
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight mb-4">
-              Institutional Systems Integration in an Accelerating Market
+              Multi-Discipline Systems Integration in an Accelerating Market
             </h2>
             <p className="text-sm text-neutral-700 leading-relaxed">
-              Kenya’s rapid commercial expansion—spanning hospitality corridors in Western Kenya, healthcare modernization, mandatory statutory digital taxation (KRA eTIMS), and corporate power decentralization—requires disciplined, certified engineering execution. Demi Tech Solutions bridges the gap between global hardware manufacturers and on-the-ground turnkey delivery.
+              Kenya’s growing residential, hospitality, healthcare, and commercial sectors demand integrated solar energy, smart control, security, enterprise networking, and statutory digital compliance (KRA eTIMS). Demi Tech Solutions coordinates design, third-party platform integration, and on-site engineering delivery around real client environments.
             </p>
           </div>
 
@@ -126,12 +126,12 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
               <div className="w-10 h-10 bg-black text-white flex items-center justify-center mb-6">
                 <Building2 className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-black mb-3">Enterprise Positioning</h3>
+              <h3 className="text-lg font-bold text-black mb-3">Regional Engineering Hub</h3>
               <p className="text-xs text-neutral-600 leading-relaxed mb-4">
-                Headquartered in Kisumu, we occupy an unassailable strategic position across the Lake Victoria economic basin, servicing Kisumu, Kakamega, Bungoma, Busia, Siaya, Homa Bay, and regional commercial nodes.
+                Operating remotely from Kisumu with scheduled field dispatch, we serve Western Kenya—Kisumu, Kakamega, Bungoma, Busia, Siaya, Homa Bay, and nearby commercial hubs—alongside selected engagements in Nairobi and nationwide.
               </p>
-              <div className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider">
-                Corridor: Western Kenya & Nationwide
+              <div className="text-[11px] font-mono text-[#0F766E] uppercase tracking-wider">
+                Model: Remote-First · Field-Dispatched
               </div>
             </div>
 
@@ -139,12 +139,12 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
               <div className="w-10 h-10 bg-black text-white flex items-center justify-center mb-6">
                 <TrendingUp className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-black mb-3">Diversified Revenue Streams</h3>
+              <h3 className="text-lg font-bold text-black mb-3">Capex + Lifecycle Service Model</h3>
               <p className="text-xs text-neutral-600 leading-relaxed mb-4">
-                Our model couples capital engineering deployments (turnkey CCTV, structured cabling, solar backup installations) with recurring revenue from maintenance SLAs, POS/ERP subscription support, and M-Pesa integration services.
+                Our commercial model pairs turnkey engineering installations (solar hybrid storage, smart automation, CCTV, structured cabling, electrical tech) with recurring maintenance agreements and third-party ERP/POS implementation support.
               </p>
-              <div className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider">
-                Structure: Turnkey Capex + Recurring SLAs
+              <div className="text-[11px] font-mono text-[#0F766E] uppercase tracking-wider">
+                Structure: Project Delivery + Maintenance SLAs
               </div>
             </div>
 
@@ -152,12 +152,12 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
               <div className="w-10 h-10 bg-black text-white flex items-center justify-center mb-6">
                 <Handshake className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-black mb-3">National Technician Network</h3>
+              <h3 className="text-lg font-bold text-black mb-3">Developing Technician Network</h3>
               <p className="text-xs text-neutral-600 leading-relaxed mb-4">
-                We are actively building an asset-light, quality-verified network of independent certified technicians across all 47 Kenyan counties, enabling rapid, multi-site rollout capabilities for national clients.
+                We are building a quality-vetted network of independent skilled technicians across Kenya, enabling reliable project support, preventative maintenance, and coordinated multi-county field coverage.
               </p>
-              <div className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider">
-                Footprint: 47 Counties Scalable Model
+              <div className="text-[11px] font-mono text-[#0F766E] uppercase tracking-wider">
+                Footprint: Growing Kenya Field Network
               </div>
             </div>
           </div>
@@ -177,61 +177,61 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="p-8 border border-neutral-200 bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <ShieldCheck className="w-6 h-6 text-black" />
-                <h3 className="text-lg font-bold text-black">Technology & Hardware Manufacturers (OEMs)</h3>
+                <ShieldCheck className="w-6 h-6 text-[#0F766E]" />
+                <h3 className="text-lg font-bold text-black">Technology &amp; Hardware Manufacturers (OEMs)</h3>
               </div>
               <p className="text-xs text-neutral-600 leading-relaxed mb-6">
-                We partner with leading manufacturers of commercial surveillance (Hikvision, Dahua), structured networking (MikroTik, Ubiquiti, CommScope), access control, and solar power equipment looking for authoritative distribution, certified warranty support, and technical installation execution in Kenya.
+                We work with established hardware platforms across surveillance (Hikvision, Dahua), networking (MikroTik, Ubiquiti), solar storage inverters, and access control—supporting local integration, warranty coordination, and technical deployment.
               </p>
               <ul className="text-xs font-mono text-neutral-700 space-y-2">
-                <li>• Authorized Regional System Integrator agreements</li>
-                <li>• Certified warranty repair & technical RMA handling</li>
-                <li>• Direct enterprise pilot deployments & showcase facilities</li>
+                <li>• Regional Systems Integrator collaboration</li>
+                <li>• Certified RMA coordination &amp; field commissioning</li>
+                <li>• Commercial pilot installations &amp; partner training</li>
               </ul>
             </div>
 
             <div className="p-8 border border-neutral-200 bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <Cpu className="w-6 h-6 text-black" />
-                <h3 className="text-lg font-bold text-black">Enterprise Software & FinTech Vendors</h3>
+                <Cpu className="w-6 h-6 text-[#0F766E]" />
+                <h3 className="text-lg font-bold text-black">Enterprise Software &amp; FinTech Vendors</h3>
               </div>
               <p className="text-xs text-neutral-600 leading-relaxed mb-6">
-                We integrate third-party enterprise platforms (Hospital Management Systems, ERP solutions, supply chain software) with local hardware endpoints, KRA eTIMS regulatory infrastructure, and Safaricom Daraja M-Pesa automated transaction rails.
+                We act as implementation and integration partners deploying third-party ERP, POS, and hospital systems alongside local KRA eTIMS compliance workflows and M-Pesa payment integration.
               </p>
               <ul className="text-xs font-mono text-neutral-700 space-y-2">
-                <li>• Implementation partner for Kenya & East Africa</li>
-                <li>• Hardware compatibility certification & onsite provisioning</li>
-                <li>• Tier-1 and Tier-2 client SLA support infrastructure</li>
+                <li>• Implementation partner for Kenya &amp; East Africa</li>
+                <li>• Hardware pairing, local networking &amp; onsite onboarding</li>
+                <li>• Tier-1 / Tier-2 client technical support coordination</li>
               </ul>
             </div>
 
             <div className="p-8 border border-neutral-200 bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <Zap className="w-6 h-6 text-black" />
-                <h3 className="text-lg font-bold text-black">Clean Energy & Infrastructure Investors</h3>
+                <Zap className="w-6 h-6 text-[#0F766E]" />
+                <h3 className="text-lg font-bold text-black">Clean Energy &amp; Infrastructure Partners</h3>
               </div>
               <p className="text-xs text-neutral-600 leading-relaxed mb-6">
-                Opportunities for co-financing commercial solar backup systems, microgrid resilience, and Energy-as-a-Service (EaaS) installations for supermarkets, hospitals, and agro-processing facilities in Western Kenya.
+                Collaboration opportunities around commercial solar hybrid sizing, lithium storage integration, and structured maintenance programs for clinics, retail chains, and hospitality facilities.
               </p>
               <ul className="text-xs font-mono text-neutral-700 space-y-2">
-                <li>• Commercial power audit & telemetry monitoring</li>
-                <li>• High-cycle LiFePO4 battery installation & management</li>
-                <li>• Predictable monthly lease and maintenance agreements</li>
+                <li>• Site load profiling &amp; remote inverter telemetry</li>
+                <li>• LiFePO4 battery integration &amp; lifecycle inspection</li>
+                <li>• Transparent bill-of-quantities &amp; scheduled care</li>
               </ul>
             </div>
 
             <div className="p-8 border border-neutral-200 bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <Globe2 className="w-6 h-6 text-black" />
-                <h3 className="text-lg font-bold text-black">Strategic & Expansion Capital</h3>
+                <Globe2 className="w-6 h-6 text-[#0F766E]" />
+                <h3 className="text-lg font-bold text-black">Strategic &amp; Expansion Capital</h3>
               </div>
               <p className="text-xs text-neutral-600 leading-relaxed mb-6">
-                We engage with strategic partners and growth capital providers interested in backing high-margin, defensive technology infrastructure in East Africa with documented corporate governance and verifiable project cash flows.
+                We engage selectively with strategic partners aligned with disciplined project execution, clean financial governance, and infrastructure expansion across East Africa.
               </p>
               <ul className="text-xs font-mono text-neutral-700 space-y-2">
-                <li>• Working capital for multi-million shilling equipment tenders</li>
-                <li>• Technology inventory and bonded logistics hub in Kisumu</li>
-                <li>• Rigorous financial accountability and compliance standards</li>
+                <li>• Commercial tender procurement &amp; working capital</li>
+                <li>• Regional equipment logistics &amp; field tooling scale</li>
+                <li>• Documented milestone governance &amp; reporting</li>
               </ul>
             </div>
           </div>
@@ -239,29 +239,29 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
       </section>
 
       {/* Strategic Investor Enquiry Form */}
-      <section className="py-16 sm:py-24 bg-neutral-900 text-white">
+      <section className="py-16 sm:py-24 bg-[#0A0A0A] text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="text-xs font-mono uppercase tracking-widest text-neutral-400 mb-2">
+            <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-2">
               Direct Executive Engagement
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-4">
               Initiate a Strategic Partnership or Investment Inquiry
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 max-w-xl mx-auto leading-relaxed">
-              All discussions are treated under strict commercial confidentiality. Our executive leadership will review your inquiry and schedule an introductory technical briefing.
+              All discussions are treated in confidence. Our leadership team reviews every inquiry directly before arranging an introductory briefing.
             </p>
           </div>
 
           <div className="bg-white text-black p-8 sm:p-12 border border-neutral-200 shadow-xl">
             {submitted ? (
               <div className="text-center py-8 space-y-4">
-                <CheckCircle2 className="w-14 h-14 text-black mx-auto" />
+                <CheckCircle2 className="w-14 h-14 text-[#0F766E] mx-auto" />
                 <h3 className="text-xl font-extrabold text-black">
-                  Inquiry Received & Documented
+                  Inquiry Received &amp; Documented
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-600 max-w-md mx-auto leading-relaxed">
-                  Thank you for reaching out to Demi Tech Solutions. Our leadership team has received your communication and will respond within 24 business hours to arrange an executive dialogue.
+                  Thank you for reaching out to Demi Tech Solutions. Our leadership team has logged your communication and will respond within 1–2 business days to arrange a briefing.
                 </p>
                 <div className="pt-4">
                   <button
@@ -274,7 +274,7 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
                       setWebsite('');
                       setMessage('');
                     }}
-                    className="px-6 py-2.5 text-xs font-bold text-white bg-black hover:bg-neutral-800 uppercase tracking-wider"
+                    className="px-6 py-2.5 text-xs font-bold text-white bg-black hover:bg-neutral-800 uppercase tracking-wider cursor-pointer"
                   >
                     Submit Another Inquiry
                   </button>
@@ -283,7 +283,7 @@ export const InvestorsSection: React.FC<InvestorsSectionProps> = ({
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
                 {errorMsg && (
-                  <div className="p-3 bg-neutral-100 border-l-4 border-black text-xs font-semibold text-black">
+                  <div className="p-3 bg-neutral-100 border border-black text-xs font-semibold text-black">
                     {errorMsg}
                   </div>
                 )}

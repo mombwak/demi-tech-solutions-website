@@ -5,8 +5,9 @@
 
 import React, { useState } from 'react';
 import { PageView } from '../types.ts';
-import { COMPANY_INFO, CORE_DIVISIONS } from '../data/content.ts';
-import { ArrowUpRight, Phone, Mail, MapPin, ShieldCheck, Lock } from 'lucide-react';
+import { COMPANY_INFO } from '../data/content.ts';
+import { ENGINEERING_DIVISIONS } from '../data/divisions.ts';
+import { ArrowUpRight, Phone, Mail, MapPin, Lock } from 'lucide-react';
 import { getPageUrl } from '../utils/navigation.ts';
 import { CompanyLogo } from './CompanyLogo.tsx';
 
@@ -28,24 +29,19 @@ export const Footer: React.FC<FooterProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const serviceCounties = [
-    'Kisumu Central & County',
-    'Kakamega & Western Corridor',
-    'Bungoma & Webuye',
-    'Busia & Border Zone',
-    'Siaya & Bondo',
-    'Homa Bay & Mbita',
-    'Vihiga & Luanda',
-    'Migori & Isebania',
-    'Kisii & Nyamira',
-    'Eldoret & North Rift',
-    'Nairobi Commercial Hub',
+  const serviceMarkets = [
+    'Kisumu & Western Kenya (Primary)',
+    'Kakamega, Bungoma & Busia',
+    'Siaya, Homa Bay & Migori',
+    'Kisii, Vihiga & Eldoret',
+    'Nairobi & Central Commercial Hubs',
+    'Nationwide Project Mobilisation',
   ];
 
   return (
     <footer role="contentinfo" className="bg-black text-white pt-16 pb-12 border-t border-neutral-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Tier: Wordmark & Core CTA */}
+        {/* Top Tier */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-12 mb-12 border-b border-neutral-800 gap-8">
           <div className="max-w-2xl">
             <a
@@ -62,28 +58,27 @@ export const Footer: React.FC<FooterProps> = ({
                 DEMI TECH SOLUTIONS
               </span>
             </a>
-            <div className="text-xs font-mono tracking-widest text-neutral-400 uppercase mb-3">
-              ENGINEERING INTELLIGENT TECHNOLOGY SYSTEMS.
+            <div className="text-xs font-mono tracking-widest text-[#2DD4BF] uppercase mb-3">
+              {COMPANY_INFO.tagline}
             </div>
             <p className="text-xs text-neutral-400 leading-relaxed max-w-lg">
-              Intelligent security engineering, business automation, enterprise networking, and power infrastructure for businesses, properties, and institutions in Kisumu, Western Kenya and nationwide.
+              {COMPANY_INFO.description} {COMPANY_INFO.extendedDescription}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <button
+              type="button"
               onClick={onOpenConsultation}
-              aria-label="Book a Professional Consultation"
-              className="px-6 py-3.5 text-xs font-bold tracking-wider text-black bg-white hover:bg-neutral-200 transition-colors cursor-pointer flex items-center gap-2"
+              className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors cursor-pointer flex items-center gap-2"
             >
-              <span>BOOK A CONSULTATION</span>
+              <span>BOOK CONSULTATION</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
             <a
               href={COMPANY_INFO.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chat with Demi Tech Solutions WhatsApp Desk"
               className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-neutral-900 border border-neutral-700 hover:bg-neutral-800 transition-colors flex items-center gap-2"
             >
               <span>WHATSAPP DESK</span>
@@ -92,197 +87,114 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        {/* 4-Column Grid: Solutions, Navigation, Service Footprint, Contacts */}
+        {/* 4-Column Navigation & Dispatch Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 mb-12 border-b border-neutral-800 text-xs">
-          {/* Col 1: Solutions */}
-          <nav aria-label="Footer Divisions Navigation">
+          {/* Col 1: Engineering Divisions */}
+          <nav aria-label="Footer Engineering Divisions">
             <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-4">
-              Core Divisions
+              Engineering Divisions
             </div>
             <ul className="space-y-2.5 text-neutral-300">
-              {CORE_DIVISIONS.map((div) => (
+              {ENGINEERING_DIVISIONS.map((div) => (
                 <li key={div.id}>
                   <a
-                    href={getPageUrl('solutions')}
+                    href={getPageUrl(div.page)}
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNav('solutions');
+                      handleNav(div.page);
                     }}
-                    className="hover:text-white transition-colors block text-left"
+                    className="hover:text-[#2DD4BF] transition-colors block text-left"
                   >
-                    Division {div.number}: {div.title}
+                    {div.number}. {div.title}
                   </a>
                 </li>
               ))}
               <li className="pt-2">
-                <a
-                  href={getPageUrl('technician-network')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('technician-network');
-                  }}
-                  className="text-neutral-400 hover:text-white font-semibold transition-colors inline-flex items-center gap-1.5"
-                >
-                  <span>Technician Network Onboarding</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </a>
-              </li>
-            </ul>
-          </nav>
-
-          {/* Col 2: Navigation */}
-          <nav aria-label="Footer Company Navigation">
-            <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-4">
-              Company
-            </div>
-            <ul className="space-y-2.5 text-neutral-300">
-              <li>
-                <a
-                  href={getPageUrl('home')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('home');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  Home Overview
-                </a>
-              </li>
-              <li>
-                <a
-                  href={getPageUrl('about')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('about');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  About Our Engineering
-                </a>
-              </li>
-              <li>
                 <a
                   href={getPageUrl('solutions')}
                   onClick={(e) => {
                     e.preventDefault();
                     handleNav('solutions');
                   }}
-                  className="hover:text-white transition-colors block"
+                  className="text-[#2DD4BF] hover:underline font-semibold inline-flex items-center gap-1"
                 >
-                  Integrated Solutions
-                </a>
-              </li>
-              <li>
-                <a
-                  href={getPageUrl('projects')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('projects');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  Projects & Case Studies
-                </a>
-              </li>
-              <li>
-                <a
-                  href={getPageUrl('insights')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('insights');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  Insights & Knowledge Base
-                </a>
-              </li>
-              <li>
-                <a
-                  href={getPageUrl('investors')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('investors');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  Investors & Strategic Partners
-                </a>
-              </li>
-              <li>
-                <a
-                  href={getPageUrl('proposals')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('proposals');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  Request Engineering Proposal
-                </a>
-              </li>
-              <li>
-                <a
-                  href={getPageUrl('technician-network')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('technician-network');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  Join Technician Network
-                </a>
-              </li>
-              <li>
-                <a
-                  href={getPageUrl('contact')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNav('contact');
-                  }}
-                  className="hover:text-white transition-colors block"
-                >
-                  Contact & Scheduling
+                  <span>Integrated Project Solutions</span>
+                  <ArrowUpRight className="w-3 h-3" />
                 </a>
               </li>
             </ul>
           </nav>
 
-          {/* Col 3: Service Areas */}
+          {/* Col 2: Company & Portals */}
+          <nav aria-label="Footer Company Navigation">
+            <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-4">
+              Company
+            </div>
+            <ul className="space-y-2.5 text-neutral-300">
+              {[
+                { label: 'Home Overview', page: 'home' as PageView },
+                { label: 'About Our Engineering', page: 'about' as PageView },
+                { label: 'Project Experience & Showcase', page: 'projects' as PageView },
+                { label: 'Insights & Advisories', page: 'insights' as PageView },
+                { label: 'Request Engineering Proposal', page: 'proposals' as PageView },
+                { label: 'OEM & Strategic Partners', page: 'investors' as PageView },
+                { label: 'Join Technician Network', page: 'technician-network' as PageView },
+                { label: 'Contact & Project Enquiry', page: 'contact' as PageView },
+              ].map((item) => (
+                <li key={item.page}>
+                  <a
+                    href={getPageUrl(item.page)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNav(item.page);
+                    }}
+                    className="hover:text-white transition-colors block"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Col 3: Coverage */}
           <div>
             <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-4">
-              Service Locations
+              Service Footprint
             </div>
             <p className="text-neutral-400 mb-3 text-[11px] leading-relaxed">
-              Engineering deployment, technical surveys and ongoing SLA support active across:
+              Field engineering dispatches arranged strictly by scheduled consultation across:
             </p>
-            <div className="grid grid-cols-1 gap-1 text-neutral-300 font-mono text-[11px]">
-              {serviceCounties.map((county, idx) => (
+            <div className="space-y-1.5 text-neutral-300 font-mono text-[11px]">
+              {serviceMarkets.map((loc, idx) => (
                 <div key={idx} className="flex items-center gap-1.5">
-                  <span className="text-neutral-600">·</span>
-                  <span>{county}</span>
+                  <span className="text-[#2DD4BF]">·</span>
+                  <span>{loc}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Col 4: Contact Info */}
+          {/* Col 4: Direct Engagement */}
           <div>
             <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-4">
               Direct Contact
             </div>
             <div className="space-y-3 text-neutral-300 font-mono">
               <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
-                <span>Remote-First · Field-Ready (Kisumu Base) — All visits scheduled in advance</span>
+                <MapPin className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
+                <span>
+                  Remote Operations (Kisumu, Kenya) — No walk-in showroom; site visits arranged in advance
+                </span>
               </div>
               <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
+                <Phone className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <a href={`tel:${COMPANY_INFO.phoneRaw}`} className="hover:text-white">
                   {COMPANY_INFO.phone}
                 </a>
               </div>
               <div className="flex items-start gap-2">
-                <Mail className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
+                <Mail className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-white">
                   {COMPANY_INFO.email}
                 </a>
@@ -291,25 +203,26 @@ export const Footer: React.FC<FooterProps> = ({
 
             <div className="mt-6 pt-4 border-t border-neutral-800">
               <button
+                type="button"
                 onClick={onOpenAdminPortal}
                 className="text-[11px] font-mono text-neutral-500 hover:text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Management console for reviewing applications & consultations"
               >
                 <Lock className="w-3 h-3" />
-                <span>Administrator Ops Portal</span>
+                <span>Administrator Operations Console</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Bottom Tier: Copyright, Legals & Compliance */}
+        {/* Bottom Legal & Licensing Transparency */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 font-mono gap-4">
           <div>
-            © {new Date().getFullYear()} Demi Tech Solutions. All rights reserved. Registered in Kenya.
+            © {new Date().getFullYear()} Demi Tech Solutions · Kenya. All third-party product trademarks belong to their respective owners.
           </div>
 
           <div className="flex items-center gap-4">
             <button
+              type="button"
               onClick={() => setLegalModal('privacy')}
               className="hover:text-neutral-300 underline underline-offset-2 cursor-pointer"
             >
@@ -317,6 +230,7 @@ export const Footer: React.FC<FooterProps> = ({
             </button>
             <span>·</span>
             <button
+              type="button"
               onClick={() => setLegalModal('terms')}
               className="hover:text-neutral-300 underline underline-offset-2 cursor-pointer"
             >
@@ -326,19 +240,20 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      {/* Legal Dialog Viewer */}
+      {/* Legal Dialog */}
       {legalModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white text-black max-w-xl w-full p-6 sm:p-8 border border-neutral-300 shadow-2xl max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-neutral-200 pb-3 mb-4">
               <h4 className="text-base font-extrabold uppercase tracking-wide">
-                {legalModal === 'privacy' ? 'Privacy Policy & Data Protection' : 'Terms of Engineering Engagement'}
+                {legalModal === 'privacy' ? 'Privacy & Data Protection Notice' : 'Terms of Engineering Engagement'}
               </h4>
               <button
+                type="button"
                 onClick={() => setLegalModal(null)}
-                className="p-1 text-neutral-500 hover:text-black font-bold text-xs"
+                className="p-1 text-neutral-500 hover:text-black font-bold text-xs cursor-pointer"
               >
-                ✕
+                CLOSE
               </button>
             </div>
 
@@ -346,25 +261,22 @@ export const Footer: React.FC<FooterProps> = ({
               {legalModal === 'privacy' ? (
                 <>
                   <p>
-                    Demi Tech Solutions adheres strictly to the Kenya Data Protection Act (2019). Information gathered via consultation booking, site assessment surveys, or technician network applications is utilized solely for technical evaluation, project delivery, and contractual fulfillment.
+                    Demi Tech Solutions handles enquiries, assessment requests, and contractor records in accordance with the Kenya Data Protection Act (2019). Submitted details are used strictly to evaluate project scope, schedule technical consultations, and deliver contracted systems.
                   </p>
                   <p>
-                    Surveillance camera feeds, network passwords, and enterprise database credentials configured on client premises remain the exclusive property and responsibility of the client upon final commissioning sign-off.
-                  </p>
-                  <p>
-                    We never sell, rent, or lease client or technician contact records to third-party marketing entities.
+                    Administrative access credentials, security NVR recordings, and enterprise system databases configured during client projects belong exclusively to the respective client upon project handover.
                   </p>
                 </>
               ) : (
                 <>
                   <p>
-                    <strong>1. Scope of Consultations:</strong> Consultations conducted by Demi Tech Solutions are technical advisory and scope assessments. Recommendations provided in formal proposals are valid for 30 calendar days.
+                    <strong>1. Indicative Consultations:</strong> General project enquiries are free. Dedicated remote consultations (KES 2,000) and on-site property assessments (from KES 5,000) provide indicative technical guidance and formal proposals; detailed infrastructure designs are quoted by project scope.
                   </p>
                   <p>
-                    <strong>2. Contractor Collaboration:</strong> Independent technicians admitted to the Demi Tech Professional Network operate under discrete project subcontract agreements with milestone-based quality assurance prerequisites.
+                    <strong>2. Electrical vs Low-Voltage Disciplines:</strong> Low-voltage technology integration is coordinated distinctly from regulated mains electrical installation, which is performed by appropriately licensed personnel where required.
                   </p>
                   <p>
-                    <strong>3. Commissioning & Warranty:</strong> Hardware products (Hikvision, Dahua, MikroTik, Solar inverters, LiFePO4 batteries) are backed by official manufacturer warranties alongside Demi Tech installation workmanship guarantees.
+                    <strong>3. Third-Party Software &amp; Trademarks:</strong> Platforms such as ERPNext, Dolibarr, Hikvision, Dahua, MikroTik, and Ubiquiti remain governed by their respective owners and licenses. Demi Tech Solutions provides implementation, configuration, integration, training, and ongoing support.
                   </p>
                 </>
               )}
@@ -372,8 +284,9 @@ export const Footer: React.FC<FooterProps> = ({
 
             <div className="mt-6 pt-4 border-t border-neutral-200 text-right">
               <button
+                type="button"
                 onClick={() => setLegalModal(null)}
-                className="px-4 py-2 text-xs font-bold bg-black text-white hover:bg-neutral-800"
+                className="px-4 py-2 text-xs font-bold bg-black text-white hover:bg-[#0F766E] cursor-pointer"
               >
                 Close
               </button>

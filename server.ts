@@ -19,7 +19,18 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+
+// Global security headers
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+const IS_PROD = process.env.NODE_ENV === 'production';
+const ALLOW_SIM = !IS_PROD || process.env.ALLOW_SIMULATION === 'true';
 
 // In-memory transaction registry for STK Push requests
 interface MpesaTransaction {
@@ -49,7 +60,7 @@ setInterval(() => {
   }
 }, 60 * 60 * 1000);
 
-// Default Safaricom Daraja Sandbox test credentials
+// Default Safaricom Daraja Sandbox test shortcode parameters
 const DARAJA_SANDBOX_DEFAULTS = {
   shortcode: '174379',
   passkey: 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919',
@@ -57,7 +68,6 @@ const DARAJA_SANDBOX_DEFAULTS = {
   transactionType: 'CustomerPayBillOnline',
 };
 
-// Runtime dynamic credentials store (allows updating temporary credentials without server restart)
 interface RuntimeDarajaConfig {
   environment: 'sandbox' | 'production';
   consumerKey: string;
@@ -69,8 +79,8 @@ interface RuntimeDarajaConfig {
   simulatorMode: boolean;
 }
 
-let runtimeDarajaConfig: RuntimeDarajaConfig = {
-  environment: ((process.env.MPESA_ENVIRONMENT || 'sandbox').trim().toLowerCase() === 'production'
+const runtimeDarajaConfig: RuntimeDarajaConfig = {
+  environment: ((process.env.MPESA_ENVIRONMENT || (IS_PROD ? 'production' : 'sandbox')).trim().toLowerCase() === 'production'
     ? 'production'
     : 'sandbox') as 'sandbox' | 'production',
   consumerKey: process.env.MPESA_CONSUMER_KEY?.trim() || '',
@@ -79,7 +89,7 @@ let runtimeDarajaConfig: RuntimeDarajaConfig = {
   passkey: process.env.MPESA_PASSKEY?.trim() || DARAJA_SANDBOX_DEFAULTS.passkey,
   partyB: process.env.MPESA_PARTY_B?.trim() || '5829259',
   transactionType: process.env.MPESA_TRANSACTION_TYPE?.trim() || 'CustomerBuyGoodsOnline',
-  simulatorMode: !Boolean(process.env.MPESA_CONSUMER_KEY?.trim()),
+  simulatorMode: ALLOW_SIM && !Boolean(process.env.MPESA_CONSUMER_KEY?.trim()),
 };
 
 // Helper: Safaricom Daraja Base URL
@@ -327,25 +337,28 @@ app.post('/api/admin/logout', (req: Request, res: Response): void => {
 
 // 1. Check Configuration Status
 app.get('/api/mpesa/config-status', (_req: Request, res: Response) => {
-  const hasEnvKey = Boolean(process.env.MPESA_CONSUMER_KEY?.trim());
-  const hasRuntimeKey = Boolean(runtimeDarajaConfig.consumerKey?.trim());
+  const hasEnvKey = Boolean(process.env.MPESA_CONSUMER_KEY?.trim() && process.env.MPESA_CONSUMER_SECRET?.trim());
+  const hasRuntimeKey = Boolean(runtimeDarajaConfig.consumerKey?.trim() && runtimeDarajaConfig.consumerSecret?.trim());
   const hasKey = hasEnvKey || hasRuntimeKey;
+  const simActive = ALLOW_SIM && !hasKey && runtimeDarajaConfig.simulatorMode;
 
   res.json({
-    configured: hasKey || runtimeDarajaConfig.simulatorMode,
+    configured: hasKey || simActive,
     hasRealCredentials: hasKey,
     environment: runtimeDarajaConfig.environment,
-    simulatorMode: runtimeDarajaConfig.simulatorMode,
+    simulatorMode: simActive,
     shortcode: runtimeDarajaConfig.shortcode,
     tillNumber: runtimeDarajaConfig.partyB || '5829259',
-    modeDescription: runtimeDarajaConfig.simulatorMode
-      ? 'Daraja Sandbox Simulator Active (Instant Testing)'
-      : `Live Daraja Gateway Active (${runtimeDarajaConfig.environment})`,
+    modeDescription: hasKey
+      ? `Safaricom Daraja Gateway Active (${runtimeDarajaConfig.environment})`
+      : simActive
+      ? 'Daraja Sandbox Test Mode Active'
+      : 'Manual M-Pesa Buy Goods Till (5829259) Active',
   });
 });
 
-// 2. Set / Test Temporary Daraja Credentials
-app.post('/api/mpesa/temporary-credentials', async (req: Request, res: Response): Promise<void> => {
+// 2. Protected Admin-Only Runtime Daraja Config Update
+app.post('/api/mpesa/temporary-credentials', requireAdminAuth, async (req: Request, res: Response): Promise<void> => {
   try {
     const {
       consumerKey,
@@ -354,10 +367,9 @@ app.post('/api/mpesa/temporary-credentials', async (req: Request, res: Response)
       passkey,
       environment,
       simulatorMode,
-    } = req.body;
+    } = req.body || {};
 
-    // If simulator mode is explicitly toggled
-    if (typeof simulatorMode === 'boolean') {
+    if (typeof simulatorMode === 'boolean' && ALLOW_SIM) {
       runtimeDarajaConfig.simulatorMode = simulatorMode;
     }
 
@@ -372,30 +384,29 @@ app.post('/api/mpesa/temporary-credentials', async (req: Request, res: Response)
       runtimeDarajaConfig.passkey = String(passkey).trim();
     }
 
-    // If user provided temporary consumer key and secret, validate them against Daraja
     if (consumerKey && consumerSecret) {
       const trimmedKey = String(consumerKey).trim();
       const trimmedSecret = String(consumerSecret).trim();
 
       try {
-        const token = await getDarajaAccessToken(trimmedKey, trimmedSecret, runtimeDarajaConfig.environment);
+        await getDarajaAccessToken(trimmedKey, trimmedSecret, runtimeDarajaConfig.environment);
         runtimeDarajaConfig.consumerKey = trimmedKey;
         runtimeDarajaConfig.consumerSecret = trimmedSecret;
-        runtimeDarajaConfig.simulatorMode = false; // Disable simulator if real credentials work
+        runtimeDarajaConfig.simulatorMode = false;
 
         res.json({
           success: true,
-          message: `Successfully connected to Safaricom Daraja (${runtimeDarajaConfig.environment})! Access token verified.`,
+          message: `Successfully connected to Safaricom Daraja (${runtimeDarajaConfig.environment}).`,
           environment: runtimeDarajaConfig.environment,
           shortcode: runtimeDarajaConfig.shortcode,
           simulatorMode: false,
         });
         return;
-      } catch (authErr: any) {
+      } catch (authErr: unknown) {
+        const errMessage = authErr instanceof Error ? authErr.message : 'Invalid Daraja credentials';
         res.status(400).json({
           success: false,
-          error: `Daraja credential validation failed: ${authErr.message}`,
-          details: 'Please double-check your Consumer Key and Consumer Secret from developer.safaricom.co.ke.',
+          error: `Daraja credential validation failed: ${errMessage}`,
         });
         return;
       }
@@ -403,20 +414,19 @@ app.post('/api/mpesa/temporary-credentials', async (req: Request, res: Response)
 
     res.json({
       success: true,
-      message: runtimeDarajaConfig.simulatorMode
-        ? 'Daraja Sandbox Simulator mode activated. STK Push will simulate instant handset prompts.'
-        : 'Daraja settings updated.',
+      message: 'Daraja configuration updated.',
       config: {
         environment: runtimeDarajaConfig.environment,
         shortcode: runtimeDarajaConfig.shortcode,
-        simulatorMode: runtimeDarajaConfig.simulatorMode,
+        simulatorMode: ALLOW_SIM && runtimeDarajaConfig.simulatorMode,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : 'Internal server error';
     res.status(500).json({
       success: false,
-      error: 'Failed to update temporary credentials.',
-      details: error.message,
+      error: 'Failed to update Daraja settings.',
+      details: errMessage,
     });
   }
 });
@@ -474,7 +484,7 @@ app.post('/api/mpesa/simulate-action', (req: Request, res: Response): void => {
 // 4. Initiate STK Push
 app.post('/api/mpesa/stkpush', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { phoneNumber, amount, accountReference, transactionDesc, temporaryCredentials } = req.body;
+    const { phoneNumber, amount, accountReference, transactionDesc } = req.body || {};
 
     if (!phoneNumber || !amount) {
       res.status(400).json({
@@ -484,7 +494,7 @@ app.post('/api/mpesa/stkpush', async (req: Request, res: Response): Promise<void
       return;
     }
 
-    const normalizedPhone = normalizeKenyanPhone(phoneNumber);
+    const normalizedPhone = normalizeKenyanPhone(String(phoneNumber));
     if (!/^254[71]\d{8}$/.test(normalizedPhone)) {
       res.status(400).json({
         success: false,
@@ -502,22 +512,32 @@ app.post('/api/mpesa/stkpush', async (req: Request, res: Response): Promise<void
       return;
     }
 
-    // Merge temporary credentials from request body if passed
-    const activeConsumerKey = (temporaryCredentials?.consumerKey || runtimeDarajaConfig.consumerKey || process.env.MPESA_CONSUMER_KEY || '').trim();
-    const activeConsumerSecret = (temporaryCredentials?.consumerSecret || runtimeDarajaConfig.consumerSecret || process.env.MPESA_CONSUMER_SECRET || '').trim();
-    const activeShortcode = (temporaryCredentials?.shortcode || runtimeDarajaConfig.shortcode || process.env.MPESA_SHORTCODE || DARAJA_SANDBOX_DEFAULTS.shortcode).trim();
-    const activePasskey = (temporaryCredentials?.passkey || runtimeDarajaConfig.passkey || process.env.MPESA_PASSKEY || DARAJA_SANDBOX_DEFAULTS.passkey).trim();
-    const isSimMode = temporaryCredentials?.simulatorMode ?? runtimeDarajaConfig.simulatorMode;
+    const activeConsumerKey = (runtimeDarajaConfig.consumerKey || process.env.MPESA_CONSUMER_KEY || '').trim();
+    const activeConsumerSecret = (runtimeDarajaConfig.consumerSecret || process.env.MPESA_CONSUMER_SECRET || '').trim();
+    const activeShortcode = (runtimeDarajaConfig.shortcode || process.env.MPESA_SHORTCODE || DARAJA_SANDBOX_DEFAULTS.shortcode).trim();
+    const activePasskey = (runtimeDarajaConfig.passkey || process.env.MPESA_PASSKEY || DARAJA_SANDBOX_DEFAULTS.passkey).trim();
+    const hasRealKeys = Boolean(activeConsumerKey && activeConsumerSecret);
 
     // -------------------------------------------------------------------------
-    // BRANCH A: SIMULATOR / ZERO-SETUP DARAJA SANDBOX MODE
+    // BRANCH A: UNCONFIGURED PRODUCTION -> EXPLICIT 503 MANUAL TILL GUIDANCE
     // -------------------------------------------------------------------------
-    // If explicitly in simulator mode OR if no consumer key/secret are available yet
-    if (isSimMode || !activeConsumerKey || !activeConsumerSecret) {
+    if (!hasRealKeys && !ALLOW_SIM) {
+      res.status(503).json({
+        success: false,
+        configured: false,
+        error: 'Safaricom Daraja STK Push credentials are not configured on this server. Please complete payment via M-Pesa Buy Goods Till Number 5829259.',
+        tillNumber: runtimeDarajaConfig.partyB || '5829259',
+      });
+      return;
+    }
+
+    // -------------------------------------------------------------------------
+    // BRANCH B: NON-PRODUCTION SANDBOX TEST MODE (DEV / EXPLICIT ALLOW_SIMULATION)
+    // -------------------------------------------------------------------------
+    if (!hasRealKeys && ALLOW_SIM) {
       const checkoutRequestId = `ws_CO_SIM_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
       const merchantRequestId = `MR_SIM_${Date.now()}`;
 
-      // Register transaction in pending state
       const simulatedTx: MpesaTransaction = {
         checkoutRequestId,
         merchantRequestId,
@@ -530,27 +550,12 @@ app.post('/api/mpesa/stkpush', async (req: Request, res: Response): Promise<void
       };
       transactionStore.set(checkoutRequestId, simulatedTx);
 
-      // Auto-schedule successful simulation resolution after 20 seconds (allows user to interact with the SIM prompt)
-      setTimeout(() => {
-        const current = transactionStore.get(checkoutRequestId);
-        if (current && current.status === 'PENDING') {
-          current.status = 'SUCCESS';
-          current.resultCode = 0;
-          current.resultDesc = 'The service request is processed successfully.';
-          current.mpesaReceiptNumber = generateMpesaReceiptCode();
-          current.transactionDate = getMpesaTimestamp();
-          current.updatedAt = Date.now();
-          transactionStore.set(checkoutRequestId, current);
-          console.log(`[Daraja Simulator] Auto-completed transaction ${checkoutRequestId} with receipt ${current.mpesaReceiptNumber}`);
-        }
-      }, 20000);
-
       res.json({
         success: true,
         checkoutRequestId,
         merchantRequestId,
         isSimulated: true,
-        customerMessage: `Daraja Sandbox STK Push initiated for KES ${parsedAmount.toLocaleString()} to ${normalizedPhone}. Enter PIN on your handset or approve using the on-screen prompt.`,
+        customerMessage: `Sandbox test prompt active for KES ${parsedAmount.toLocaleString()} to ${normalizedPhone}.`,
         tillNumber: '5829259',
       });
       return;
@@ -813,47 +818,130 @@ app.get('/api/mpesa/status/:checkoutRequestId', async (req: Request, res: Respon
 });
 
 // -----------------------------------------------------------------------------
-// Customer General Enquiries API
+// Customer General & Project Enquiries API (With Honeypot & IP Rate Limiting)
 // -----------------------------------------------------------------------------
 interface ServerCustomerEnquiry {
   id: string;
   createdAt: string;
   name: string;
+  company?: string;
   phone: string;
   email?: string;
   county: string;
+  projectLocation?: string;
+  projectType?: string;
+  servicesRequired?: string[];
+  estimatedBudget?: string;
+  projectTimeline?: string;
+  sourcePage?: string;
   message: string;
   status: 'NEW' | 'CONTACTED' | 'CONVERTED' | 'ARCHIVED';
 }
 
 const customerEnquiriesStore = new Map<string, ServerCustomerEnquiry>();
+const enquiryRateMap = new Map<string, number[]>();
+
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({ ok: true, service: 'demi-tech-solutions', timestamp: new Date().toISOString() });
+});
 
 app.post('/api/enquiry', (req: Request, res: Response): void => {
   try {
-    const { id, createdAt, name, phone, email, county, message } = req.body || {};
-    if (!name || !phone || !message) {
-      res.status(400).json({ success: false, error: 'Name, phone, and message are required' });
+    const body = req.body || {};
+
+    // Honeypot anti-spam trap (hidden field "website_url" must remain blank)
+    if (body.website_url && String(body.website_url).trim().length > 0) {
+      res.json({ success: true, id: 'FILTERED', filtered: true, message: 'Enquiry received.' });
       return;
     }
 
-    const enquiryId = id || `ENQ-${Date.now().toString().slice(-6)}`;
+    // IP Rate Limiting: max 8 enquiries per 10 minutes
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const windowMs = 10 * 60 * 1000;
+    const recent = (enquiryRateMap.get(ip) || []).filter((ts) => now - ts < windowMs);
+    if (recent.length >= 8) {
+      res.status(429).json({
+        success: false,
+        error: 'Too many enquiries submitted from this address. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const {
+      id,
+      createdAt,
+      name,
+      company,
+      phone,
+      email,
+      county,
+      projectLocation,
+      projectType,
+      servicesRequired,
+      estimatedBudget,
+      projectTimeline,
+      sourcePage,
+      message,
+    } = body;
+
+    const cleanName = String(name || '').trim();
+    const cleanPhone = String(phone || '').trim();
+    const cleanEmail = email ? String(email).trim() : '';
+    const cleanMessage = String(message || '').trim();
+
+    if (cleanName.length < 2 || cleanPhone.length < 7 || cleanMessage.length < 5) {
+      res.status(400).json({
+        success: false,
+        error: 'Name, valid telephone number, and project description are required.',
+      });
+      return;
+    }
+
+    if (cleanName.length > 120 || cleanPhone.length > 30 || cleanMessage.length > 3000) {
+      res.status(400).json({
+        success: false,
+        error: 'One or more fields exceed the allowed character limit.',
+      });
+      return;
+    }
+
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({ success: false, error: 'Please provide a valid email address.' });
+      return;
+    }
+
+    recent.push(now);
+    enquiryRateMap.set(ip, recent);
+
+    const enquiryId = id ? String(id).replace(/[^A-Za-z0-9_-]/g, '') : `DTS-ENQ-${Date.now().toString().slice(-6)}`;
     const record: ServerCustomerEnquiry = {
       id: enquiryId,
       createdAt: createdAt || new Date().toISOString(),
-      name: String(name).trim(),
-      phone: String(phone).trim(),
-      email: email ? String(email).trim() : undefined,
-      county: county ? String(county).trim() : 'Kisumu',
-      message: String(message).trim(),
+      name: cleanName,
+      company: company ? String(company).trim().slice(0, 120) : undefined,
+      phone: cleanPhone,
+      email: cleanEmail || undefined,
+      county: county ? String(county).trim().slice(0, 80) : 'Kisumu',
+      projectLocation: projectLocation ? String(projectLocation).trim().slice(0, 120) : undefined,
+      projectType: projectType ? String(projectType).trim().slice(0, 60) : undefined,
+      servicesRequired: Array.isArray(servicesRequired)
+        ? servicesRequired.slice(0, 12).map((s) => String(s).trim().slice(0, 120))
+        : undefined,
+      estimatedBudget: estimatedBudget ? String(estimatedBudget).trim().slice(0, 80) : undefined,
+      projectTimeline: projectTimeline ? String(projectTimeline).trim().slice(0, 80) : undefined,
+      sourcePage: sourcePage ? String(sourcePage).trim().slice(0, 80) : undefined,
+      message: cleanMessage,
       status: 'NEW',
     };
 
     customerEnquiriesStore.set(enquiryId, record);
-    console.log(`[Customer Enquiry] Received enquiry ${enquiryId} from ${record.name} (${record.phone})`);
+    console.log(`[Customer Enquiry] Received ${enquiryId} from ${record.name} (${record.county})`);
 
     res.json({ success: true, id: enquiryId, message: 'Enquiry received successfully' });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: 'Failed to process enquiry', details: err.message });
+  } catch (err: unknown) {
+    const details = err instanceof Error ? err.message : 'Unknown error';
+    res.status(500).json({ success: false, error: 'Failed to process enquiry', details });
   }
 });
 
@@ -901,15 +989,15 @@ const serveDeploymentPackage = (req: Request, res: Response) => {
       downloadUrl: '/public_html_deployment.zip',
       fileSizeBytes: stats?.size || 0,
       lastModified: stats?.mtime?.toISOString() || new Date().toISOString(),
-      version: '1.2.0',
+      version: '2.0.0',
       message: 'cPanel public_html deployment package is ready and up to date.',
       features: [
-        'Safaricom Daraja STK Push Integration',
-        'Interactive Safaricom PIN Toolkit Simulation Modal',
-        'Temporary Daraja Sandbox Credentials Support',
-        'Buy Goods Till Number 5829259 Prominently Displayed',
-        'cPanel Apache .htaccess with SPA Rewrite & API Protection',
-        'cPanel Native PHP API endpoints included in /api/mpesa/'
+        'Server-Side Safaricom Daraja STK Push Integration',
+        'Manual Buy Goods Till 5829259 Payment Fallback',
+        'Prerendered SEO Route Entry Points & Schema.org Graph',
+        'cPanel Apache .htaccess Security, Caching & API Protection',
+        'Rate-Limited Enquiry & Hardened Admin Authentication Endpoints',
+        'Native PHP 8 API Handlers Included in /api/'
       ],
       instructions: {
         targetDirectory: 'public_html (or subdomain directory)',

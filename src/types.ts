@@ -3,25 +3,46 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export type PageView = 
-  | 'home' 
-  | 'about' 
-  | 'solutions' 
-  | 'projects' 
-  | 'insights' 
+export type PageView =
+  | 'home'
+  | 'about'
+  | 'solutions'
+  | 'service-solar'
+  | 'service-smart-homes'
+  | 'service-security'
+  | 'service-networking'
+  | 'service-business-systems'
+  | 'service-electrical'
+  | 'projects'
+  | 'insights'
   | 'investors'
   | 'proposals'
-  | 'technician-network' 
+  | 'technician-network'
   | 'contact'
   | 'admin';
+
+export type EngineeringDivisionSlug =
+  | 'service-solar'
+  | 'service-smart-homes'
+  | 'service-security'
+  | 'service-networking'
+  | 'service-business-systems'
+  | 'service-electrical';
 
 export interface CustomerEnquiry {
   id: string;
   name: string;
+  company?: string;
   email?: string;
   phone: string;
   county: string;
+  projectType?: 'Residential' | 'Commercial' | 'Hospitality' | 'Institutional' | 'Industrial' | 'Other';
+  servicesRequired?: string[];
+  estimatedBudget?: string;
+  projectLocation?: string;
+  projectTimeline?: string;
   message: string;
+  sourcePage?: string;
   submittedAt: string;
   status: 'New' | 'Contacted' | 'Closed';
 }
@@ -35,7 +56,13 @@ export interface InvestorEnquiry {
   email: string;
   phone?: string;
   website?: string;
-  partnershipCategory: 'Technology Manufacturer' | 'Equipment Distributor' | 'Software Vendor' | 'Infrastructure Investor' | 'Institutional Partner' | 'Other';
+  partnershipCategory:
+    | 'Technology Manufacturer'
+    | 'Equipment Distributor'
+    | 'Software Vendor'
+    | 'Infrastructure Investor'
+    | 'Institutional Partner'
+    | 'Other';
   areasOfInterest: string[];
   message: string;
   status: 'New' | 'Under Review' | 'Meeting Scheduled';
@@ -49,7 +76,14 @@ export interface EngineeringProposalRequest {
   phone: string;
   email: string;
   location: string;
-  division: 'Security & Surveillance' | 'Enterprise Software & Automation' | 'ICT Infrastructure & Networking' | 'Energy & Power Resilience' | 'Technology Consulting & Systems Integration' | 'Multi-Division Turnkey';
+  division:
+    | 'Intelligent Solar & Energy Management'
+    | 'Smart Homes & Building Automation'
+    | 'Advanced Security & Surveillance'
+    | 'Enterprise Networks & Digital Infrastructure'
+    | 'Business Systems & Automation'
+    | 'Electrical & Property Technology'
+    | 'Multi-Division Integrated Infrastructure';
   estimatedScope: string;
   expectedTimeline: string;
   budgetRange?: string;
@@ -57,43 +91,73 @@ export interface EngineeringProposalRequest {
   status: 'Pending Review' | 'Technical Survey Slated' | 'Proposal Drafted';
 }
 
-export type SolutionDivisionId = 
-  | 'security' 
-  | 'automation' 
-  | 'enterprise' 
-  | 'power'
-  | 'consulting';
-
-export interface ServiceItem {
-  name: string;
-  description: string;
-  specs?: string[];
+export interface DivisionCapabilityCategory {
+  title: string;
+  subtitle?: string;
+  summary: string;
+  items: string[];
+  tagNote?: string;
 }
 
-export interface SolutionDivision {
-  id: SolutionDivisionId;
+export interface EngineeringDivisionDetail {
+  id: string;
+  page: EngineeringDivisionSlug;
   number: string;
+  shortTitle: string;
   title: string;
   headline: string;
+  subheadline: string;
+  summary: string;
+  image: string;
+  imageMobile: string;
+  imageWebp: string;
+  imageAlt: string;
+  scopeNote?: string;
+  benefits: { title: string; description: string }[];
+  categories: DivisionCapabilityCategory[];
+  applications: string[];
+  relatedSolutions: { title: string; summary: string }[];
+  faqItems: { question: string; answer: string }[];
+  ctaLabel: string;
+  preselectedService: string;
+}
+
+export interface IntegratedSolutionPackage {
+  id: string;
+  code: string;
+  title: string;
+  audience: string;
+  headline: string;
   description: string;
+  includedCapabilities: {
+    divisionTitle: string;
+    divisionPage: EngineeringDivisionSlug;
+    scope: string;
+  }[];
+  configurableNote: string;
+  ctaLabel: string;
   image: string;
   imageAlt: string;
-  services: string[];
-  detailedServices: ServiceItem[];
-  architecturalHighlights: string[];
-  typicalClients: string[];
+  recommendedServices: string[];
 }
 
 export interface ProjectItem {
   id: string;
   title: string;
-  category: 'Commercial Security' | 'Hospitality Technology' | 'Business Automation' | 'Enterprise Software' | 'Networking Infrastructure' | 'Power Solutions';
+  category:
+    | 'Solar & Energy Management'
+    | 'Smart Homes & Automation'
+    | 'Security & Surveillance'
+    | 'Enterprise Networks'
+    | 'Business Systems & Automation'
+    | 'Electrical & Property Tech';
+  recordType: 'Demonstration Architecture' | 'Verified Completed Project';
   location: string;
   clientType: string;
   challenge: string;
   solution: string;
   specifications: string[];
-  deliverables: string[];
+  outcome: string;
   image: string;
   year: string;
 }
@@ -101,21 +165,19 @@ export interface ProjectItem {
 export interface InsightArticle {
   id: string;
   title: string;
-  category: 'Security Technology' | 'Business Automation' | 'ERP & POS' | 'Networking' | 'Power Systems' | 'Technology Guides';
+  category:
+    | 'Solar & Energy'
+    | 'Smart Buildings'
+    | 'Security Technology'
+    | 'Enterprise Networks'
+    | 'Business Automation'
+    | 'Electrical Engineering';
   readTime: string;
   date: string;
   summary: string;
   author: string;
   content: string[];
   keyTakeaways: string[];
-}
-
-export interface IndustryItem {
-  id: string;
-  title: string;
-  description: string;
-  keySolutions: string[];
-  impactStatement: string;
 }
 
 export interface ConsultationBooking {
@@ -151,4 +213,14 @@ export interface TechnicianApplication {
   fileNameCV?: string;
   certifications?: string;
   status: 'Received' | 'Under Verification' | 'Shortlisted' | 'Onboarded';
+}
+
+export interface MaintenanceTier {
+  id: string;
+  code: string;
+  name: string;
+  positioning: string;
+  description: string;
+  deliverables: string[];
+  suitableFor: string;
 }

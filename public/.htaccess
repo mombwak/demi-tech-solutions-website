@@ -2,12 +2,18 @@
 # Demi Tech Solutions – High Performance cPanel / Apache Configuration
 # ==============================================================================
 
+# Default directory index for root and prerendered SEO subdirectories
+DirectoryIndex index.html
+
 # Enable Rewrite Engine
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Direct file / directory requests: serve as-is
+  # Block direct web access to internal operational folders & logs
+  RewriteRule ^(data|db|scripts|\.git)(/.*)?$ - [F,L]
+
+  # Direct file / directory requests: serve as-is (including prerendered <route>/index.html)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]

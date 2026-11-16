@@ -4,18 +4,22 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, CheckCircle2, ArrowRight, ShieldCheck, Copy, Check, Smartphone, AlertCircle, RefreshCw, Loader2, Key, SlidersHorizontal, Sparkles } from 'lucide-react';
 import {
-  getAdminSettings,
-  saveConsultation,
-  getStoredDarajaConfig,
-  saveStoredDarajaConfig,
-  DarajaTemporaryConfig,
-  DARAJA_SANDBOX_DEFAULTS,
-} from '../utils/storage.ts';
+  X,
+  CheckCircle2,
+  ArrowRight,
+  Copy,
+  Check,
+  Smartphone,
+  AlertCircle,
+  Loader2,
+  ShieldCheck,
+} from 'lucide-react';
+import { getAdminSettings, saveConsultation } from '../utils/storage.ts';
 import { ConsultationBooking } from '../types.ts';
 import { KENYA_COUNTIES, COMPANY_INFO } from '../data/content.ts';
 import { SafaricomStkPromptModal } from './SafaricomStkPromptModal.tsx';
+import { trackEvent } from '../utils/analytics.ts';
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -24,6 +28,16 @@ interface ConsultationModalProps {
 
 type PaymentMode = 'stk' | 'manual';
 type StkStatus = 'idle' | 'initiating' | 'pending_pin' | 'success' | 'cancelled' | 'failed' | 'unconfigured';
+
+interface GatewayStatus {
+  checked: boolean;
+  configured: boolean;
+  hasRealCredentials: boolean;
+  environment: string;
+  simulatorMode: boolean;
+  modeDescription: string;
+  tillNumber: string;
+}
 
 export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   isOpen,
@@ -37,20 +51,21 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   const [email, setEmail] = useState('');
   const [county, setCounty] = useState('Kisumu');
   const [town, setTown] = useState('');
-  const [solutionType, setSolutionType] = useState('Security & Surveillance');
+  const [solutionType, setSolutionType] = useState('Intelligent Solar & Energy Management');
   const [projectDescription, setProjectDescription] = useState('');
   const [consultationMethod, setConsultationMethod] = useState<
     'Remote Consultation' | 'On-site Consultation (Kisumu & Western Kenya)'
   >('Remote Consultation');
 
-  // Daraja Temporary Credentials and Sandbox Simulator states
-  const [darajaConfig, setDarajaConfig] = useState<DarajaTemporaryConfig>(getStoredDarajaConfig());
-  const [showDarajaDrawer, setShowDarajaDrawer] = useState(false);
-  const [testingConnection, setTestingConnection] = useState(false);
-  const [testConnectionNotice, setTestConnectionNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [isSimulatedPrompt, setIsSimulatedPrompt] = useState(false);
-  const [showPromptOverlay, setShowPromptOverlay] = useState(false);
-  const [simCountdown, setSimCountdown] = useState<number>(4);
+  const [gatewayStatus, setGatewayStatus] = useState<GatewayStatus>({
+    checked: false,
+    configured: false,
+    hasRealCredentials: false,
+    environment: 'production',
+    simulatorMode: false,
+    modeDescription: 'Checking M-Pesa gateway readiness...',
+    tillNumber: settings.mpesaTill || COMPANY_INFO.mpesaTillNumber,
+  });
 
   // Payment states
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('stk');
@@ -59,14 +74,71 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   const [stkMessage, setStkMessage] = useState('');
   const [stkErrorDetails, setStkErrorDetails] = useState('');
   const [checkoutRequestId, setCheckoutRequestId] = useState('');
+  const [isSimulatedPrompt, setIsSimulatedPrompt] = useState(false);
+  const [showPromptOverlay, setShowPromptOverlay] = useState(false);
   const [mpesaCode, setMpesaCode] = useState('');
   const [copiedTill, setCopiedTill] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState<ConsultationBooking | null>(null);
 
-  const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const countdownTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollAttemptsRef = useRef(0);
+  const stkStatusRef = useRef<StkStatus>('idle');
+
+  useEffect(() => {
+    stkStatusRef.current = stkStatus;
+  }, [stkStatus]);
+
+  // Fetch gateway readiness when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let cancelled = false;
+    fetch('/api/mpesa/config-status', { headers: { Accept: 'application/json' } })
+      .then(async (res) => {
+        if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
+          throw new Error('Gateway unavailable');
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        const canUseStk = Boolean(data.hasRealCredentials || data.simulatorMode);
+        setGatewayStatus({
+          checked: true,
+          configured: canUseStk,
+          hasRealCredentials: Boolean(data.hasRealCredentials),
+          environment: data.environment || 'production',
+          simulatorMode: Boolean(data.simulatorMode),
+          modeDescription:
+            data.modeDescription ||
+            (data.hasRealCredentials
+              ? 'Safaricom Daraja STK Push Active'
+              : 'Manual Buy Goods Till Ready'),
+          tillNumber: data.tillNumber || settings.mpesaTill || COMPANY_INFO.mpesaTillNumber,
+        });
+        if (!canUseStk) {
+          setPaymentMode('manual');
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setGatewayStatus({
+          checked: true,
+          configured: false,
+          hasRealCredentials: false,
+          environment: 'production',
+          simulatorMode: false,
+          modeDescription: 'Manual Buy Goods Till Active',
+          tillNumber: settings.mpesaTill || COMPANY_INFO.mpesaTillNumber,
+        });
+        setPaymentMode('manual');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, settings.mpesaTill]);
 
   // Sync STK phone with contact phone initially
   useEffect(() => {
@@ -104,7 +176,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       ? settings.consultationFeeLocal
       : settings.consultationFeeRegional;
 
-  const tillNumber = settings.mpesaTill || COMPANY_INFO.mpesaTillNumber;
+  const tillNumber = settings.mpesaTill || gatewayStatus.tillNumber || COMPANY_INFO.mpesaTillNumber;
 
   const copyTillNumber = () => {
     try {
@@ -121,71 +193,21 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       setCopiedTill(true);
       setTimeout(() => setCopiedTill(false), 2500);
     } catch {
-      // Fallback silently if clipboard permissions are denied
       setCopiedTill(true);
       setTimeout(() => setCopiedTill(false), 2500);
     }
   };
 
-  // Helper to validate common form inputs
   const validateFormFields = (): boolean => {
     if (!fullName.trim() || !phoneNumber.trim() || !email.trim() || !town.trim() || !projectDescription.trim()) {
       setErrorMsg('Please complete all required fields (Name, Phone, Email, Town, Project Scope).');
       return false;
     }
-    return true;
-  };
-
-  // ---------------------------------------------------------------------------
-  // M-PESA STK PUSH FLOW (WITH TEMPORARY CREDENTIALS & SIMULATOR)
-  // ---------------------------------------------------------------------------
-  const handleTestTemporaryCredentials = async () => {
-    setTestingConnection(true);
-    setTestConnectionNotice(null);
-
-    try {
-      const response = await fetch('/api/mpesa/temporary-credentials', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(darajaConfig),
-      });
-
-      let data: any = null;
-      if (response.headers.get('content-type')?.includes('application/json')) {
-        try {
-          data = await response.json();
-        } catch {
-          // Handled below
-        }
-      }
-
-      if (data && response.ok && data.success) {
-        saveStoredDarajaConfig(darajaConfig);
-        setTestConnectionNotice({
-          type: 'success',
-          message: data.message || 'Safaricom Daraja connection verified successfully!',
-        });
-      } else if (data) {
-        setTestConnectionNotice({
-          type: 'error',
-          message: data.error || 'Failed to authenticate with Daraja.',
-        });
-      } else {
-        saveStoredDarajaConfig(darajaConfig);
-        setTestConnectionNotice({
-          type: 'success',
-          message: 'Credentials saved locally in browser storage (Ready for client simulation & cPanel PHP).',
-        });
-      }
-    } catch {
-      saveStoredDarajaConfig(darajaConfig);
-      setTestConnectionNotice({
-        type: 'success',
-        message: 'Credentials saved locally in browser storage (Ready for client simulation & cPanel PHP).',
-      });
-    } finally {
-      setTestingConnection(false);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg('Please provide a valid email address.');
+      return false;
     }
+    return true;
   };
 
   const handleSimulateAction = async (action: 'CONFIRM' | 'CANCEL') => {
@@ -196,8 +218,8 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ checkoutRequestId, action }),
       });
-    } catch (err) {
-      console.error('Failed to trigger simulation action', err);
+    } catch {
+      // Ignored cleanly
     }
   };
 
@@ -215,6 +237,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     setStkMessage('Connecting to Safaricom Daraja Gateway...');
     setStkErrorDetails('');
     setIsSimulatedPrompt(false);
+    trackEvent('consultation_stk_initiate', { division: solutionType, fee: currentFee });
 
     try {
       const response = await fetch('/api/mpesa/stkpush', {
@@ -228,67 +251,60 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
           amount: currentFee,
           accountReference: `CONS-${Date.now().toString().slice(-4)}`,
           transactionDesc: 'Consultation',
-          temporaryCredentials: darajaConfig,
         }),
       });
 
-      let data: any = null;
       const contentType = response.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        try {
-          data = await response.json();
-        } catch {
-          // Handled below
-        }
+      if (!contentType.includes('application/json')) {
+        setStkStatus('unconfigured');
+        setStkMessage('Automated M-Pesa STK Push is temporarily unavailable on this endpoint.');
+        setStkErrorDetails(`Please pay via Manual M-Pesa Buy Goods Till Number ${tillNumber} below.`);
+        setPaymentMode('manual');
+        return;
       }
 
-      if (data) {
-        if (response.status === 503 || data.configured === false) {
-          setStkStatus('unconfigured');
-          setStkMessage(data.error || 'Safaricom Daraja API credentials are not configured on this server.');
-          setStkErrorDetails(data.details || 'Please configure credentials or enable the Sandbox Simulator.');
-          return;
-        }
+      const data = await response.json();
 
-        if (response.ok && data.success) {
-          setStkStatus('pending_pin');
+      if (response.status === 503 || data.configured === false) {
+        setStkStatus('unconfigured');
+        setStkMessage(data.error || 'Safaricom Daraja API credentials are not configured on this server.');
+        setStkErrorDetails(`Use M-Pesa Buy Goods Till Number ${tillNumber} below and enter your confirmation code.`);
+        setPaymentMode('manual');
+        return;
+      }
+
+      if (response.ok && data.success && data.checkoutRequestId) {
+        const isSim = Boolean(data.isSimulated);
+        setCheckoutRequestId(data.checkoutRequestId);
+        setIsSimulatedPrompt(isSim);
+        setStkStatus('pending_pin');
+        if (isSim) {
           setShowPromptOverlay(true);
-          setCheckoutRequestId(data.checkoutRequestId);
-          const isSim = Boolean(data.isSimulated || data.checkoutRequestId?.startsWith('ws_CO_SIM_') || data.checkoutRequestId?.startsWith('ws_CO_CP_'));
-          setIsSimulatedPrompt(isSim);
-
-          setStkMessage(data.customerMessage || `Payment prompt sent to ${phoneToCharge}. Please enter your M-Pesa PIN on your phone.`);
-          startPollingStatus(data.checkoutRequestId, phoneToCharge);
-          return;
-        } else {
-          setStkStatus('failed');
-          setStkMessage(data.error || 'Failed to initiate M-Pesa STK Push.');
-          setStkErrorDetails(typeof data.details === 'string' ? data.details : JSON.stringify(data.details || ''));
-          return;
         }
+        setStkMessage(
+          data.customerMessage ||
+            `Payment prompt sent to ${phoneToCharge}. Please enter your M-Pesa PIN on your handset.`
+        );
+        startPollingStatus(data.checkoutRequestId);
+        return;
       }
 
-      // If server returned non-JSON (e.g. static cPanel environment without Node.js),
-      // gracefully activate interactive Safaricom prompt simulation in the browser
-      const simReqId = `ws_CO_CP_${Date.now()}`;
-      setCheckoutRequestId(simReqId);
-      setIsSimulatedPrompt(true);
-      setShowPromptOverlay(true);
-      setStkStatus('pending_pin');
-      setStkMessage(`Payment prompt sent to ${phoneToCharge}. Please enter your M-Pesa PIN on the prompt dialog.`);
+      setStkStatus('failed');
+      setStkMessage(data.error || 'Could not initiate M-Pesa STK Push.');
+      setStkErrorDetails(
+        typeof data.details === 'string'
+          ? data.details
+          : `You can retry or pay directly via Buy Goods Till Number ${tillNumber} below.`
+      );
     } catch {
-      // In case of complete network issue or offline mode, activate client simulation fallback
-      const simReqId = `ws_CO_OFFLINE_${Date.now()}`;
-      setCheckoutRequestId(simReqId);
-      setIsSimulatedPrompt(true);
-      setShowPromptOverlay(true);
-      setStkStatus('pending_pin');
-      setStkMessage(`Test mode prompt active for ${phoneToCharge}. Enter your PIN on the prompt to test.`);
+      setStkStatus('failed');
+      setStkMessage('Could not reach the M-Pesa STK Push service.');
+      setStkErrorDetails(`Please pay via Manual M-Pesa Buy Goods Till Number ${tillNumber} below and enter your receipt code.`);
+      setPaymentMode('manual');
     }
   };
 
-  // Poll transaction verification endpoint
-  const startPollingStatus = (reqId: string, phoneCharged: string) => {
+  const startPollingStatus = (reqId: string) => {
     if (pollTimerRef.current) clearInterval(pollTimerRef.current);
     pollAttemptsRef.current = 0;
 
@@ -296,67 +312,74 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       pollAttemptsRef.current += 1;
 
       try {
-        const res = await fetch(`/api/mpesa/status/${reqId}`, {
+        const res = await fetch(`/api/mpesa/status/${encodeURIComponent(reqId)}`, {
           headers: { Accept: 'application/json' },
         });
-        if (!res.ok) return;
-        if (!res.headers.get('content-type')?.includes('application/json')) return;
+        if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+          const data = await res.json();
 
-        const data = await res.json();
+          if (data.status === 'SUCCESS') {
+            if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+            setShowPromptOverlay(false);
+            setStkStatus('success');
+            setStkMessage(
+              `Payment verified! M-Pesa Receipt: ${data.mpesaReceiptNumber || 'Verified'}`
+            );
 
-        if (data.status === 'SUCCESS') {
-          if (pollTimerRef.current) clearInterval(pollTimerRef.current);
-          setShowPromptOverlay(false);
-          setStkStatus('success');
-          setStkMessage(`Payment verified successfully! Safaricom Receipt: ${data.mpesaReceiptNumber || 'Verified'}`);
-
-          // Finalize consultation booking
-          finalizeBooking({
-            receiptCode: data.mpesaReceiptNumber || `MPESA-${Date.now().toString().slice(-6)}`,
-            status: 'Confirmed',
-          });
-        } else if (data.status === 'CANCELLED') {
-          if (pollTimerRef.current) clearInterval(pollTimerRef.current);
-          setShowPromptOverlay(false);
-          setStkStatus('cancelled');
-          setStkMessage('The payment request was cancelled on your phone.');
-        } else if (data.status === 'FAILED') {
-          if (pollTimerRef.current) clearInterval(pollTimerRef.current);
-          setShowPromptOverlay(false);
-          setStkStatus('failed');
-          setStkMessage(data.resultDesc || 'Payment failed or timed out.');
+            finalizeBooking({
+              receiptCode: data.mpesaReceiptNumber || `MPESA-${Date.now().toString().slice(-6)}`,
+              status: 'Confirmed',
+            });
+            return;
+          }
+          if (data.status === 'CANCELLED') {
+            if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+            setShowPromptOverlay(false);
+            setStkStatus('cancelled');
+            setStkMessage('The M-Pesa payment prompt was cancelled on your phone.');
+            return;
+          }
+          if (data.status === 'FAILED') {
+            if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+            setShowPromptOverlay(false);
+            setStkStatus('failed');
+            setStkMessage(data.resultDesc || 'Payment failed or timed out.');
+            return;
+          }
         }
-      } catch (err) {
-        // Continue polling until max attempts
+      } catch {
+        // Continue polling until timeout
       }
 
-      // Timeout after 60 seconds (24 attempts x 2.5s)
       if (pollAttemptsRef.current >= 24) {
         if (pollTimerRef.current) clearInterval(pollTimerRef.current);
         setShowPromptOverlay(false);
-        if (stkStatus === 'pending_pin') {
+        if (stkStatusRef.current === 'pending_pin') {
           setStkStatus('failed');
-          setStkMessage('Payment verification timed out. If you entered your PIN, please enter your M-Pesa receipt code below.');
+          setStkMessage(
+            `Payment confirmation timed out after 60 seconds. If funds were deducted via M-Pesa, switch to "Manual Buy Goods" and enter your M-Pesa SMS confirmation code.`
+          );
         }
       }
     }, 2500);
   };
 
-  // ---------------------------------------------------------------------------
-  // MANUAL BUY GOODS SUBMIT FLOW
-  // ---------------------------------------------------------------------------
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     if (!validateFormFields()) return;
 
+    const trimmedCode = mpesaCode.trim().toUpperCase();
     finalizeBooking({
-      receiptCode: mpesaCode.trim().toUpperCase() || 'PAYMENT_PENDING_CONFIRMATION',
-      status: mpesaCode.trim() ? 'Confirmed' : 'Pending Review',
+      receiptCode: trimmedCode || 'PAYMENT_PENDING_CONFIRMATION',
+      status: trimmedCode ? 'Confirmed' : 'Pending Review',
     });
   };
 
-  const finalizeBooking = (paymentInfo: { receiptCode: string; status: 'Confirmed' | 'Pending Review' }) => {
+  const finalizeBooking = (paymentInfo: {
+    receiptCode: string;
+    status: 'Confirmed' | 'Pending Review';
+  }) => {
     const bookingId = `CONS-${Date.now().toString().slice(-6)}`;
     const now = new Date();
     const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -367,7 +390,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       id: bookingId,
       createdAt: formattedDate,
       fullName: fullName.trim(),
-      organization: organization.trim() || 'Private Client / Sole Proprietorship',
+      organization: organization.trim() || 'Private Client / Property Owner',
       phoneNumber: phoneNumber.trim(),
       email: email.trim(),
       location: `${town.trim()}, ${county}`,
@@ -381,6 +404,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
 
     saveConsultation(newBooking);
     setConfirmedBooking(newBooking);
+    trackEvent('consultation_booked', { division: solutionType, fee: currentFee });
   };
 
   return (
@@ -392,16 +416,16 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     >
       <div className="bg-white max-w-2xl w-full my-8 border border-neutral-300 shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="bg-black text-white p-5 sm:p-6 flex items-start justify-between">
+        <div className="bg-[#0A0A0A] text-white p-5 sm:p-6 flex items-start justify-between">
           <div>
-            <div className="text-[11px] font-mono tracking-widest text-neutral-400 uppercase mb-1">
+            <div className="text-[11px] font-mono tracking-widest text-[#2DD4BF] uppercase mb-1">
               Demi Tech Solutions · Engineering Appointment
             </div>
             <h3 id="consultation-modal-title" className="text-xl font-extrabold tracking-tight">
-              Book a Professional Consultation
+              Book a Paid Engineering Consultation
             </h3>
             <p className="text-xs text-neutral-400 mt-1">
-              Structured technical requirement assessment for enterprises, institutions & properties.
+              Remote assessment (KES {settings.consultationFeeRemote.toLocaleString()}) or scheduled site survey (from KES {settings.consultationFeeLocal.toLocaleString()}, subject to location &amp; scope).
             </p>
           </div>
           <button
@@ -417,9 +441,9 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
         {confirmedBooking ? (
           <div className="p-6 sm:p-8 space-y-6">
             <div className="p-5 bg-neutral-50 border border-neutral-200 text-center">
-              <CheckCircle2 className="w-12 h-12 text-black mx-auto mb-3" />
+              <CheckCircle2 className="w-12 h-12 text-[#0F766E] mx-auto mb-3" />
               <h4 className="text-lg font-extrabold text-black mb-1">
-                Consultation Request Received
+                Consultation Request Logged
               </h4>
               <p className="text-xs text-neutral-600 font-mono">
                 Reference ID: <strong className="text-black font-bold">{confirmedBooking.id}</strong>
@@ -436,7 +460,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <span className="font-bold text-black">{confirmedBooking.location}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">SOLUTION CATEGORY:</span>
+                <span className="text-neutral-500">DIVISION / SCOPE:</span>
                 <span className="font-bold text-black">{confirmedBooking.solutionType}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
@@ -444,7 +468,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <span className="font-bold text-black">{confirmedBooking.consultationMethod}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">ASSESSMENT FEE:</span>
+                <span className="text-neutral-500">INDICATIVE FEE:</span>
                 <span className="font-bold text-black">KES {confirmedBooking.consultationFee.toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1">
@@ -454,19 +478,19 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
             </div>
 
             <div className="p-4 bg-neutral-100 text-xs text-neutral-800 leading-relaxed">
-              Our lead systems engineer will contact you at <strong>{confirmedBooking.phoneNumber}</strong> within business hours to confirm your calendar slot and finalize preliminary documentation.
+              Our engineering coordinator will reach out at <strong>{confirmedBooking.phoneNumber}</strong> to verify payment details and confirm your remote briefing or scheduled site visit slot.
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
               <a
-                href={`https://wa.me/254703293201?text=Hello%20Demi%20Tech%20Solutions%2C%20I%20have%20submitted%20consultation%20booking%20${confirmedBooking.id}%20for%20${encodeURIComponent(
-                  confirmedBooking.organization
-                )}.`}
+                href={`https://wa.me/${COMPANY_INFO.phoneRaw}?text=${encodeURIComponent(
+                  `Hello Demi Tech Solutions, I submitted consultation booking ${confirmedBooking.id} (${confirmedBooking.solutionType}, Ref: ${confirmedBooking.mpesaCode}).`
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:flex-1 py-3 text-xs font-bold tracking-wider text-center text-white bg-black hover:bg-neutral-800 transition-colors"
+                className="w-full sm:flex-1 py-3 text-xs font-bold tracking-wider text-center text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors"
               >
-                CONFIRM VIA WHATSAPP (+254 703 293201)
+                CONFIRM VIA WHATSAPP ({COMPANY_INFO.phone})
               </a>
               <button
                 onClick={onClose}
@@ -479,7 +503,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
         ) : (
           <div className="p-6 sm:p-8 space-y-5 max-h-[75vh] overflow-y-auto">
             {errorMsg && (
-              <div className="p-3 bg-neutral-100 border border-neutral-300 text-xs text-black font-semibold flex items-center gap-2">
+              <div className="p-3 bg-neutral-100 border border-black text-xs text-black font-semibold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-black shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -494,10 +518,10 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Eng. Moses Omondi"
+                  placeholder="e.g. Denis Omondi"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
 
@@ -507,10 +531,10 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Victoria Business Plaza"
+                  placeholder="e.g. Victoria Plaza / Residence"
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </div>
@@ -526,7 +550,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   placeholder="e.g. 0712345678 or +254 712 345678"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
 
@@ -537,10 +561,10 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <input
                   type="email"
                   required
-                  placeholder="e.g. info@company.co.ke"
+                  placeholder="e.g. name@company.co.ke"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </div>
@@ -553,7 +577,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <select
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 >
                   {KENYA_COUNTIES.map((c) => (
                     <option key={c} value={c}>
@@ -565,54 +589,56 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-black mb-1">
-                  Town / Specific Location *
+                  Town / Estate *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Kisumu Central, Milimani"
+                  placeholder="e.g. Milimani, Kisumu"
                   value={town}
                   onChange={(e) => setTown(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-black mb-1">
-                Solution Division Required *
+                Engineering Division / Solution Required *
               </label>
               <select
                 value={solutionType}
                 onChange={(e) => setSolutionType(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
               >
-                <option value="Security & Surveillance (CCTV, Fencing, Access)">Security & Surveillance (CCTV, Fencing, Access)</option>
-                <option value="Business Automation (POS, KRA eTIMS, ERPNext)">Business Automation (POS, KRA eTIMS, ERPNext)</option>
-                <option value="Enterprise Technology (Cabling, MikroTik, Wi-Fi 6)">Enterprise Technology (Cabling, MikroTik, Wi-Fi 6)</option>
-                <option value="Power & Infrastructure (Solar, UPS, Starlink)">Power & Infrastructure (Solar, UPS, Starlink)</option>
-                <option value="Comprehensive Multi-System Turnkey Integration">Comprehensive Multi-System Turnkey Integration</option>
+                <option value="Intelligent Solar & Energy Management">01 · Intelligent Solar &amp; Energy Management</option>
+                <option value="Smart Homes & Building Automation">02 · Smart Homes &amp; Building Automation</option>
+                <option value="Advanced Security & Surveillance">03 · Advanced Security &amp; Surveillance</option>
+                <option value="Enterprise Networks & Digital Infrastructure">04 · Enterprise Networks &amp; Digital Infrastructure</option>
+                <option value="Business Systems & Automation">05 · Business Systems &amp; Automation (POS, ERP, eTIMS)</option>
+                <option value="Electrical & Property Technology">06 · Electrical &amp; Property Technology</option>
+                <option value="Integrated Multi-System Solution">Integrated Multi-System Solution</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-black mb-1">
-                Brief Project Scope & Requirements *
+                Brief Project Scope &amp; Requirements *
               </label>
               <textarea
                 required
                 rows={2}
-                placeholder="Describe your site size, number of camera points, current pain points, existing equipment or timeline..."
+                placeholder="Describe property type, number of rooms/zones, backup goals, camera points, or software requirements..."
                 value={projectDescription}
                 onChange={(e) => setProjectDescription(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
               />
             </div>
 
             {/* Preferred Consultation Method */}
             <div>
               <label className="block text-xs font-bold text-black mb-2">
-                Preferred Consultation Method *
+                Preferred Assessment Method *
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label
@@ -628,12 +654,12 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                       name="consultationMethod"
                       checked={consultationMethod === 'Remote Consultation'}
                       onChange={() => setConsultationMethod('Remote Consultation')}
-                      className="text-black"
+                      className="accent-black"
                     />
                     <span className="text-xs font-bold text-black">Remote Consultation</span>
                   </div>
                   <div className="text-[11px] text-neutral-600 mt-1">
-                    Zoom / Google Meet / Phone · KES {settings.consultationFeeRemote.toLocaleString()}
+                    Video / Phone Review · KES {settings.consultationFeeRemote.toLocaleString()} (indicative)
                   </div>
                 </label>
 
@@ -650,26 +676,29 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                       name="consultationMethod"
                       checked={consultationMethod === 'On-site Consultation (Kisumu & Western Kenya)'}
                       onChange={() => setConsultationMethod('On-site Consultation (Kisumu & Western Kenya)')}
-                      className="text-black"
+                      className="accent-black"
                     />
-                    <span className="text-xs font-bold text-black">On-Site Technical Survey</span>
+                    <span className="text-xs font-bold text-black">On-Site Technical Assessment</span>
                   </div>
                   <div className="text-[11px] text-neutral-600 mt-1">
                     {county === 'Kisumu'
-                      ? `Kisumu: KES ${settings.consultationFeeLocal.toLocaleString()}`
-                      : `Regional: KES ${settings.consultationFeeRegional.toLocaleString()}`}
+                      ? `From KES ${settings.consultationFeeLocal.toLocaleString()} (Kisumu · by appointment)`
+                      : `From KES ${settings.consultationFeeRegional.toLocaleString()} (Subject to location & scope)`}
                   </div>
                 </label>
               </div>
             </div>
 
-            {/* ------------------------------------------------------------- */}
-            {/* M-PESA PAYMENT SELECTION: STK PUSH OR BUY GOODS TILL 5829259  */}
-            {/* ------------------------------------------------------------- */}
+            {/* M-PESA PAYMENT SECTION: STK PUSH OR BUY GOODS TILL 5829259 */}
             <div className="border border-neutral-300 bg-neutral-50 p-4 sm:p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-200 pb-3">
-                <div className="font-bold text-black text-sm">
-                  Consultation Fee: <span className="font-mono text-base">KES {currentFee.toLocaleString()}</span>
+                <div>
+                  <div className="font-bold text-black text-sm">
+                    Indicative Fee: <span className="font-mono text-base">KES {currentFee.toLocaleString()}</span>
+                  </div>
+                  <div className="text-[11px] text-neutral-500">
+                    General initial project enquiries remain free of charge.
+                  </div>
                 </div>
                 <div className="flex items-center gap-1 p-1 bg-neutral-200 text-xs">
                   <button
@@ -699,344 +728,158 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 </div>
               </div>
 
-              {/* PAYMENT OPTION 1: STK PUSH (Lipa na M-Pesa Online) */}
+              {/* STK PUSH FLOW */}
               {paymentMode === 'stk' && (
                 <div className="space-y-4">
-                  {/* Daraja Status Banner & Temporary Credentials Drawer Trigger */}
-                  <div className="p-3 bg-white border border-neutral-300 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full ${darajaConfig.simulatorMode ? 'bg-amber-500' : 'bg-emerald-600'} animate-pulse`} />
-                        <span className="text-xs font-mono font-bold text-black">
-                          {darajaConfig.simulatorMode
-                            ? '⚡ Daraja Sandbox Simulator Active'
-                            : `Safaricom Daraja Gateway (${darajaConfig.environment})`}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowDarajaDrawer(!showDarajaDrawer)}
-                        className="text-[11px] font-mono text-black underline flex items-center gap-1 hover:text-neutral-600 cursor-pointer"
-                      >
-                        <Key className="w-3 h-3" />
-                        <span>{showDarajaDrawer ? 'Hide Credentials' : 'Temporary Credentials'}</span>
-                      </button>
+                  <div className="p-3 bg-white border border-neutral-300 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" />
+                      <span className="text-xs font-mono font-bold text-black">
+                        {gatewayStatus.checked ? gatewayStatus.modeDescription : 'Checking Safaricom Daraja status...'}
+                      </span>
                     </div>
-
-                    <p className="text-[11px] text-neutral-600 leading-relaxed">
-                      {darajaConfig.simulatorMode
-                        ? 'Simulates instant Safaricom STK Push prompts and receipt issuance without requiring Safaricom approvals.'
-                        : `Ready to dispatch live STK push to Safaricom (${darajaConfig.environment} mode).`}
-                    </p>
-
-                    {/* Expandable Temporary Credentials Config Drawer */}
-                    {showDarajaDrawer && (
-                      <div className="pt-3 border-t border-neutral-200 space-y-3 animate-in fade-in duration-200">
-                        <div className="flex items-center justify-between bg-neutral-100 p-2 text-xs">
-                          <span className="font-bold text-black">Gateway Execution Mode:</span>
-                          <div className="flex gap-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updated = { ...darajaConfig, simulatorMode: true };
-                                setDarajaConfig(updated);
-                                saveStoredDarajaConfig(updated);
-                              }}
-                              className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
-                                darajaConfig.simulatorMode
-                                  ? 'bg-black text-white'
-                                  : 'bg-white text-neutral-700 hover:text-black'
-                              }`}
-                            >
-                              Simulator (Zero Setup)
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updated = { ...darajaConfig, simulatorMode: false };
-                                setDarajaConfig(updated);
-                                saveStoredDarajaConfig(updated);
-                              }}
-                              className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
-                                !darajaConfig.simulatorMode
-                                  ? 'bg-black text-white'
-                                  : 'bg-white text-neutral-700 hover:text-black'
-                              }`}
-                            >
-                              Custom Daraja Keys
-                            </button>
-                          </div>
-                        </div>
-
-                        {!darajaConfig.simulatorMode && (
-                          <div className="space-y-2 text-xs">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              <div>
-                                <label className="block text-[10px] font-mono font-bold text-neutral-700 mb-0.5">
-                                  Consumer Key:
-                                </label>
-                                <input
-                                  type="text"
-                                  placeholder="Paste Daraja Consumer Key..."
-                                  value={darajaConfig.consumerKey}
-                                  onChange={(e) => {
-                                    const updated = { ...darajaConfig, consumerKey: e.target.value };
-                                    setDarajaConfig(updated);
-                                  }}
-                                  className="w-full px-2 py-1 text-xs font-mono border border-neutral-300 bg-white"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] font-mono font-bold text-neutral-700 mb-0.5">
-                                  Consumer Secret:
-                                </label>
-                                <input
-                                  type="password"
-                                  placeholder="Paste Consumer Secret..."
-                                  value={darajaConfig.consumerSecret}
-                                  onChange={(e) => {
-                                    const updated = { ...darajaConfig, consumerSecret: e.target.value };
-                                    setDarajaConfig(updated);
-                                  }}
-                                  className="w-full px-2 py-1 text-xs font-mono border border-neutral-300 bg-white"
-                                />
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                              <div>
-                                <label className="block text-[10px] font-mono font-bold text-neutral-700 mb-0.5">
-                                  Shortcode:
-                                </label>
-                                <input
-                                  type="text"
-                                  placeholder="174379"
-                                  value={darajaConfig.shortcode}
-                                  onChange={(e) => {
-                                    const updated = { ...darajaConfig, shortcode: e.target.value };
-                                    setDarajaConfig(updated);
-                                  }}
-                                  className="w-full px-2 py-1 text-xs font-mono border border-neutral-300 bg-white"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] font-mono font-bold text-neutral-700 mb-0.5">
-                                  Environment:
-                                </label>
-                                <select
-                                  value={darajaConfig.environment}
-                                  onChange={(e) => {
-                                    const updated = { ...darajaConfig, environment: e.target.value as 'sandbox' | 'production' };
-                                    setDarajaConfig(updated);
-                                  }}
-                                  className="w-full px-2 py-1 text-xs border border-neutral-300 bg-white"
-                                >
-                                  <option value="sandbox">Sandbox (Testing)</option>
-                                  <option value="production">Production (Live)</option>
-                                </select>
-                              </div>
-
-                              <div className="flex items-end">
-                                <button
-                                  type="button"
-                                  onClick={handleTestTemporaryCredentials}
-                                  disabled={testingConnection || !darajaConfig.consumerKey}
-                                  className="w-full py-1.5 text-xs font-bold bg-neutral-900 text-white hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
-                                >
-                                  {testingConnection ? 'Verifying...' : 'Verify Keys'}
-                                </button>
-                              </div>
-                            </div>
-
-                            {testConnectionNotice && (
-                              <div className={`p-2 text-[11px] font-mono border ${
-                                testConnectionNotice.type === 'success'
-                                  ? 'bg-neutral-50 border-black text-black'
-                                  : 'bg-neutral-100 border-neutral-400 text-black'
-                              }`}>
-                                {testConnectionNotice.message}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-black mb-1">
                       M-Pesa Registered Phone Number *
                     </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="tel"
-                        placeholder="e.g. 0712345678 or 254712345678"
-                        value={stkPhone}
-                        onChange={(e) => setStkPhone(e.target.value)}
-                        disabled={stkStatus === 'initiating' || stkStatus === 'pending_pin'}
-                        className="flex-1 px-3 py-2 text-xs font-mono border border-neutral-300 bg-white focus:border-black focus:outline-none disabled:bg-neutral-100"
-                      />
-                    </div>
+                    <input
+                      type="tel"
+                      placeholder="e.g. 0712345678 or 254712345678"
+                      value={stkPhone}
+                      onChange={(e) => setStkPhone(e.target.value)}
+                      disabled={stkStatus === 'initiating' || stkStatus === 'pending_pin'}
+                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none disabled:bg-neutral-100"
+                    />
                     <span className="text-[11px] text-neutral-500 mt-1 block">
-                      Confirm the phone number to receive the prompt.
+                      Confirm the Safaricom line to receive the Lipa na M-Pesa payment prompt.
                     </span>
                   </div>
 
-                  {/* STK Status Feedback Cards */}
                   {stkStatus === 'initiating' && (
                     <div className="p-4 bg-white border border-neutral-300 flex items-center gap-3 text-xs text-neutral-800">
-                      <Loader2 className="w-5 h-5 text-black animate-spin shrink-0" />
+                      <Loader2 className="w-5 h-5 text-[#0F766E] animate-spin shrink-0" />
                       <div>
-                        <div className="font-bold">Initiating STK Push...</div>
+                        <div className="font-bold">Initiating M-Pesa STK Push...</div>
                         <div className="text-neutral-600 text-[11px]">{stkMessage}</div>
                       </div>
                     </div>
                   )}
 
-                  {/* Pending PIN Status Card */}
                   {stkStatus === 'pending_pin' && (
-                    <div className="p-4 bg-emerald-950 text-emerald-50 border-2 border-emerald-600 rounded-lg space-y-3 shadow-md">
+                    <div className="p-4 bg-[#0A0A0A] text-white border border-[#0F766E] space-y-3">
                       <div className="flex items-center justify-between text-xs font-mono">
-                        <span className="flex items-center gap-2 font-bold text-emerald-300">
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-                          SAFARICOM M-PESA PROMPT ACTIVE
+                        <span className="font-bold text-[#2DD4BF]">
+                          M-PESA PAYMENT PROMPT SENT
                         </span>
-                        <span className="bg-emerald-900/80 px-2 py-0.5 rounded text-[10px] font-mono text-emerald-200">
-                          {isSimulatedPrompt ? 'SIMULATOR' : 'LIVE NETWORK'}
+                        <span className="bg-neutral-900 border border-neutral-700 px-2 py-0.5 text-[10px] font-mono text-neutral-300">
+                          {isSimulatedPrompt ? 'SANDBOX TEST' : 'SAFARICOM DARAJA'}
                         </span>
                       </div>
 
                       <div className="text-sm font-bold text-white leading-snug">
-                        Prompt dispatched for <span className="text-emerald-400 font-mono">KES {currentFee.toLocaleString()}</span> to <span className="text-white underline">{stkPhone || phoneNumber}</span>
+                        Prompt sent for KES {currentFee.toLocaleString()} to {stkPhone || phoneNumber}
                       </div>
 
-                      <p className="text-xs text-emerald-200/90 leading-relaxed">
-                        A Class-0 SIM Toolkit prompt has popped up on your screen. Enter your M-Pesa PIN directly in the prompt dialog or on your handset.
+                      <p className="text-xs text-neutral-300 leading-relaxed">
+                        {isSimulatedPrompt
+                          ? 'Sandbox test prompt active. Enter PIN in the simulator dialog to test booking flow.'
+                          : 'Please enter your M-Pesa PIN on your phone handset. Do not close this dialog while we confirm your transaction.'}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setShowPromptOverlay(true)}
-                          className="flex-1 py-2.5 px-3 text-xs font-bold bg-[#00843D] hover:bg-emerald-600 text-white rounded transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow"
-                        >
-                          <Smartphone className="w-4 h-4" />
-                          <span>Open SIM Toolkit Prompt Dialog</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await handleSimulateAction('CANCEL');
-                            setShowPromptOverlay(false);
-                            setStkStatus('cancelled');
-                            setStkMessage('Payment was cancelled.');
-                          }}
-                          className="py-2.5 px-3 text-xs font-semibold bg-neutral-900 text-neutral-300 hover:text-white rounded transition-colors cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
+                      {isSimulatedPrompt && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setShowPromptOverlay(true)}
+                            className="flex-1 py-2.5 px-3 text-xs font-bold bg-[#0F766E] hover:bg-[#115E59] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                          >
+                            <Smartphone className="w-4 h-4" />
+                            <span>Open Sandbox Prompt Dialog</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await handleSimulateAction('CANCEL');
+                              setShowPromptOverlay(false);
+                              setStkStatus('cancelled');
+                              setStkMessage('Payment test cancelled.');
+                            }}
+                            className="py-2.5 px-3 text-xs font-semibold bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-white cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
 
-                      <div className="text-[11px] font-mono text-emerald-300/80 flex items-center gap-1.5 pt-1">
+                      <div className="text-[11px] font-mono text-[#2DD4BF] flex items-center gap-1.5 pt-1">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Awaiting Safaricom M-Pesa PIN authorization...</span>
+                        <span>Waiting for Safaricom payment confirmation...</span>
                       </div>
                     </div>
                   )}
 
                   {stkStatus === 'cancelled' && (
-                    <div className="p-4 bg-neutral-100 border border-neutral-300 text-xs text-neutral-800 space-y-2">
+                    <div className="p-4 bg-white border border-neutral-300 text-xs text-neutral-800 space-y-2">
                       <div className="font-bold text-black flex items-center gap-1.5">
                         <AlertCircle className="w-4 h-4 text-black" />
-                        <span>Payment Cancelled on Phone</span>
+                        <span>Payment Cancelled</span>
                       </div>
                       <p className="text-neutral-600 leading-relaxed">
-                        {stkMessage} You can click &quot;PAY WITH M-PESA&quot; to try again, or switch to the manual Buy Goods Till option below.
+                        {stkMessage} Retry below or pay via Manual Buy Goods Till Number {tillNumber}.
                       </p>
                     </div>
                   )}
 
-                  {stkStatus === 'failed' && (
-                    <div className="p-4 bg-neutral-100 border border-neutral-300 text-xs text-neutral-800 space-y-2">
+                  {(stkStatus === 'failed' || stkStatus === 'unconfigured') && (
+                    <div className="p-4 bg-white border border-black text-xs text-neutral-800 space-y-2">
                       <div className="font-bold text-black flex items-center gap-1.5">
                         <AlertCircle className="w-4 h-4 text-black" />
-                        <span>Transaction Not Completed</span>
+                        <span>
+                          {stkStatus === 'unconfigured'
+                            ? 'Direct STK Push Not Active — Pay via Till Number'
+                            : 'STK Push Not Completed'}
+                        </span>
                       </div>
-                      <p className="text-neutral-600 leading-relaxed">{stkMessage}</p>
+                      <p className="text-neutral-700 leading-relaxed">{stkMessage}</p>
                       {stkErrorDetails && (
-                        <div className="text-[11px] font-mono text-neutral-500 bg-white p-2 border border-neutral-200">
+                        <div className="text-[11px] font-mono text-neutral-600 bg-neutral-50 p-2 border border-neutral-200">
                           {stkErrorDetails}
                         </div>
                       )}
                     </div>
                   )}
 
-                  {stkStatus === 'unconfigured' && (
-                    <div className="p-4 bg-white border border-neutral-400 text-xs text-neutral-800 space-y-2.5">
-                      <div className="font-bold text-black flex items-center gap-1.5">
-                        <AlertCircle className="w-4 h-4 text-black" />
-                        <span>Daraja Gateway Configuration Required</span>
-                      </div>
-                      <p className="text-neutral-600 leading-relaxed text-[11px]">
-                        {stkMessage}
-                      </p>
-                      <div className="text-[11px] font-mono text-neutral-600 bg-neutral-100 p-2.5 border border-neutral-200">
-                        {stkErrorDetails}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = { ...darajaConfig, simulatorMode: true };
-                          setDarajaConfig(updated);
-                          saveStoredDarajaConfig(updated);
-                          setStkStatus('idle');
-                        }}
-                        className="w-full py-2 text-xs font-bold bg-black text-white hover:bg-neutral-800 cursor-pointer"
-                      >
-                        ⚡ Switch to Daraja Sandbox Simulator (Zero Setup)
-                      </button>
-                      <p className="text-neutral-700 font-semibold text-xs pt-1">
-                        Please complete your payment using the manual Buy Goods Till Number below:
-                      </p>
-                    </div>
-                  )}
-
-                  {/* STK Trigger Action Button */}
                   {stkStatus !== 'pending_pin' && (
                     <button
                       type="button"
                       onClick={handleInitiateStkPush}
-                      className="w-full py-4 text-xs font-extrabold tracking-wider text-white bg-black hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                      className="w-full py-4 text-xs font-extrabold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Smartphone className="w-4 h-4" />
-                      <span>PAY WITH M-PESA (KES {currentFee.toLocaleString()})</span>
+                      <span>PAY WITH M-PESA STK PUSH (KES {currentFee.toLocaleString()})</span>
                     </button>
                   )}
                 </div>
               )}
 
-              {/* ------------------------------------------------------------- */}
-              {/* PAYMENT OPTION 2: MANUAL BUY GOODS TILL NUMBER: 5829259        */}
-              {/* ALWAYS DISPLAYED (OR AS ACTIVE TAB) AS REQUIRED               */}
-              {/* ------------------------------------------------------------- */}
+              {/* MANUAL BUY GOODS TILL NUMBER: 5829259 */}
               <div className="pt-3 border-t border-neutral-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="font-bold text-black text-xs uppercase tracking-wide">
-                    Payment Method: M-Pesa Buy Goods
+                    M-Pesa Buy Goods Till
                   </div>
                   <button
                     type="button"
                     onClick={copyTillNumber}
-                    className="text-[11px] font-mono text-black underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-mono text-[#0F766E] underline flex items-center gap-1 cursor-pointer"
                   >
-                    {copiedTill ? <Check className="w-3 h-3 text-black" /> : <Copy className="w-3 h-3" />}
+                    {copiedTill ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedTill ? 'Till Copied' : 'Copy Till'}</span>
                   </button>
                 </div>
 
-                {/* Prominent Till Number Display */}
                 <div className="p-3.5 bg-white border-2 border-black text-center">
                   <div className="text-[11px] font-mono text-neutral-500 uppercase tracking-widest">
                     M-Pesa Buy Goods &amp; Services
@@ -1049,39 +892,38 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   </div>
                 </div>
 
-                {/* Exact Required 5 Steps */}
                 <ol className="list-decimal list-inside space-y-1 text-xs text-neutral-700 font-medium bg-white p-3 border border-neutral-200">
                   <li>Select Lipa na M-Pesa.</li>
                   <li>Select Buy Goods and Services.</li>
-                  <li>Enter Till Number: <strong className="text-black font-bold font-mono">{tillNumber}</strong>.</li>
-                  <li>Enter the consultation amount (<strong>KES {currentFee.toLocaleString()}</strong>).</li>
+                  <li>
+                    Enter Till Number: <strong className="text-black font-bold font-mono">{tillNumber}</strong>.
+                  </li>
+                  <li>
+                    Enter the consultation amount (<strong>KES {currentFee.toLocaleString()}</strong>).
+                  </li>
                   <li>Confirm payment using your M-Pesa PIN.</li>
                 </ol>
 
-                {/* Manual Code Input & Confirmation Submit */}
-                {(paymentMode === 'manual' || stkStatus === 'unconfigured' || stkStatus === 'failed') && (
+                {(paymentMode === 'manual' || stkStatus === 'unconfigured' || stkStatus === 'failed' || stkStatus === 'cancelled') && (
                   <form onSubmit={handleManualSubmit} className="space-y-3 pt-2">
                     <div>
                       <label className="block text-xs font-bold text-black mb-1">
-                        Enter M-Pesa Transaction Confirmation Code:
+                        M-Pesa Transaction Confirmation Code (or leave blank to pay upon confirmation)
                       </label>
                       <input
                         type="text"
                         placeholder="e.g. SK98MX42LQ"
                         value={mpesaCode}
                         onChange={(e) => setMpesaCode(e.target.value)}
-                        className="w-full px-3 py-2 text-xs font-mono uppercase border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                        className="w-full px-3 py-2 text-xs font-mono uppercase border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                       />
-                      <span className="text-[11px] text-neutral-500 mt-0.5 block">
-                        Enter the 10-character code from your Safaricom M-Pesa confirmation SMS.
-                      </span>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full py-4 text-xs font-bold tracking-wider text-white bg-black hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                      className="w-full py-4 text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>CONFIRM &amp; BOOK CONSULTATION (KES {currentFee.toLocaleString()})</span>
+                      <span>SUBMIT BOOKING &amp; CONFIRM PAYMENT (KES {currentFee.toLocaleString()})</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </form>
@@ -1092,53 +934,45 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
         )}
       </div>
 
-      {/* Safaricom SIM Toolkit STK Push Prompt Dialog */}
+      {/* Safaricom Sandbox Prompt Dialog (Only triggered if server returned explicit simulated sandbox mode) */}
       <SafaricomStkPromptModal
-        isOpen={showPromptOverlay && stkStatus === 'pending_pin'}
+        isOpen={showPromptOverlay && stkStatus === 'pending_pin' && isSimulatedPrompt}
         phoneNumber={stkPhone || phoneNumber}
         amount={currentFee}
         checkoutRequestId={checkoutRequestId}
         isSimulated={isSimulatedPrompt}
-        onConfirm={async (_enteredPin) => {
+        onConfirm={async () => {
           await handleSimulateAction('CONFIRM');
-          // Immediate status check
-          let confirmed = false;
           try {
-            const res = await fetch(`/api/mpesa/status/${checkoutRequestId}`, {
+            const res = await fetch(`/api/mpesa/status/${encodeURIComponent(checkoutRequestId)}`, {
               headers: { Accept: 'application/json' },
             });
             if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
               const data = await res.json();
               if (data.status === 'SUCCESS') {
-                confirmed = true;
+                if (pollTimerRef.current) clearInterval(pollTimerRef.current);
                 setShowPromptOverlay(false);
                 setStkStatus('success');
                 finalizeBooking({
-                  receiptCode: data.mpesaReceiptNumber || `SK${Date.now().toString().slice(-8)}`,
+                  receiptCode: data.mpesaReceiptNumber || 'SANDBOX_VERIFIED',
                   status: 'Confirmed',
                 });
                 return;
               }
             }
           } catch {
-            // Ignored, fallback below
+            // Fall through cleanly without minting fake production receipts
           }
-
-          if (!confirmed) {
-            // Guaranteed instant client fallback confirmation (works on all cPanel & static hosts)
-            setShowPromptOverlay(false);
-            setStkStatus('success');
-            finalizeBooking({
-              receiptCode: `SK${Date.now().toString().slice(-8)}`,
-              status: 'Confirmed',
-            });
-          }
+          setShowPromptOverlay(false);
+          setStkStatus('failed');
+          setStkMessage('Could not verify sandbox transaction status with backend.');
         }}
         onCancel={async () => {
+          if (pollTimerRef.current) clearInterval(pollTimerRef.current);
           setShowPromptOverlay(false);
           await handleSimulateAction('CANCEL');
           setStkStatus('cancelled');
-          setStkMessage('The payment request was cancelled on the prompt.');
+          setStkMessage('The payment test was cancelled.');
         }}
       />
     </div>

@@ -5,15 +5,8 @@
 
 import React, { useState } from 'react';
 import {
-  FileText,
-  ShieldCheck,
-  Building,
-  MapPin,
-  Calendar,
-  DollarSign,
   ArrowUpRight,
   CheckCircle2,
-  Phone,
   MessageSquare,
   Lock,
 } from 'lucide-react';
@@ -25,19 +18,17 @@ interface ProposalRequestSectionProps {
   onOpenConsultation: () => void;
 }
 
-export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
-  onOpenConsultation,
-}) => {
+export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () => {
   const [organisation, setOrganisation] = useState('');
   const [contactPerson, setContactPerson] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [county, setCounty] = useState('Kisumu');
   const [town, setTown] = useState('');
-  const [division, setDivision] = useState<EngineeringProposalRequest['division']>('Security & Surveillance');
+  const [division, setDivision] = useState<EngineeringProposalRequest['division']>('Intelligent Solar & Energy Management');
   const [estimatedScope, setEstimatedScope] = useState('Multi-site commercial facility');
   const [expectedTimeline, setExpectedTimeline] = useState('Within 30–60 days');
-  const [budgetRange, setBudgetRange] = useState('KES 1M – KES 5M');
+  const [budgetRange, setBudgetRange] = useState('KES 1,000,000 – KES 5,000,000');
   const [projectDescription, setProjectDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -74,18 +65,18 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
   return (
     <div className="bg-white text-neutral-900">
       {/* Header */}
-      <section className="bg-black text-white pt-16 pb-20 border-b border-neutral-800">
+      <section className="bg-[#0A0A0A] text-white pt-16 pb-20 border-b border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="text-xs font-mono uppercase tracking-widest text-neutral-400 mb-4">
-              Institutional & Enterprise Procurement
+            <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-4">
+              Institutional &amp; Enterprise Procurement
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6 text-balance">
               REQUEST AN ENGINEERING PROPOSAL.
             </h1>
-            <div className="w-16 h-1 bg-white mb-6" />
+            <div className="w-16 h-1 bg-[#2DD4BF] mb-6" />
             <p className="text-base sm:text-lg text-neutral-300 leading-relaxed">
-              For commercial projects, multi-building institutions, industrial power resilience, and retail automation chains, our engineering desk compiles detailed architectural bills of quantities (BOQ), schematic topologies, and statutory compliance schedules.
+              For commercial properties, multi-building institutions, solar backup plants, smart estates, and enterprise networks, our engineering desk prepares detailed Bills of Quantities (BOQ), topology diagrams, and transparent milestone schedules.
             </p>
           </div>
         </div>
@@ -97,12 +88,12 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
           <div className="bg-white p-8 sm:p-12 border border-neutral-200 shadow-xl">
             {submitted ? (
               <div className="text-center py-10 space-y-4">
-                <CheckCircle2 className="w-16 h-16 text-black mx-auto" />
+                <CheckCircle2 className="w-16 h-16 text-[#0F766E] mx-auto" />
                 <h3 className="text-2xl font-extrabold text-black">
-                  Engineering Tender Request Logged
+                  Engineering Proposal Request Logged
                 </h3>
                 <p className="text-sm text-neutral-600 max-w-lg mx-auto leading-relaxed">
-                  Thank you, {contactPerson}. Our senior engineering desk at Demi Tech Solutions has captured the specifications for <strong>{organisation}</strong>. A dedicated systems engineer will contact you directly at {phone} to review your site requirements or schedule a physical technical survey.
+                  Thank you, {contactPerson}. Our engineering desk at Demi Tech Solutions has logged the specifications for <strong>{organisation}</strong>. An engineer will reach out at {phone} to review drawings or schedule an on-site survey.
                 </p>
                 <div className="pt-6 flex flex-wrap justify-center gap-4">
                   <button
@@ -114,7 +105,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
                       setEmail('');
                       setProjectDescription('');
                     }}
-                    className="px-6 py-3 text-xs font-bold text-white bg-black hover:bg-neutral-800 uppercase tracking-wider"
+                    className="px-6 py-3 text-xs font-bold text-white bg-black hover:bg-neutral-800 uppercase tracking-wider cursor-pointer"
                   >
                     Submit Another Specification
                   </button>
@@ -124,7 +115,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
                     rel="noopener noreferrer"
                     className="px-6 py-3 text-xs font-bold text-neutral-800 bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 flex items-center gap-2 uppercase tracking-wider"
                   >
-                    <MessageSquare className="w-4 h-4" />
+                    <MessageSquare className="w-4 h-4 text-[#0F766E]" />
                     <span>Fast-Track on WhatsApp</span>
                   </a>
                 </div>
@@ -132,16 +123,16 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
-                  <div className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-1">
+                  <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-1">
                     Step 1 of 2: Enterprise Credentials
                   </div>
                   <h3 className="text-xl font-extrabold text-black mb-4">
-                    Client & Organization Details
+                    Client &amp; Organization Details
                   </h3>
                 </div>
 
                 {errorMsg && (
-                  <div className="p-3 bg-neutral-100 border-l-4 border-black text-xs font-semibold text-black">
+                  <div className="p-3 bg-neutral-100 border border-black text-xs font-semibold text-black">
                     {errorMsg}
                   </div>
                 )}
@@ -242,11 +233,11 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
                 </div>
 
                 <div className="pt-6 border-t border-neutral-200">
-                  <div className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-1">
-                    Step 2 of 2: Technical Scope & Parameters
+                  <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-1">
+                    Step 2 of 2: Technical Scope &amp; Parameters
                   </div>
                   <h3 className="text-xl font-extrabold text-black mb-4">
-                    Engineering Division & Specifications
+                    Engineering Division &amp; Specifications
                   </h3>
                 </div>
 
@@ -258,15 +249,16 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = ({
                     <select
                       id="prop-division"
                       value={division}
-                      onChange={(e) => setDivision(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      onChange={(e) => setDivision(e.target.value as EngineeringProposalRequest['division'])}
+                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                     >
-                      <option value="Security & Surveillance">Division 01: Security & Commercial CCTV</option>
-                      <option value="Enterprise Software & Automation">Division 02: POS & ERP Business Automation</option>
-                      <option value="ICT Infrastructure & Networking">Division 03: Structured Cabling & Networking</option>
-                      <option value="Energy & Power Resilience">Division 04: Commercial Solar Backup & UPS</option>
-                      <option value="Technology Consulting & Systems Integration">Division 05: Technology Consulting & Systems Integration</option>
-                      <option value="Multi-Division Turnkey">Multi-Division Turnkey Infrastructure</option>
+                      <option value="Intelligent Solar & Energy Management">01 · Intelligent Solar &amp; Energy Management</option>
+                      <option value="Smart Homes & Building Automation">02 · Smart Homes &amp; Building Automation</option>
+                      <option value="Advanced Security & Surveillance">03 · Advanced Security &amp; Surveillance</option>
+                      <option value="Enterprise Networks & Digital Infrastructure">04 · Enterprise Networks &amp; Digital Infrastructure</option>
+                      <option value="Business Systems & Automation">05 · Business Systems &amp; Automation</option>
+                      <option value="Electrical & Property Technology">06 · Electrical &amp; Property Technology</option>
+                      <option value="Multi-Division Integrated Infrastructure">Multi-Division Integrated Infrastructure</option>
                     </select>
                   </div>
 

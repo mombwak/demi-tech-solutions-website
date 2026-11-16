@@ -16,87 +16,87 @@ export const CompanyIntro: React.FC<CompanyIntroProps> = ({
   onOpenConsultation,
 }) => {
   return (
-    <section className="py-20 sm:py-28 bg-neutral-900 text-white relative">
+    <section className="py-20 sm:py-24 bg-neutral-900 text-white border-b border-neutral-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Main Statement */}
           <div className="lg:col-span-7">
-            <div className="text-xs font-mono uppercase tracking-widest text-neutral-400 mb-4">
+            <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-4">
               Integrated Technology Philosophy
             </div>
-            
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight mb-8 text-balance">
-              TECHNOLOGY SHOULD WORK AS ONE SYSTEM.
+
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight mb-6 text-balance">
+              TECHNOLOGY WORKS BEST WHEN DESIGNED AS ONE CONNECTED SYSTEM.
             </h2>
 
-            <div className="space-y-5 text-base sm:text-lg text-neutral-300 leading-relaxed max-w-2xl">
+            <div className="space-y-4 text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl">
               <p>
-                At Demi Tech Solutions, we believe technology delivers its greatest value when systems are properly designed, integrated and maintained.
+                Modern properties and growing businesses depend on interdependent systems: power needs clean distribution, automation needs dependable networks, security needs resilient backup power, and software needs reliable hardware endpoints.
               </p>
               <p>
-                From securing commercial properties to automating business operations and deploying enterprise infrastructure, we help organisations build reliable technology environments that support long-term growth.
+                From our Kisumu base across Western Kenya into Nairobi and regional centres, Demi Tech Solutions coordinates design, deployment, and ongoing maintenance under single-point engineering accountability.
               </p>
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center gap-5">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <button
+                type="button"
                 onClick={onLearnMore}
-                className="px-6 py-3.5 text-xs font-bold tracking-wider text-black bg-white hover:bg-neutral-100 transition-colors flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3.5 text-xs font-bold tracking-wider text-black bg-white hover:bg-neutral-200 transition-colors flex items-center gap-2 cursor-pointer"
               >
                 <span>ABOUT DEMI TECH SOLUTIONS</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
+                type="button"
                 onClick={onOpenConsultation}
                 className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-transparent hover:bg-neutral-800 border border-neutral-700 transition-colors cursor-pointer"
               >
-                <span>SCHEDULE AN ASSESSMENT</span>
+                <span>BOOK CONSULTATION</span>
               </button>
             </div>
           </div>
 
-          {/* Right Column: Architectural Highlights */}
-          <div className="lg:col-span-5 bg-neutral-950 p-8 sm:p-10 border border-neutral-800">
-            <h3 className="text-sm font-mono uppercase tracking-widest text-neutral-400 mb-6">
+          <div className="lg:col-span-5 bg-neutral-950 p-8 border border-neutral-800">
+            <h3 className="text-xs font-mono uppercase tracking-widest text-neutral-400 mb-6">
               Core Engineering Tenets
             </h3>
 
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <CheckCircle2 className="w-5 h-5 text-white shrink-0 mt-0.5" />
+            <div className="space-y-5">
+              <div className="flex items-start gap-3.5">
+                <CheckCircle2 className="w-5 h-5 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-sm font-bold text-white mb-1">Root-Cause Engineering</h4>
+                  <h4 className="text-sm font-bold text-white mb-1">Assessment Before Equipment</h4>
                   <p className="text-xs text-neutral-400 leading-relaxed">
-                    We eliminate recurring technical pain points by diagnosing electrical, structural, and network dependencies before hardware deployment.
+                    Load profiling, physical cable paths, RF conditions, and workflow bottlenecks are analysed before hardware is specified.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
-                <CheckCircle2 className="w-5 h-5 text-white shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3.5">
+                <CheckCircle2 className="w-5 h-5 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-sm font-bold text-white mb-1">Open Architectural Standards</h4>
+                  <h4 className="text-sm font-bold text-white mb-1">Open, Serviceable Standards</h4>
                   <p className="text-xs text-neutral-400 leading-relaxed">
-                    We deploy non-proprietary, industry-standard equipment (Hikvision, MikroTik, UniFi, Linux ERP) avoiding predatory vendor lock-ins.
+                    We implement proven platforms and commercial-grade hardware without locking clients out of their own infrastructure.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
-                <CheckCircle2 className="w-5 h-5 text-white shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3.5">
+                <CheckCircle2 className="w-5 h-5 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-sm font-bold text-white mb-1">Documented Commissioning</h4>
+                  <h4 className="text-sm font-bold text-white mb-1">Commissioning Documentation</h4>
                   <p className="text-xs text-neutral-400 leading-relaxed">
-                    Every project concludes with schematic drawings, port schedules, IP allocations, administrator training, and warranty handovers.
+                    Installations conclude with labelled panels, network legends, credential handovers, and practical team training.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-neutral-800 flex items-center justify-between text-xs text-neutral-400 font-mono">
-              <span>KISUMU ENGINEERING HQ</span>
-              <span>EST. KENYA</span>
+            <div className="mt-8 pt-5 border-t border-neutral-800 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
+              <span>REMOTE-FIRST · FIELD DISPATCH</span>
+              <span>KISUMU &amp; KENYA</span>
             </div>
           </div>
         </div>

@@ -3,88 +3,122 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { REAL_PROJECTS } from '../data/content.ts';
+import React, { useState, useEffect } from 'react';
+import { getStoredPortfolioItems } from '../utils/storage.ts';
 import { ProjectItem } from '../types.ts';
-import { MapPin, Building, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { MapPin, Building, ArrowUpRight, CheckCircle2, Info } from 'lucide-react';
 
 interface ProjectsPortfolioProps {
   onOpenConsultation: () => void;
+  compactHomeMode?: boolean;
+  onViewAllProjects?: () => void;
 }
 
 export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
   onOpenConsultation,
+  compactHomeMode = false,
+  onViewAllProjects,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeProjectModal, setActiveProjectModal] = useState<ProjectItem | null>(null);
+  const [items, setItems] = useState<ProjectItem[]>(() => getStoredPortfolioItems());
+
+  useEffect(() => {
+    setItems(getStoredPortfolioItems());
+  }, []);
 
   const categories = [
     'All',
-    'Commercial Security',
-    'Hospitality Technology',
-    'Business Automation',
-    'Enterprise Software',
-    'Power Solutions',
+    'Solar & Energy Management',
+    'Smart Homes & Automation',
+    'Security & Surveillance',
+    'Enterprise Networks',
+    'Business Systems & Automation',
+    'Electrical & Property Tech',
   ];
 
-  const filteredProjects =
+  const filtered =
     selectedCategory === 'All'
-      ? REAL_PROJECTS
-      : REAL_PROJECTS.filter((p) => p.category === selectedCategory);
+      ? items
+      : items.filter((p) => p.category === selectedCategory);
+
+  const displayedProjects = compactHomeMode ? filtered.slice(0, 3) : filtered;
 
   return (
-    <section id="projects" className="py-20 sm:py-28 bg-white border-b border-neutral-200">
+    <section id="projects" className="py-20 sm:py-24 bg-neutral-100 border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div className="max-w-3xl">
-            <div className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-3">
-              Portfolio & Engineering Case Studies
+            <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-3">
+              Project Experience &amp; Reference Architectures
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-black tracking-tight mb-4">
-              OUR WORK. OUR EXPERIENCE.
+              CAPABILITIES SHOWCASE &amp; PORTFOLIO FRAMEWORK.
             </h2>
-            <p className="text-base text-neutral-600 leading-relaxed">
-              Real projects engineered across Kisumu, Western Kenya and nationwide. We do not invent arbitrary client claims; every deployment reflects tangible infrastructure, verified solutions and rigorous commissioning.
+            <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+              We publish only verifiable client engagements alongside reference engineering blueprints showing how challenges, system architectures, and commissioned deliverables come together cleanly across sectors.
             </p>
           </div>
 
-          <button
-            onClick={onOpenConsultation}
-            className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-black hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0 self-start md:self-auto"
-          >
-            <span>DISCUSS YOUR PROJECT</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
+          <div className="flex flex-wrap gap-3 shrink-0 self-start md:self-auto">
+            {compactHomeMode && onViewAllProjects && (
+              <button
+                type="button"
+                onClick={onViewAllProjects}
+                className="px-5 py-3.5 text-xs font-bold tracking-wider text-black bg-white border border-neutral-300 hover:border-black transition-colors cursor-pointer"
+              >
+                VIEW ALL ARCHITECTURES
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onOpenConsultation}
+              className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>DISCUSS YOUR PROJECT</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Filter Bar (Segmented functional controls) */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-neutral-100 border border-neutral-200 mb-12">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 text-xs font-semibold tracking-wider transition-colors cursor-pointer ${
-                selectedCategory === cat
-                  ? 'bg-black text-white shadow-sm'
-                  : 'text-neutral-600 hover:text-black hover:bg-neutral-200/60'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        {/* Transparency Banner */}
+        <div className="mb-8 p-4 bg-white border border-neutral-300 flex items-start gap-3 text-xs text-neutral-700">
+          <Info className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
+          <span>
+            <strong className="text-black">Portfolio Integrity Notice:</strong> Cards marked <span className="font-mono text-[#0F766E]">Demonstration Architecture</span> are reference technical capabilities rather than claimed third-party contracts. Client deployments under active NDAs are kept private unless published with formal client consent through our administrator console.
+          </span>
         </div>
+
+        {/* Category Filter Tabs (only on full Projects view) */}
+        {!compactHomeMode && (
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white border border-neutral-200 mb-10">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors cursor-pointer ${
+                  selectedCategory === cat
+                    ? 'bg-black text-white'
+                    : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProjects.map((project) => (
-            <div
+          {displayedProjects.map((project) => (
+            <article
               key={project.id}
               className="bg-white border border-neutral-200 flex flex-col justify-between group hover:border-black transition-colors"
             >
               <div>
-                {/* Visual */}
-                <div className="aspect-[16/10] bg-neutral-900 overflow-hidden relative border-b border-neutral-200">
+                <div className="aspect-[4/3] bg-neutral-900 overflow-hidden relative border-b border-neutral-200">
                   <picture>
                     <source
                       type="image/webp"
@@ -99,46 +133,49 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
                       src={project.image}
                       alt={project.title}
                       width={640}
-                      height={400}
+                      height={480}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
                     />
                   </picture>
-                  <div className="absolute top-3 left-3 bg-black/85 text-white text-[10px] font-mono tracking-wider px-2.5 py-1 uppercase">
-                    {project.category}
-                  </div>
-                  <div className="absolute bottom-3 right-3 bg-black/75 text-white text-[10px] font-mono px-2 py-0.5">
-                    {project.year}
-                  </div>
                 </div>
 
-                {/* Content */}
                 <div className="p-6">
-                  <div className="flex items-center gap-2 text-xs text-neutral-500 mb-2 font-mono">
+                  <div className="flex items-center justify-between text-[11px] font-mono mb-3">
+                    <span className="text-[#0F766E] font-semibold uppercase">
+                      {project.recordType}
+                    </span>
+                    <span className="text-neutral-500">{project.year}</span>
+                  </div>
+
+                  <h3 className="text-lg font-bold text-black mb-2 leading-snug">
+                    {project.title}
+                  </h3>
+
+                  <div className="flex items-center gap-1.5 text-xs text-neutral-500 mb-1.5 font-mono">
                     <MapPin className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{project.location}</span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-black mb-2 group-hover:text-neutral-700 transition-colors">
-                    {project.title}
-                  </h3>
-
-                  <div className="flex items-center gap-1.5 text-xs text-neutral-500 mb-4 font-medium">
+                  <div className="flex items-center gap-1.5 text-xs text-neutral-500 mb-4">
                     <Building className="w-3.5 h-3.5 shrink-0" />
-                    <span>Client: {project.clientType}</span>
+                    <span>{project.clientType}</span>
                   </div>
 
-                  <div className="mb-4">
-                    <div className="text-[11px] font-mono uppercase text-neutral-400 mb-1">Challenge:</div>
+                  <div className="mb-3">
+                    <div className="text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                      Typical Challenge
+                    </div>
                     <p className="text-xs text-neutral-600 line-clamp-2 leading-relaxed">
                       {project.challenge}
                     </p>
                   </div>
 
                   <div>
-                    <div className="text-[11px] font-mono uppercase text-neutral-400 mb-1">Solution Implemented:</div>
+                    <div className="text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                      Engineered Solution
+                    </div>
                     <p className="text-xs text-neutral-800 line-clamp-2 leading-relaxed font-medium">
                       {project.solution}
                     </p>
@@ -146,106 +183,87 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
                 </div>
               </div>
 
-              {/* Card Footer */}
               <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between">
                 <button
+                  type="button"
                   onClick={() => setActiveProjectModal(project)}
-                  className="text-xs font-bold text-black hover:underline underline-offset-4 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-black hover:text-[#0F766E] flex items-center gap-1 cursor-pointer"
                 >
-                  <span>VIEW FULL SPECIFICATION</span>
+                  <span>VIEW ARCHITECTURE SPEC</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
+                <span className="text-[11px] font-mono text-neutral-400">
+                  {project.category.split(' ')[0]}
+                </span>
               </div>
-            </div>
+            </article>
           ))}
-
-          {/* Administrator / Ongoing Project Placeholder as requested */}
-          <div className="p-8 border-2 border-dashed border-neutral-300 bg-neutral-50 flex flex-col justify-between">
-            <div>
-              <div className="text-[11px] font-mono text-neutral-400 uppercase tracking-widest mb-2">
-                PROJECT RECORD EXPANSION
-              </div>
-              <h3 className="text-base font-bold text-neutral-700 mb-2">
-                Active & Commissioned Site Record Placeholder
-              </h3>
-              <p className="text-xs text-neutral-500 leading-relaxed mb-4">
-                Demi Tech Solutions routinely undertakes proprietary industrial deployments where client non-disclosure agreements apply. Additional case studies are added to this portal upon client authorization.
-              </p>
-              <div className="text-xs text-neutral-400 font-mono">
-                [Status: Maintained by Engineering Administrator]
-              </div>
-            </div>
-
-            <button
-              onClick={onOpenConsultation}
-              className="mt-6 w-full py-3 text-xs font-bold tracking-wider text-black bg-white border border-neutral-300 hover:bg-neutral-100 transition-colors"
-            >
-              REQUEST RELEVANT CASE STUDY REFS
-            </button>
-          </div>
         </div>
       </div>
 
-      {/* Modal for In-Depth Project Case Study Details */}
+      {/* Modal for Detailed Architecture / Portfolio Record */}
       {activeProjectModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-neutral-300 shadow-2xl p-6 sm:p-8">
             <div className="flex items-start justify-between border-b border-neutral-200 pb-4 mb-6">
               <div>
-                <div className="text-xs font-mono text-neutral-500 uppercase tracking-wider mb-1">
-                  {activeProjectModal.category} · {activeProjectModal.year}
+                <div className="text-xs font-mono text-[#0F766E] uppercase tracking-wider mb-1">
+                  {activeProjectModal.recordType} · {activeProjectModal.category}
                 </div>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-black">
                   {activeProjectModal.title}
                 </h3>
                 <div className="text-xs text-neutral-600 mt-1 font-mono">
-                  Location: {activeProjectModal.location} | Sector: {activeProjectModal.clientType}
+                  {activeProjectModal.location} · {activeProjectModal.clientType}
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setActiveProjectModal(null)}
                 className="p-2 text-neutral-500 hover:text-black font-bold text-sm cursor-pointer"
               >
-                ✕ CLOSE
+                CLOSE
               </button>
             </div>
 
-            <div className="aspect-[16/9] bg-neutral-900 mb-6 overflow-hidden">
+            <div className="aspect-[16/10] bg-neutral-900 mb-6 overflow-hidden">
               <img
                 src={activeProjectModal.image}
                 alt={activeProjectModal.title}
                 className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
               />
             </div>
 
-            <div className="space-y-6 text-sm text-neutral-700">
+            <div className="space-y-5 text-sm text-neutral-700">
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  The Engineering Challenge:
+                  Problem &amp; Operational Challenge
                 </h4>
-                <p className="leading-relaxed bg-neutral-50 p-4 border border-neutral-200">
+                <p className="leading-relaxed bg-neutral-50 p-4 border border-neutral-200 text-xs sm:text-sm">
                   {activeProjectModal.challenge}
                 </p>
               </div>
 
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  Engineered Solution:
+                  System Design &amp; Solution
                 </h4>
-                <p className="leading-relaxed bg-neutral-50 p-4 border border-neutral-200">
+                <p className="leading-relaxed bg-neutral-50 p-4 border border-neutral-200 text-xs sm:text-sm">
                   {activeProjectModal.solution}
                 </p>
               </div>
 
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  Technical Specifications & Hardware:
+                  Core Components &amp; Engineering Standards
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {activeProjectModal.specifications.map((spec, i) => (
-                    <div key={i} className="text-xs font-mono bg-white p-2.5 border border-neutral-200 flex items-center gap-2">
-                      <span className="text-neutral-400">#</span>
+                    <div
+                      key={i}
+                      className="text-xs font-mono bg-white p-2.5 border border-neutral-200 flex items-center gap-2"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
                       <span>{spec}</span>
                     </div>
                   ))}
@@ -254,34 +272,31 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
 
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  Documented Deliverables & Impact:
+                  Expected Scope Outcome
                 </h4>
-                <div className="space-y-2">
-                  {activeProjectModal.deliverables.map((del, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-neutral-800">
-                      <CheckCircle2 className="w-4 h-4 text-black shrink-0 mt-0.5" />
-                      <span>{del}</span>
-                    </div>
-                  ))}
-                </div>
+                <p className="text-xs text-neutral-800 bg-neutral-50 p-4 border border-neutral-200 leading-relaxed">
+                  {activeProjectModal.outcome}
+                </p>
               </div>
             </div>
 
             <div className="mt-8 pt-6 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4">
               <button
+                type="button"
                 onClick={() => {
                   setActiveProjectModal(null);
                   onOpenConsultation();
                 }}
-                className="px-6 py-3 text-xs font-bold tracking-wider text-white bg-black hover:bg-neutral-800 transition-colors"
+                className="px-6 py-3 text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors cursor-pointer"
               >
-                REQUEST SIMILAR SYSTEM DESIGN
+                DISCUSS A SIMILAR PROJECT
               </button>
               <button
+                type="button"
                 onClick={() => setActiveProjectModal(null)}
-                className="px-4 py-2 text-xs font-semibold text-neutral-600 hover:text-black"
+                className="px-4 py-2 text-xs font-semibold text-neutral-600 hover:text-black cursor-pointer"
               >
-                Back to Portfolio
+                Back to Showcase
               </button>
             </div>
           </div>

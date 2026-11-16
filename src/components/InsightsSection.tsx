@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { INSIGHTS_ARTICLES } from '../data/content.ts';
 import { InsightArticle } from '../types.ts';
-import { Search, ArrowUpRight, BookOpen, Clock, Calendar, CheckCircle } from 'lucide-react';
+import { Search, ArrowUpRight, X, CheckCircle } from 'lucide-react';
 
 interface InsightsSectionProps {
   onOpenConsultation: () => void;
@@ -21,11 +21,12 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
 
   const categories = [
     'All',
-    'Security Technology',
+    'Solar & Energy',
+    'Smart Buildings',
     'Business Automation',
-    'ERP & POS',
-    'Networking',
-    'Power Systems',
+    'Electrical Engineering',
+    'Security Technology',
+    'Enterprise Networks',
   ];
 
   const filteredArticles = INSIGHTS_ARTICLES.filter((article) => {
@@ -42,14 +43,14 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div className="max-w-3xl">
-            <div className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-3">
-              Technical Authority & Practical Guides
+            <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-3">
+              Technical Authority &amp; Practical Guides
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-black tracking-tight mb-4">
-              INSIGHTS & KNOWLEDGE BASE
+              INSIGHTS &amp; KNOWLEDGE BASE
             </h2>
             <p className="text-base text-neutral-600 leading-relaxed">
-              Technical analysis, regulatory standards, and architectural blueprints authored by our systems engineers for Kenyan business operators and infrastructure managers.
+              Practical engineering briefs covering solar load profiling, smart-ready wiring, business automation compliance, and electrical protection across Kenyan facilities.
             </p>
           </div>
 
@@ -61,7 +62,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
                 placeholder="Search technical guides..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs border border-neutral-300 focus:border-black focus:outline-none"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
               />
             </div>
           </div>
@@ -85,44 +86,50 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
         </div>
 
         {/* Articles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredArticles.map((article) => (
-            <article
-              key={article.id}
-              className="p-6 bg-neutral-50 border border-neutral-200 flex flex-col justify-between hover:border-black transition-colors"
-            >
-              <div>
-                <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-500 mb-3">
-                  <span>{article.category}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{article.readTime}</span>
+        {filteredArticles.length === 0 ? (
+          <div className="p-10 bg-neutral-50 border border-neutral-200 text-center text-xs text-neutral-600">
+            No published engineering notes match that category or filter yet. Select &quot;All&quot; to browse all advisories.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredArticles.map((article) => (
+              <article
+                key={article.id}
+                className="p-6 bg-neutral-50 border border-neutral-200 flex flex-col justify-between hover:border-black transition-colors"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-[#0F766E] mb-3">
+                    <span>{article.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-neutral-500">{article.readTime}</span>
+                  </div>
+
+                  <h3 className="text-base font-bold text-black mb-3 leading-snug">
+                    {article.title}
+                  </h3>
+
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-6">
+                    {article.summary}
+                  </p>
                 </div>
 
-                <h3 className="text-base font-bold text-black mb-3 leading-snug">
-                  {article.title}
-                </h3>
+                <div className="pt-4 border-t border-neutral-200 flex items-center justify-between">
+                  <span className="text-[11px] font-mono text-neutral-400">
+                    {article.date}
+                  </span>
 
-                <p className="text-xs text-neutral-600 leading-relaxed mb-6">
-                  {article.summary}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-neutral-200 flex items-center justify-between">
-                <span className="text-[11px] font-mono text-neutral-400">
-                  {article.date}
-                </span>
-
-                <button
-                  onClick={() => setActiveArticle(article)}
-                  className="text-xs font-bold text-black hover:underline underline-offset-4 flex items-center gap-1 cursor-pointer"
-                >
-                  <span>READ TECHNICAL BRIEF</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                  <button
+                    onClick={() => setActiveArticle(article)}
+                    className="text-xs font-bold text-black hover:text-[#0F766E] hover:underline underline-offset-4 flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>READ TECHNICAL BRIEF</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Article Reader Modal */}
@@ -131,7 +138,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
           <div className="bg-white max-w-3xl w-full my-8 border border-neutral-300 shadow-2xl p-6 sm:p-10 max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-neutral-200 pb-4 mb-6">
               <div>
-                <div className="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-1">
+                <div className="text-xs font-mono text-[#0F766E] uppercase tracking-widest mb-1">
                   {activeArticle.category} · {activeArticle.readTime} · {activeArticle.date}
                 </div>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-black leading-tight">
@@ -143,9 +150,10 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
               </div>
               <button
                 onClick={() => setActiveArticle(null)}
-                className="p-1.5 text-neutral-500 hover:text-black font-bold text-xs"
+                aria-label="Close article"
+                className="p-1.5 text-neutral-500 hover:text-black cursor-pointer"
               >
-                ✕ CLOSE
+                <X className="w-5 h-5" />
               </button>
             </div>
 
