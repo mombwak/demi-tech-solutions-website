@@ -97,6 +97,16 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     breadcrumbName: 'Electrical & Property Technology',
     serviceType: 'Electrical & Property Technology Engineering',
   },
+  'service-sourcing': {
+    page: 'service-sourcing',
+    path: '/services/technology-sourcing/',
+    hash: '#technology-sourcing',
+    title: 'Technology Sourcing & Procurement in Kenya | Demi Tech Solutions',
+    description:
+      'Need CCTV cameras, computers, solar inverters or networking equipment? Demi Tech Solutions helps you select and source suitable technology in Kenya.',
+    breadcrumbName: 'Technology Sourcing & Procurement',
+    serviceType: 'Technology Sourcing & Procurement Consulting',
+  },
   projects: {
     page: 'projects',
     path: '/projects/',
@@ -110,19 +120,19 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     page: 'about',
     path: '/about/',
     hash: '#about',
-    title: 'About Demi Tech Solutions | Engineering Intelligent Environments',
+    title: 'About Demi Tech Solutions | Mission, Vision & Leadership Statement',
     description:
-      'Remote-first, field-ready technology integration company operating from Kisumu across Western Kenya and nationwide commercial hubs.',
+      'Mission, vision, director statement, and remote-first, field-dispatched engineering philosophy of Demi Tech Solutions across Kisumu, Western Kenya, and Nairobi.',
     breadcrumbName: 'About Us',
   },
   insights: {
     page: 'insights',
     path: '/insights/',
     hash: '#insights',
-    title: 'Engineering Insights & Technical Guides | Demi Tech Solutions',
+    title: 'Knowledge Centre & Technical Guides | Demi Tech Solutions Kenya',
     description:
-      'Technical articles covering hybrid solar storage design, smart building readiness, KRA eTIMS integration, structured cabling, and electrical surge protection in Kenya.',
-    breadcrumbName: 'Engineering Insights',
+      'Technical advisories covering hybrid solar sizing, smart building wiring, KRA eTIMS integration, structured cabling, equipment procurement, and surge protection in Kenya.',
+    breadcrumbName: 'Knowledge Centre',
   },
   'technician-network': {
     page: 'technician-network',
@@ -195,13 +205,17 @@ export function getPageFromLocation(): PageView {
     }
   }
 
-  // Legacy path fallbacks
+  // Legacy and shorthand path fallbacks
   if (normalizedPath === '/solar' || normalizedPath === '/services/solar') return 'service-solar';
   if (normalizedPath === '/smart-homes' || normalizedPath === '/services/smart-homes') return 'service-smart-homes';
   if (normalizedPath === '/security' || normalizedPath === '/services/security') return 'service-security';
   if (normalizedPath === '/networking' || normalizedPath === '/services/networking') return 'service-networking';
   if (normalizedPath === '/business-systems' || normalizedPath === '/services/business-systems') return 'service-business-systems';
   if (normalizedPath === '/electrical' || normalizedPath === '/services/electrical') return 'service-electrical';
+  if (normalizedPath === '/sourcing' || normalizedPath === '/procurement' || normalizedPath === '/services/sourcing') {
+    return 'service-sourcing';
+  }
+  if (normalizedPath === '/knowledge-centre') return 'insights';
 
   if (hash && hash in ROUTES) {
     return hash as PageView;

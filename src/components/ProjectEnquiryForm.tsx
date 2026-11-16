@@ -27,7 +27,17 @@ const SERVICE_OPTIONS = [
   'Enterprise Networks & Digital Infrastructure',
   'Business Systems & Automation',
   'Electrical & Property Technology',
+  'Technology Sourcing & Procurement',
   'Integrated Multi-System Solution',
+];
+
+const ENQUIRY_TYPE_OPTIONS = [
+  'Technical consultation',
+  'Site inspection',
+  'Equipment sourcing',
+  'Installation',
+  'System upgrade',
+  'Maintenance',
 ];
 
 const PROJECT_TYPES: CustomerEnquiry['projectType'][] = [
@@ -72,6 +82,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
   const [projectLocation, setProjectLocation] = useState('');
   const [projectType, setProjectType] = useState<CustomerEnquiry['projectType']>('Residential');
   const [servicesRequired, setServicesRequired] = useState<string[]>(initialServices);
+  const [enquiryTypes, setEnquiryTypes] = useState<string[]>(['Technical consultation']);
   const [estimatedBudget, setEstimatedBudget] = useState('Not yet determined');
   const [projectTimeline, setProjectTimeline] = useState('Short Term (1 – 2 months)');
   const [projectDescription, setProjectDescription] = useState('');
@@ -92,6 +103,12 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
     );
   };
 
+  const toggleEnquiryType = (typeLabel: string) => {
+    setEnquiryTypes((prev) =>
+      prev.includes(typeLabel) ? prev.filter((t) => t !== typeLabel) : [...prev, typeLabel]
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -103,36 +120,44 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
 
     if (
       !fullName.trim() ||
-      !email.trim() ||
       !phone.trim() ||
       !projectLocation.trim() ||
       !projectDescription.trim()
     ) {
-      setErrorMsg('Please complete all required contact and project specification fields.');
+      setErrorMsg('Please provide your full name, phone or WhatsApp number, project location, and technical summary.');
       return;
     }
 
+    const trimmedEmail = email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-      setErrorMsg('Please enter a valid email address so we can send documentation.');
+    if (trimmedEmail && !emailRegex.test(trimmedEmail)) {
+      setErrorMsg('If providing an email address, please ensure it is valid.');
       return;
     }
 
     const selectedList =
       servicesRequired.length > 0 ? servicesRequired : ['General Engineering Consultation'];
+    const selectedNature =
+      enquiryTypes.length > 0 ? enquiryTypes : ['Technical consultation'];
 
     setIsSubmitting(true);
+    trackEvent('enquiry_attempt', {
+      source_page: sourcePage,
+      county,
+      services_count: selectedList.length,
+    });
 
     const enquiryId = `DTS-ENQ-${Date.now().toString().slice(-6)}`;
     const record: CustomerEnquiry = {
       id: enquiryId,
       name: fullName.trim(),
       company: company.trim() || undefined,
-      email: email.trim(),
+      email: trimmedEmail || undefined,
       phone: phone.trim(),
       county,
       projectType,
       servicesRequired: selectedList,
+      enquiryTypes: selectedNature,
       estimatedBudget,
       projectLocation: projectLocation.trim(),
       projectTimeline,
@@ -152,20 +177,20 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
         }),
       });
 
-      if (response.status === 429) {
-        const errData = await response.json().catch(() => ({}));
-        setErrorMsg(
-          errData.error || 'Too many enquiries submitted recently. Please wait a few minutes before trying again.'
-        );
-        setIsSubmitting(false);
-        return;
-      }
-
-      if (response.status === 400) {
-        const errData = await response.json().catch(() => ({}));
-        setErrorMsg(errData.error || 'Please verify all required fields and try again.');
-        setIsSubmitting(false);
-        return;
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok) {
+        if (contentType.includes('application/json')) {
+          const errData = await response.json().catch(() => ({}));
+          setErrorMsg(
+            errData.error ||
+              (response.status === 429
+                ? 'Too many enquiries submitted recently. Please wait a few minutes before trying again.'
+                : 'Unable to submit your enquiry. Please verify all fields and try again.')
+          );
+          setIsSubmitting(false);
+          return;
+        }
+        // Static preview fallback when PHP/Express API isn't mounted
       }
     } catch {
       // Save locally if running purely static without backend server response
@@ -329,12 +354,11 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
 
           <div>
             <label htmlFor={`${id}-email`} className="block text-xs font-bold text-black mb-1.5">
-              Email Address *
+              Email Address (Optional)
             </label>
             <input
               id={`${id}-email`}
               type="email"
-              required
               placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -430,12 +454,42 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
           </div>
         </div>
 
+        {/* Nature of Engagement */}
+        <div>
+          <span className="block text-xs font-bold text-black mb-2">
+            How Can We Help? (Select all that apply)
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {ENQUIRY_TYPE_OPTIONS.map((typeLabel) => {
+              const checked = enquiryTypes.includes(typeLabel);
+              return (
+                <label
+                  key={typeLabel}
+                  className={`flex items-center gap-2 p-2.5 border text-xs cursor-pointer transition-colors ${
+                    checked
+                      ? 'border-[#0F766E] bg-[#F0FDFA] text-black font-semibold'
+                      : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleEnquiryType(typeLabel)}
+                    className="accent-[#0F766E]"
+                  />
+                  <span className="leading-tight">{typeLabel}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Multi-Select Services Required */}
         <div>
           <span className="block text-xs font-bold text-black mb-2">
             Services Required (Select all divisions or systems relevant to your project)
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {SERVICE_OPTIONS.map((service) => {
               const checked = servicesRequired.includes(service);
               return (

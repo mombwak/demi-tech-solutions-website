@@ -16,8 +16,26 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function resolveServerPort(): number {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--port' && args[i + 1]) {
+      const parsed = Number(args[i + 1]);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    } else if (arg.startsWith('--port=')) {
+      const parsed = Number(arg.split('=')[1]);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+  }
+  if (process.env.NODE_ENV !== 'production') {
+    return 3000;
+  }
+  return Number(process.env.PORT) || 3000;
+}
+
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = resolveServerPort();
 
 app.use(express.json({ limit: '1mb' }));
 
@@ -831,6 +849,14 @@ interface ServerCustomerEnquiry {
   projectLocation?: string;
   projectType?: string;
   servicesRequired?: string[];
+  enquiryTypes?: string[];
+  procurementMeta?: {
+    category: string;
+    quantity?: string;
+    intendedApplication?: string;
+    unsureGuidance?: boolean;
+    attachmentNote?: string;
+  };
   estimatedBudget?: string;
   projectTimeline?: string;
   sourcePage?: string;
@@ -879,6 +905,8 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
       projectLocation,
       projectType,
       servicesRequired,
+      enquiryTypes,
+      procurementMeta,
       estimatedBudget,
       projectTimeline,
       sourcePage,
@@ -914,6 +942,23 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
     recent.push(now);
     enquiryRateMap.set(ip, recent);
 
+    const sanitizedProcurementMeta =
+      procurementMeta && typeof procurementMeta === 'object'
+        ? {
+            category: String(procurementMeta.category || 'Unspecified').trim().slice(0, 140),
+            quantity: procurementMeta.quantity
+              ? String(procurementMeta.quantity).trim().slice(0, 100)
+              : undefined,
+            intendedApplication: procurementMeta.intendedApplication
+              ? String(procurementMeta.intendedApplication).trim().slice(0, 120)
+              : undefined,
+            unsureGuidance: Boolean(procurementMeta.unsureGuidance),
+            attachmentNote: procurementMeta.attachmentNote
+              ? String(procurementMeta.attachmentNote).trim().slice(0, 200)
+              : undefined,
+          }
+        : undefined;
+
     const enquiryId = id ? String(id).replace(/[^A-Za-z0-9_-]/g, '') : `DTS-ENQ-${Date.now().toString().slice(-6)}`;
     const record: ServerCustomerEnquiry = {
       id: enquiryId,
@@ -928,6 +973,10 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
       servicesRequired: Array.isArray(servicesRequired)
         ? servicesRequired.slice(0, 12).map((s) => String(s).trim().slice(0, 120))
         : undefined,
+      enquiryTypes: Array.isArray(enquiryTypes)
+        ? enquiryTypes.slice(0, 8).map((t) => String(t).trim().slice(0, 80))
+        : undefined,
+      procurementMeta: sanitizedProcurementMeta,
       estimatedBudget: estimatedBudget ? String(estimatedBudget).trim().slice(0, 80) : undefined,
       projectTimeline: projectTimeline ? String(projectTimeline).trim().slice(0, 80) : undefined,
       sourcePage: sourcePage ? String(sourcePage).trim().slice(0, 80) : undefined,

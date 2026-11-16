@@ -258,6 +258,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       <option value="Enterprise Networks & Digital Infrastructure">04 · Enterprise Networks &amp; Digital Infrastructure</option>
                       <option value="Business Systems & Automation">05 · Business Systems &amp; Automation</option>
                       <option value="Electrical & Property Technology">06 · Electrical &amp; Property Technology</option>
+                      <option value="Technology Sourcing & Procurement">07 · Technology Sourcing &amp; Procurement</option>
                       <option value="Multi-Division Integrated Infrastructure">Multi-Division Integrated Infrastructure</option>
                     </select>
                   </div>

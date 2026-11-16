@@ -10,6 +10,7 @@ import { ENGINEERING_DIVISIONS } from '../data/divisions.ts';
 import { ArrowUpRight, Phone, Mail, MapPin, Lock } from 'lucide-react';
 import { getPageUrl } from '../utils/navigation.ts';
 import { CompanyLogo } from './CompanyLogo.tsx';
+import { trackEvent } from '../utils/analytics.ts';
 
 interface FooterProps {
   onNavigate: (page: PageView) => void;
@@ -69,7 +70,10 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={onOpenConsultation}
+              onClick={() => {
+                trackEvent('consultation_modal_open', { source: 'footer' });
+                onOpenConsultation();
+              }}
               className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors cursor-pointer flex items-center gap-2"
             >
               <span>BOOK CONSULTATION</span>
@@ -79,6 +83,7 @@ export const Footer: React.FC<FooterProps> = ({
               href={COMPANY_INFO.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent('whatsapp_click', { context: 'footer' })}
               className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-neutral-900 border border-neutral-700 hover:bg-neutral-800 transition-colors flex items-center gap-2"
             >
               <span>WHATSAPP DESK</span>
@@ -135,7 +140,7 @@ export const Footer: React.FC<FooterProps> = ({
                 { label: 'Home Overview', page: 'home' as PageView },
                 { label: 'About Our Engineering', page: 'about' as PageView },
                 { label: 'Project Experience & Showcase', page: 'projects' as PageView },
-                { label: 'Insights & Advisories', page: 'insights' as PageView },
+                { label: 'Knowledge Centre & Advisories', page: 'insights' as PageView },
                 { label: 'Request Engineering Proposal', page: 'proposals' as PageView },
                 { label: 'OEM & Strategic Partners', page: 'investors' as PageView },
                 { label: 'Join Technician Network', page: 'technician-network' as PageView },
@@ -189,13 +194,21 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
               <div className="flex items-start gap-2">
                 <Phone className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
-                <a href={`tel:${COMPANY_INFO.phoneRaw}`} className="hover:text-white">
+                <a
+                  href={`tel:${COMPANY_INFO.phoneRaw}`}
+                  onClick={() => trackEvent('phone_click', { context: 'footer' })}
+                  className="hover:text-white"
+                >
                   {COMPANY_INFO.phone}
                 </a>
               </div>
               <div className="flex items-start gap-2">
                 <Mail className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
-                <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-white">
+                <a
+                  href={`mailto:${COMPANY_INFO.email}`}
+                  onClick={() => trackEvent('email_click', { context: 'footer' })}
+                  className="hover:text-white"
+                >
                   {COMPANY_INFO.email}
                 </a>
               </div>

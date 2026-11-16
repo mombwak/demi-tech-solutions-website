@@ -13,6 +13,7 @@ export type PageView =
   | 'service-networking'
   | 'service-business-systems'
   | 'service-electrical'
+  | 'service-sourcing'
   | 'projects'
   | 'insights'
   | 'investors'
@@ -27,7 +28,8 @@ export type EngineeringDivisionSlug =
   | 'service-security'
   | 'service-networking'
   | 'service-business-systems'
-  | 'service-electrical';
+  | 'service-electrical'
+  | 'service-sourcing';
 
 export interface CustomerEnquiry {
   id: string;
@@ -38,6 +40,14 @@ export interface CustomerEnquiry {
   county: string;
   projectType?: 'Residential' | 'Commercial' | 'Hospitality' | 'Institutional' | 'Industrial' | 'Other';
   servicesRequired?: string[];
+  enquiryTypes?: string[];
+  procurementMeta?: {
+    category: string;
+    quantity?: string;
+    intendedApplication?: string;
+    unsureGuidance?: boolean;
+    attachmentNote?: string;
+  };
   estimatedBudget?: string;
   projectLocation?: string;
   projectTimeline?: string;
@@ -83,6 +93,7 @@ export interface EngineeringProposalRequest {
     | 'Enterprise Networks & Digital Infrastructure'
     | 'Business Systems & Automation'
     | 'Electrical & Property Technology'
+    | 'Technology Sourcing & Procurement'
     | 'Multi-Division Integrated Infrastructure';
   estimatedScope: string;
   expectedTimeline: string;
@@ -115,8 +126,13 @@ export interface EngineeringDivisionDetail {
   scopeNote?: string;
   benefits: { title: string; description: string }[];
   categories: DivisionCapabilityCategory[];
+  technicalConsiderations?: {
+    title: string;
+    summary: string;
+    points: { heading: string; detail: string }[];
+  };
   applications: string[];
-  relatedSolutions: { title: string; summary: string }[];
+  relatedSolutions: { title: string; summary: string; page?: PageView }[];
   faqItems: { question: string; answer: string }[];
   ctaLabel: string;
   preselectedService: string;
@@ -157,6 +173,7 @@ export interface ProjectItem {
   challenge: string;
   solution: string;
   specifications: string[];
+  equipmentUsed?: string[];
   outcome: string;
   image: string;
   year: string;

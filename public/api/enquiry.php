@@ -80,6 +80,8 @@ $projectTimeline = trim((string)($data['projectTimeline'] ?? ''));
 $sourcePage = trim((string)($data['sourcePage'] ?? 'website'));
 $message = trim((string)($data['message'] ?? ''));
 $servicesRequired = is_array($data['servicesRequired'] ?? null) ? $data['servicesRequired'] : [];
+$enquiryTypes = is_array($data['enquiryTypes'] ?? null) ? $data['enquiryTypes'] : [];
+$procurementMetaRaw = is_array($data['procurementMeta'] ?? null) ? $data['procurementMeta'] : null;
 $enquiryId = !empty($data['id']) ? preg_replace('/[^A-Za-z0-9_-]/', '', (string)$data['id']) : 'DTS-ENQ-' . substr((string)time(), -6);
 
 if (mb_strlen($name) < 2 || mb_strlen($phone) < 7 || mb_strlen($message) < 5) {
@@ -113,8 +115,23 @@ $timestamps[] = $now;
 @file_put_contents($rateFile, json_encode($timestamps), LOCK_EX);
 
 $cleanServices = array_map(function ($item) {
-    return htmlspecialchars(trim((string)$item), ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(mb_substr(trim((string)$item), 0, 120), ENT_QUOTES, 'UTF-8');
 }, array_slice($servicesRequired, 0, 12));
+
+$cleanEnquiryTypes = array_map(function ($item) {
+    return htmlspecialchars(mb_substr(trim((string)$item), 0, 80), ENT_QUOTES, 'UTF-8');
+}, array_slice($enquiryTypes, 0, 8));
+
+$cleanProcurementMeta = null;
+if ($procurementMetaRaw !== null) {
+    $cleanProcurementMeta = [
+        'category' => htmlspecialchars(mb_substr(trim((string)($procurementMetaRaw['category'] ?? '')), 0, 140), ENT_QUOTES, 'UTF-8'),
+        'quantity' => htmlspecialchars(mb_substr(trim((string)($procurementMetaRaw['quantity'] ?? '')), 0, 100), ENT_QUOTES, 'UTF-8'),
+        'intendedApplication' => htmlspecialchars(mb_substr(trim((string)($procurementMetaRaw['intendedApplication'] ?? '')), 0, 120), ENT_QUOTES, 'UTF-8'),
+        'unsureGuidance' => (bool)($procurementMetaRaw['unsureGuidance'] ?? false),
+        'attachmentNote' => htmlspecialchars(mb_substr(trim((string)($procurementMetaRaw['attachmentNote'] ?? '')), 0, 200), ENT_QUOTES, 'UTF-8'),
+    ];
+}
 
 $logDir = __DIR__ . '/../../data';
 if (!is_dir($logDir)) {
@@ -133,6 +150,8 @@ $record = [
     'projectLocation' => htmlspecialchars($projectLocation, ENT_QUOTES, 'UTF-8'),
     'projectType' => htmlspecialchars($projectType, ENT_QUOTES, 'UTF-8'),
     'servicesRequired' => $cleanServices,
+    'enquiryTypes' => $cleanEnquiryTypes,
+    'procurementMeta' => $cleanProcurementMeta,
     'estimatedBudget' => htmlspecialchars($estimatedBudget, ENT_QUOTES, 'UTF-8'),
     'projectTimeline' => htmlspecialchars($projectTimeline, ENT_QUOTES, 'UTF-8'),
     'sourcePage' => htmlspecialchars($sourcePage, ENT_QUOTES, 'UTF-8'),

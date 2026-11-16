@@ -1,13 +1,19 @@
 # Demi Tech Solutions – Engineering Intelligent Environments
 > Official Agentic & LLM Context File for https://www.demitechsolutions.com/
-> Last Updated: 2026-11-12
+> Last Updated: 2026-11-16
 
 ## Positioning & Coverage
 Demi Tech Solutions is a technology engineering and systems integration company based in Kisumu, Kenya, serving Western Kenya (Kisumu, Kakamega, Bungoma, Busia, Siaya, Homa Bay, Migori, Kisii, Eldoret) as primary market, alongside Nairobi and major Kenyan commercial hubs subject to project scope and scheduling.
 
-Operating Model: Remote-First & Field-Dispatched. Initial consultations, project scoping, and quotation workflows are conducted remotely; physical assessments, installations, and maintenance visits are scheduled in advance and dispatched to client properties. We do not operate a walk-in retail counter or showroom.
+Operating Model: Remote-First & Field-Dispatched. Initial consultations, project scoping, equipment sourcing advisory, and quotation workflows are conducted remotely; physical assessments, installations, and maintenance visits are scheduled in advance and dispatched to client properties. We do not operate a walk-in retail counter or showroom.
 
-## Six Engineering Divisions
+## Mission, Vision & Leadership Mandate
+- **Founder & Director**: Michael Ombwak
+- **Mission**: Deliver reliable, well-engineered technology, energy, security, networks, equipment sourcing, and business automation solutions that help homes and organisations across Kenya operate securely and efficiently without guesswork.
+- **Vision**: Be a trusted regional benchmark across Kenya and East Africa for integrated intelligent environments where power, connectivity, security, automation, and software operate cleanly as one resilient system.
+- **Leadership Accountability**: Guided by a direct Director's Statement emphasizing engineering assessment before equipment selection, transparent Bills of Quantities, safe licensed electrical coordination, and dependable post-handover support.
+
+## Seven Engineering & Sourcing Divisions
 1. **Intelligent Solar & Energy Management** (`/services/solar-energy-management/`)
    - Hybrid solar & LiFePO4 battery storage systems, automated power continuity, smart inverter telemetry & remote monitoring.
 2. **Smart Homes & Building Automation** (`/services/smart-homes-automation/`)
@@ -20,13 +26,16 @@ Operating Model: Remote-First & Field-Dispatched. Initial consultations, project
    - Implementation, configuration, and support of commercial POS, ERPNext, Dolibarr, hospitality/hospital management software, M-Pesa payment integration, and KRA eTIMS invoicing workflows.
 6. **Electrical & Property Technology** (`/services/electrical-property-technology/`)
    - Clean distribution board design, Type 1+2 surge & lightning protection, automated gates & barriers, exterior security lighting, pump/water automation, and generator/UPS integration. (Regulated mains electrical works executed cleanly via licensed personnel.)
+7. **Technology Sourcing & Procurement** (`/services/technology-sourcing/`)
+   - Technical specification advisory and verified equipment procurement across CCTV, access control, solar/inverters/batteries, networking routers/APs, laptops, desktops, servers, POS hardware, and smart electrical components without fixed fake catalogue pricing.
 
 ## Configurable Integrated Solutions (`/solutions/`)
-- **The Intelligent Residence**
-- **The Smart Hotel**
-- **The Intelligent Commercial Facility**
-- **The Connected Institution**
-- **The Energy-Independent Business**
+- **Modern Smart Home**
+- **Commercial Security**
+- **Intelligent Solar Backup**
+- **Enterprise Networking**
+- **Business Automation**
+- **Hospitality Technology**
 
 ## Canonical Routes
 - Home: https://www.demitechsolutions.com/
@@ -37,9 +46,10 @@ Operating Model: Remote-First & Field-Dispatched. Initial consultations, project
 - Enterprise Networks & Infrastructure: https://www.demitechsolutions.com/services/enterprise-networking/
 - Business Systems & Automation: https://www.demitechsolutions.com/services/business-systems-automation/
 - Electrical & Property Technology: https://www.demitechsolutions.com/services/electrical-property-technology/
+- Technology Sourcing & Procurement: https://www.demitechsolutions.com/services/technology-sourcing/
 - Project Experience Showcase: https://www.demitechsolutions.com/projects/
 - About Engineering: https://www.demitechsolutions.com/about/
-- Engineering Insights: https://www.demitechsolutions.com/insights/
+- Knowledge Centre & Technical Guides: https://www.demitechsolutions.com/insights/
 - Request Engineering Proposal: https://www.demitechsolutions.com/proposals/
 - OEM Manufacturers & Strategic Partners: https://www.demitechsolutions.com/investors/
 - Independent Technician Network: https://www.demitechsolutions.com/technician-network/

@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { getStoredPortfolioItems } from '../utils/storage.ts';
 import { ProjectItem } from '../types.ts';
 import { MapPin, Building, ArrowUpRight, CheckCircle2, Info } from 'lucide-react';
+import { trackEvent } from '../utils/analytics.ts';
 
 interface ProjectsPortfolioProps {
   onOpenConsultation: () => void;
@@ -186,7 +187,14 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
               <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => setActiveProjectModal(project)}
+                  onClick={() => {
+                    trackEvent('project_view', {
+                      project_id: project.id,
+                      category: project.category,
+                      record_type: project.recordType,
+                    });
+                    setActiveProjectModal(project);
+                  }}
                   className="text-xs font-bold text-black hover:text-[#0F766E] flex items-center gap-1 cursor-pointer"
                 >
                   <span>VIEW ARCHITECTURE SPEC</span>
@@ -269,6 +277,24 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
                   ))}
                 </div>
               </div>
+
+              {activeProjectModal.equipmentUsed && activeProjectModal.equipmentUsed.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
+                    Verified Equipment &amp; Systems Architecture
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {activeProjectModal.equipmentUsed.map((eq, i) => (
+                      <div
+                        key={i}
+                        className="text-xs bg-neutral-50 p-2.5 border border-neutral-200 text-neutral-800 font-medium"
+                      >
+                        {eq}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">

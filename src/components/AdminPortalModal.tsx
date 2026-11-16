@@ -81,6 +81,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
   const [newProjChallenge, setNewProjChallenge] = useState('');
   const [newProjSolution, setNewProjSolution] = useState('');
   const [newProjOutcome, setNewProjOutcome] = useState('');
+  const [newProjEquipment, setNewProjEquipment] = useState('');
   const [portfolioNotice, setPortfolioNotice] = useState('');
 
   // Server-backed Authentication State
@@ -220,6 +221,11 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
       'Electrical & Property Tech': '/assets/images/division_electrical_tech_1794513114834.jpg',
     };
 
+    const equipmentList = newProjEquipment
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     const newItem: ProjectItem = {
       id: `proj-${Date.now().toString().slice(-6)}`,
       title: newProjTitle.trim(),
@@ -230,6 +236,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
       challenge: newProjChallenge.trim(),
       solution: newProjSolution.trim(),
       specifications: ['Engineered to approved site specification', 'Tested & commissioned'],
+      equipmentUsed: equipmentList.length > 0 ? equipmentList : undefined,
       outcome: newProjOutcome.trim() || 'Commissioned cleanly per agreed project scope.',
       image: categoryImages[newProjCategory],
       year: String(new Date().getFullYear()),
@@ -243,6 +250,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     setNewProjChallenge('');
     setNewProjSolution('');
     setNewProjOutcome('');
+    setNewProjEquipment('');
     setPortfolioNotice('Portfolio entry published to live showcase.');
     setTimeout(() => setPortfolioNotice(''), 3000);
   };
@@ -843,6 +851,26 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                         </div>
                       </div>
 
+                      {item.enquiryTypes && item.enquiryTypes.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.enquiryTypes.map((etype, idx) => (
+                            <span key={idx} className="text-[10px] font-mono px-2 py-0.5 bg-[#F0FDFA] border border-[#0F766E] text-[#0F766E]">
+                              {etype}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {item.procurementMeta && (
+                        <div className="p-3 bg-white border border-neutral-300 text-xs font-mono text-neutral-700 space-y-1">
+                          <div><strong>Sourcing Category:</strong> {item.procurementMeta.category}</div>
+                          {item.procurementMeta.quantity && <div><strong>Quantity / Scale:</strong> {item.procurementMeta.quantity}</div>}
+                          {item.procurementMeta.intendedApplication && <div><strong>Application:</strong> {item.procurementMeta.intendedApplication}</div>}
+                          {item.procurementMeta.unsureGuidance && <div><strong>Guidance Flag:</strong> Client requested advisor hardware selection</div>}
+                          {item.procurementMeta.attachmentNote && <div><strong>Reference Spec / Attachment Note:</strong> {item.procurementMeta.attachmentNote}</div>}
+                        </div>
+                      )}
+
                       {item.servicesRequired && item.servicesRequired.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {item.servicesRequired.map((srv, idx) => (
@@ -1013,6 +1041,17 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                     placeholder="e.g. Commissioned with isolated backup circuits and remote monitoring handover."
                     value={newProjOutcome}
                     onChange={(e) => setNewProjOutcome(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-black mb-1">Verified Equipment Used (Optional, comma-separated)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Hybrid Inverter, LiFePO4 Battery Bank, Surge Protection Device"
+                    value={newProjEquipment}
+                    onChange={(e) => setNewProjEquipment(e.target.value)}
                     className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                   />
                 </div>

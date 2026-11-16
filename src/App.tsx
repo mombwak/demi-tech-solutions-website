@@ -7,19 +7,23 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { PageView } from './types.ts';
 import { ENGINEERING_DIVISIONS } from './data/divisions.ts';
 import { getPageFromLocation, updateBrowserUrl } from './utils/navigation.ts';
+import { initAnalytics, trackEvent } from './utils/analytics.ts';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
 import {
   HomeDivisionsSection,
+  HomeProblemMatcherSection,
   HomeSolutionsPreviewSection,
   HomeFinalCtaSection,
 } from './components/HomeSections.tsx';
 import { WhyUs } from './components/WhyUs.tsx';
+import { LeadershipMissionSection } from './components/LeadershipMissionSection.tsx';
 import { ProjectsPortfolio } from './components/ProjectsPortfolio.tsx';
 import { EngineeringProcessSection } from './components/EngineeringProcessSection.tsx';
 import { MaintenanceSection } from './components/MaintenanceSection.tsx';
 import { ProjectEnquiryForm } from './components/ProjectEnquiryForm.tsx';
 import { ServicePageLayout } from './components/ServicePageLayout.tsx';
+import { TechnologySourcingPage } from './components/TechnologySourcingPage.tsx';
 import { IntegratedSolutionsPage } from './components/IntegratedSolutionsPage.tsx';
 import { CompanyIntro } from './components/CompanyIntro.tsx';
 import { ConsultationSection } from './components/ConsultationSection.tsx';
@@ -48,10 +52,19 @@ export default function App() {
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [technicianModalOpen, setTechnicianModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(() => getPageFromLocation() === 'admin');
+  const [preselectedHomeServices, setPreselectedHomeServices] = useState<string[]>([]);
+  const [preselectedSourcingCategory, setPreselectedSourcingCategory] = useState<string | undefined>(
+    undefined
+  );
 
-  // Ensure initial URL metadata & canonical tags match current route
+  // Initialize analytics safely & sync initial URL metadata/canonical tags
   useEffect(() => {
+    initAnalytics();
     updateBrowserUrl(currentPage);
+    trackEvent('page_view', {
+      page_path: window.location.pathname,
+      page_id: currentPage,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -61,6 +74,10 @@ export default function App() {
       const resolvedPage = getPageFromLocation();
       setCurrentPage(resolvedPage);
       updateBrowserUrl(resolvedPage);
+      trackEvent('page_view', {
+        page_path: window.location.pathname,
+        page_id: resolvedPage,
+      });
 
       if (resolvedPage === 'admin') {
         setAdminModalOpen(true);
@@ -81,16 +98,24 @@ export default function App() {
     };
   }, []);
 
-  const handleNavigate = (page: PageView) => {
+  const handleNavigate = (page: PageView, sourcingCategory?: string) => {
+    setPreselectedSourcingCategory(sourcingCategory);
     setCurrentPage(page);
     updateBrowserUrl(page);
+    trackEvent('page_view', {
+      page_path: window.location.pathname,
+      page_id: page,
+    });
     if (page === 'admin') {
       setAdminModalOpen(true);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const scrollToHomeEnquiry = () => {
+  const scrollToHomeEnquiry = (serviceName?: string) => {
+    if (serviceName) {
+      setPreselectedHomeServices([serviceName]);
+    }
     if (currentPage !== 'home') {
       handleNavigate('contact');
       return;
@@ -101,7 +126,10 @@ export default function App() {
     }
   };
 
-  const activeDivision = ENGINEERING_DIVISIONS.find((d) => d.page === currentPage);
+  const activeDivision =
+    currentPage !== 'service-sourcing'
+      ? ENGINEERING_DIVISIONS.find((d) => d.page === currentPage)
+      : undefined;
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 flex flex-col font-sans antialiased selection:bg-[#0F766E] selection:text-white">
@@ -116,7 +144,7 @@ export default function App() {
       {/* Header */}
       <Header
         currentPage={currentPage}
-        onNavigate={handleNavigate}
+        onNavigate={(p) => handleNavigate(p)}
         onOpenConsultation={() => setConsultationModalOpen(true)}
       />
 
@@ -126,27 +154,40 @@ export default function App() {
           <>
             <Hero
               onOpenConsultation={() => setConsultationModalOpen(true)}
-              onExploreSolutions={() => handleNavigate('solutions')}
-              onStartEnquiry={scrollToHomeEnquiry}
+              onSourceEquipment={() => handleNavigate('service-sourcing')}
+              onStartEnquiry={() => scrollToHomeEnquiry()}
             />
-            <HomeDivisionsSection onNavigate={handleNavigate} />
-            <HomeSolutionsPreviewSection onNavigate={handleNavigate} />
+            <HomeDivisionsSection
+              onNavigate={(p) => handleNavigate(p)}
+              onEnquireDivision={(serviceName) => scrollToHomeEnquiry(serviceName)}
+            />
+            <HomeProblemMatcherSection
+              onSelectNeed={(targetPage, category) => handleNavigate(targetPage, category)}
+            />
+            <HomeSolutionsPreviewSection onNavigate={(p) => handleNavigate(p)} />
             <WhyUs />
+            <LeadershipMissionSection
+              compactHomeMode={true}
+              onLearnMore={() => handleNavigate('about')}
+              onOpenConsultation={() => setConsultationModalOpen(true)}
+            />
             <ProjectsPortfolio
               compactHomeMode={true}
               onOpenConsultation={() => setConsultationModalOpen(true)}
               onViewAllProjects={() => handleNavigate('projects')}
             />
             <EngineeringProcessSection />
-            <MaintenanceSection onStartProject={scrollToHomeEnquiry} />
+            <MaintenanceSection onStartProject={() => scrollToHomeEnquiry()} />
             <HomeFinalCtaSection
-              onStartProject={scrollToHomeEnquiry}
+              onStartProject={() => scrollToHomeEnquiry()}
+              onSourceEquipment={() => handleNavigate('service-sourcing')}
               onOpenPaidConsultation={() => setConsultationModalOpen(true)}
             />
             <section id="home-project-enquiry" className="py-16 sm:py-24 bg-neutral-100 border-b border-neutral-200">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <ProjectEnquiryForm
                   id="homepage-enquiry"
+                  initialServices={preselectedHomeServices}
                   sourcePage="homepage"
                   heading="Start Your Project or Request an Engineering Assessment"
                   subheading="Share your facility location, selected divisions, and project stage. General enquiries are free of charge, or schedule a paid site assessment anytime."
@@ -157,11 +198,20 @@ export default function App() {
           </>
         )}
 
+        {/* Dedicated Technology Sourcing & Procurement Page (/services/technology-sourcing/) */}
+        {currentPage === 'service-sourcing' && (
+          <TechnologySourcingPage
+            onNavigate={(p) => handleNavigate(p)}
+            onOpenConsultation={() => setConsultationModalOpen(true)}
+            initialCategory={preselectedSourcingCategory}
+          />
+        )}
+
         {/* Dedicated Engineering Division Landing Pages */}
         {activeDivision && (
           <ServicePageLayout
             division={activeDivision}
-            onNavigate={handleNavigate}
+            onNavigate={(p) => handleNavigate(p)}
             onOpenConsultation={() => setConsultationModalOpen(true)}
           />
         )}
@@ -169,7 +219,7 @@ export default function App() {
         {/* Integrated Technology Solutions Hub (/solutions/) */}
         {currentPage === 'solutions' && (
           <IntegratedSolutionsPage
-            onNavigate={handleNavigate}
+            onNavigate={(p) => handleNavigate(p)}
             onOpenConsultation={() => setConsultationModalOpen(true)}
           />
         )}
@@ -177,6 +227,9 @@ export default function App() {
         {currentPage === 'about' && (
           <>
             <AboutSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <LeadershipMissionSection
+              onOpenConsultation={() => setConsultationModalOpen(true)}
+            />
             <CompanyIntro
               onLearnMore={() => handleNavigate('solutions')}
               onOpenConsultation={() => setConsultationModalOpen(true)}

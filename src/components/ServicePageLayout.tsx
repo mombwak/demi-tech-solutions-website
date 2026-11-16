@@ -4,7 +4,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { ArrowUpRight, ArrowRight, CheckCircle2, Info, HelpCircle } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, CheckCircle2, Info, HelpCircle, MessageSquare } from 'lucide-react';
 import { EngineeringDivisionDetail, PageView } from '../types.ts';
 import { ENGINEERING_DIVISIONS } from '../data/divisions.ts';
 import { COMPANY_INFO } from '../data/content.ts';
@@ -36,6 +36,9 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
   };
 
   const otherDivisions = ENGINEERING_DIVISIONS.filter((d) => d.id !== division.id);
+  const contextualWhatsappHref = `https://wa.me/${COMPANY_INFO.phoneRaw}?text=${encodeURIComponent(
+    `Hello Demi Tech Solutions, I would like an engineering consultation regarding ${division.title}.`
+  )}`;
 
   return (
     <div className="bg-white text-neutral-900">
@@ -70,7 +73,7 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
                 {division.summary}
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -97,6 +100,22 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
                   <span>BOOK PAID ASSESSMENT</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
+
+                <a
+                  href={contextualWhatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent('whatsapp_click', {
+                      context: 'division_hero',
+                      division: division.id,
+                    })
+                  }
+                  className="px-5 py-4 text-xs font-bold tracking-wider text-[#2DD4BF] border border-neutral-800 hover:border-[#2DD4BF] bg-neutral-950 transition-colors flex items-center justify-center gap-2"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>WHATSAPP ENGINEER</span>
+                </a>
               </div>
             </div>
 
@@ -226,6 +245,42 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
         </div>
       </section>
 
+      {/* Division-Specific Technical Design Considerations */}
+      {division.technicalConsiderations && (
+        <section className="py-16 sm:py-20 bg-[#0A0A0A] text-white border-b border-neutral-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mb-10">
+              <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-2">
+                Engineering Standards &amp; Sizing Discipline
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
+                {division.technicalConsiderations.title}
+              </h2>
+              <p className="text-sm text-neutral-300 leading-relaxed">
+                {division.technicalConsiderations.summary}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {division.technicalConsiderations.points.map((pt, idx) => (
+                <div
+                  key={idx}
+                  className="p-6 bg-neutral-950 border border-neutral-800 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="text-[11px] font-mono text-[#2DD4BF] mb-2">
+                      SPEC 0{idx + 1}
+                    </div>
+                    <h3 className="text-sm font-bold text-white mb-2">{pt.heading}</h3>
+                    <p className="text-xs text-neutral-300 leading-relaxed">{pt.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Applications + Connected Integrated Solutions */}
       <section className="py-16 sm:py-20 bg-neutral-50 border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -261,12 +316,30 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
                 Complementary Engineering Divisions
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {division.relatedSolutions.map((rel, i) => (
-                  <div key={i} className="p-5 bg-white border border-neutral-200">
-                    <h3 className="text-sm font-bold text-black mb-1.5">{rel.title}</h3>
-                    <p className="text-xs text-neutral-600 leading-relaxed">{rel.summary}</p>
-                  </div>
-                ))}
+                {division.relatedSolutions.map((rel, i) => {
+                  const isClickable = Boolean(rel.page);
+                  return isClickable ? (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => rel.page && onNavigate(rel.page)}
+                      className="p-5 bg-white border border-neutral-200 hover:border-black text-left transition-colors cursor-pointer group flex flex-col justify-between"
+                    >
+                      <div>
+                        <h3 className="text-sm font-bold text-black group-hover:text-[#0F766E] transition-colors mb-1.5 flex items-center justify-between gap-2">
+                          <span>{rel.title}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                        </h3>
+                        <p className="text-xs text-neutral-600 leading-relaxed">{rel.summary}</p>
+                      </div>
+                    </button>
+                  ) : (
+                    <div key={i} className="p-5 bg-white border border-neutral-200">
+                      <h3 className="text-sm font-bold text-black mb-1.5">{rel.title}</h3>
+                      <p className="text-xs text-neutral-600 leading-relaxed">{rel.summary}</p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -297,7 +370,7 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
             initialServices={[division.preselectedService]}
             sourcePage={division.id}
             heading={`Start Your ${division.shortTitle} Project`}
-            subheading={`Share details about your facility and timeline. Prefer a direct conversation? Call ${COMPANY_INFO.phone} or follow up via WhatsApp after submitting.`}
+            subheading={`Share details about your facility and timeline. Prefer a direct conversation? Call ${COMPANY_INFO.phone} or follow up via WhatsApp.`}
             onOpenPaidConsultation={onOpenConsultation}
           />
         </div>
@@ -325,7 +398,7 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {otherDivisions.map((d) => (
               <button
                 key={d.id}

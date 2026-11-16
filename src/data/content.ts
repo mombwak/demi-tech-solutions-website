@@ -35,75 +35,280 @@ export const COMPANY_INFO = {
     'Serving Kisumu, Western Kenya, Nairobi, and major commercial centres across Kenya subject to project scope and scheduling.',
 };
 
+export const COMPANY_MISSION_VISION = {
+  mission: {
+    code: '01 / OUR MISSION',
+    title: 'Practical Engineering. Reliable Execution.',
+    statement:
+      'To deliver reliable, well-engineered technology, energy, security, networks, equipment sourcing, and business automation solutions that help homes and organisations across Kenya operate securely, efficiently, and without unnecessary guesswork.',
+    detail:
+      'From accurate technical consultations and authentic hardware specification to clean installation and responsive after-sales support, we make dependable infrastructure accessible for every client environment.',
+  },
+  vision: {
+    code: '02 / OUR VISION',
+    title: 'Integrated Environments Built to Endure.',
+    statement:
+      'To be a trusted benchmark across Kenya and East Africa for unified intelligent environments—where power, connectivity, security, automation, and operational software work together cleanly as one resilient system.',
+    detail:
+      'Growing sustainably from Kisumu and Western Kenya into Nairobi and regional commercial centres through engineering integrity, open standards, and lasting client partnerships.',
+  },
+};
+
+export const DIRECTORS_STATEMENT = {
+  eyebrow: "Director's Statement",
+  headline: 'BUILDING TECHNOLOGY SYSTEMS THAT OUTLAST SHORTCUTS.',
+  leadQuote:
+    '“Too many property owners and growing businesses invest heavily in technology only to be let down by fragmented contractors, mismatched components, unverified hardware, and installations with no long-term support.”',
+  paragraphs: [
+    'Demi Tech Solutions was founded to replace guesswork and short-term fixes with disciplined systems engineering. Whether sizing a hybrid solar and lithium backup bank, deploying commercial CCTV and access control, architecting structured campus networks, advising on verified IT equipment sourcing, or integrating POS and ERP workflows with M-Pesa and KRA eTIMS, every recommendation begins with your operational reality.',
+    'Our commitment to every client is direct: honest engineering guidance before any spend, clear written quotations separated from hidden markups, neat installation standards aligned safely with licensed electrical execution where regulated works apply, and responsive support long after project handover.',
+    'As homes, hospitality developments, medical clinics, schools, and enterprises across Kenya adopt smarter infrastructure, our focus remains clear—bringing together the right technology, the right engineering, and the right support so critical systems run smoothly day after day.',
+  ],
+  pillars: [
+    {
+      label: 'Engineering Before Sales',
+      note: 'Needs analysis, load math, and compatibility verification precede equipment recommendations.',
+    },
+    {
+      label: 'Authenticity & Clarity',
+      note: 'Genuine manufacturer-backed hardware specs and transparent project Bills of Quantities.',
+    },
+    {
+      label: 'Single-Point Accountability',
+      note: 'Coordinated commissioning documentation, staff orientation, and structured support.',
+    },
+  ],
+  signOffName: 'Michael Ombwak',
+  signOffTitle: 'Founder & Director',
+  signOffOrganization: 'Demi Tech Solutions · Kisumu, Kenya',
+};
+
 export const WHY_US_REASONS = [
   {
     number: '01',
-    title: 'Engineering-Led Approach',
+    title: 'Engineering-Led Recommendations',
     description:
-      'Projects begin with technical assessment—evaluating electrical loads, cabling pathways, network topology, and security sightlines before selecting hardware.',
+      'Every recommendation starts from electrical loads, cabling pathways, network topology, security sightlines, or operational workflows—never commission-driven box pushing.',
   },
   {
     number: '02',
-    title: 'Integrated Multi-System Design',
+    title: 'Practical Technology Selection',
     description:
-      'Power, smart controls, security, networks, and business software depend on one another. Designing them as one coherent stack eliminates gaps between separate contractors.',
+      'We protect Kenyan buyers against counterfeit gear, mismatched components, and unclear warranties by specifying serviceable commercial hardware built for local conditions.',
   },
   {
     number: '03',
-    title: 'Quality-Focused Equipment Selection',
+    title: 'Transparent Quotations',
     description:
-      'We specify dependable, field-proven commercial hardware and open-architecture software platforms selected for serviceability and longevity in Kenyan operating environments.',
+      'Written proposals separate equipment brands, exact models, accessories, sourcing or shipping charges, and installation labour clearly—no hidden fees.',
   },
   {
     number: '04',
-    title: 'Clean, Documented Execution',
+    title: 'Professional Installation & Integration',
     description:
-      'We prioritise tidy conduit runs, structured rack dressing, port labeling, circuit separation, and handover documentation so every system stays maintainable.',
+      'Tidy conduit runs, combed server racks, labeled distribution circuits, and unified configuration ensure solar, security, networks, and software work together cleanly.',
   },
   {
     number: '05',
-    title: 'Scalable Infrastructure',
+    title: 'Solutions Designed Around Actual Requirements',
     description:
-      'Architectures are planned with expansion headroom—from extra solar battery capacity and camera zones to additional retail branches or smart rooms.',
+      'Whether you need one verified office UPS, a home CCTV rollout, or multi-branch ERP/network integration, scope matches your real budget and expansion path.',
   },
   {
     number: '06',
-    title: 'Lifecycle Support & Accountability',
+    title: 'After-Sales Technical Support',
     description:
-      'Support continues after commissioning through structured maintenance tiers, firmware hygiene, and responsive technical troubleshooting.',
+      'Engagement continues after handover through clear documentation, user training, warranty coordination, and responsive preventative maintenance.',
   },
 ];
 
 export const HOW_WE_WORK_STAGES = [
   {
     stage: '01',
-    title: 'Initial Consultation',
+    title: 'Understand your requirements',
     description:
-      'Share your property goals, operational challenges, location, and timeline through our structured enquiry desk or scheduled remote consultation.',
+      'Share your property goals, operational bottlenecks, equipment needs, location, and budget through our consultation desk or WhatsApp without needing technical jargon.',
   },
   {
     stage: '02',
-    title: 'Technical Assessment',
+    title: 'Evaluate the technical options',
     description:
-      'Where site complexity warrants, an engineer conducts an on-site survey assessing cable routes, signal coverage, security perimeter lines, and electrical load conditions.',
+      'Our team reviews compatibility, site conditions, backup autonomy, or network capacity—and compares suitable hardware/software options before recommending a direction.',
   },
   {
     stage: '03',
-    title: 'System Design & Proposal',
+    title: 'Recommend and implement the right solution',
     description:
-      'Receive a transparent architectural specification, Bill of Quantities (BOQ), clear scope boundaries, hardware schedules, and realistic project milestones.',
+      'You receive a clear written specification and transparent quotation covering authentic hardware, clean installation, configuration, and practical staff training.',
   },
   {
     stage: '04',
-    title: 'Implementation & Commissioning',
+    title: 'Support and maintain the system',
     description:
-      'Coordinated deployment, tidy cabling and mounting, strict testing, system configuration, staff/owner handover training, and as-built documentation.',
+      'After commissioning or procurement delivery, we provide structured technical support, firmware hygiene, warranty assistance, and optional ongoing maintenance.',
+  },
+];
+
+export interface CustomerNeedScenario {
+  id: string;
+  statement: string;
+  context: string;
+  targetPage:
+    | 'service-security'
+    | 'service-solar'
+    | 'service-smart-homes'
+    | 'service-business-systems'
+    | 'service-networking'
+    | 'service-sourcing';
+  actionLabel: string;
+  preselectedCategory?: string;
+}
+
+export const TELL_US_WHAT_YOU_NEED: CustomerNeedScenario[] = [
+  {
+    id: 'need-cctv',
+    statement: '“I need CCTV but don’t know which cameras to buy.”',
+    context: 'We assess gate angles, night visibility, storage retention, and NVR compatibility before recommending hardware.',
+    targetPage: 'service-security',
+    actionLabel: 'Explore CCTV & Security',
   },
   {
-    stage: '05',
-    title: 'Ongoing Support',
-    description:
-      'Optional preventative maintenance and technical SLA coverage to keep energy, security, networks, and business systems dependable over the long term.',
+    id: 'need-backup-power',
+    statement: '“I need reliable backup power for my home or business.”',
+    context: 'We measure essential loads and blackout duration to size the right hybrid inverter and lithium battery bank.',
+    targetPage: 'service-solar',
+    actionLabel: 'Explore Solar & Power Backup',
+  },
+  {
+    id: 'need-smart-home',
+    statement: '“I want to automate my home.”',
+    context: 'Start with smart switches, keyless locks, and exterior lighting today and expand gradually at your own pace.',
+    targetPage: 'service-smart-homes',
+    actionLabel: 'Explore Smart Homes',
+  },
+  {
+    id: 'need-pos-erp',
+    statement: '“My business needs better stock and sales management.”',
+    context: 'Deploy practical POS, M-Pesa reconciliation, KRA eTIMS invoicing, and ERPNext/Dolibarr workflows.',
+    targetPage: 'service-business-systems',
+    actionLabel: 'Explore Business Systems',
+  },
+  {
+    id: 'need-computers',
+    statement: '“I need reliable office computers.”',
+    context: 'We specify and source genuine laptops, business desktops, workstations, and UPS protection matched to workload.',
+    targetPage: 'service-sourcing',
+    actionLabel: 'Source Office Computers',
+    preselectedCategory: 'Laptops and desktop computers',
+  },
+  {
+    id: 'need-internet',
+    statement: '“I need better internet coverage across my property.”',
+    context: 'Eliminate dead zones with Starlink failover, MikroTik routing, structured Cat6A cabling, and enterprise Wi-Fi.',
+    targetPage: 'service-networking',
+    actionLabel: 'Explore Networking & IT',
+  },
+  {
+    id: 'need-sourcing',
+    statement: '“I want someone to source the right equipment for me.”',
+    context: 'Compare Essential, Recommended, and Premium authentic hardware quotes transparently without supplier guesswork.',
+    targetPage: 'service-sourcing',
+    actionLabel: 'Go to Technology Sourcing',
+  },
+];
+
+export interface SourcingEquipmentCategory {
+  id: string;
+  number: string;
+  title: string;
+  summary: string;
+  examples: string;
+}
+
+export const SOURCING_EQUIPMENT_CATEGORIES: SourcingEquipmentCategory[] = [
+  {
+    id: 'src-cctv',
+    number: '01',
+    title: 'CCTV cameras and surveillance systems',
+    summary: 'IP & analogue turret, bullet, PTZ cameras, PoE NVR/DVR units, and surveillance hard drives.',
+    examples: 'Hikvision, Dahua, Uniview, WD Purple storage',
+  },
+  {
+    id: 'src-computers',
+    number: '02',
+    title: 'Laptops and desktop computers',
+    summary: 'Durable commercial laptops, all-in-one counters, and reliable office desktops sized for real software workloads.',
+    examples: 'Accounting, design, reception, retail & remote work fleet',
+  },
+  {
+    id: 'src-servers',
+    number: '03',
+    title: 'Workstations and servers',
+    summary: 'High-memory engineering workstations, ERP hosts, clinic servers, RAID storage, and cabinet mounts.',
+    examples: 'CAD/BIM workstations, local ERPNext & HMIS servers',
+  },
+  {
+    id: 'src-inverters',
+    number: '04',
+    title: 'Solar inverters',
+    summary: 'Single-phase and three-phase pure sine-wave hybrid and off-grid solar inverters matched cleanly to your loads.',
+    examples: 'Residential backup, clinic, lodge & commercial hybrid',
+  },
+  {
+    id: 'src-batteries',
+    number: '05',
+    title: 'Lithium batteries',
+    summary: 'Wall-mount and rack-mount LiFePO4 battery modules verified for inverter BMS compatibility and cycle longevity.',
+    examples: 'Low-voltage & high-voltage lithium energy storage banks',
+  },
+  {
+    id: 'src-networking',
+    number: '06',
+    title: 'Networking equipment',
+    summary: 'Managed PoE switches, Cat6/Cat6A boxes, patch panels, fiber transceivers, and 19-inch cabinets.',
+    examples: 'Structured campus, office & hospitality LAN backbones',
+  },
+  {
+    id: 'src-wifi',
+    number: '07',
+    title: 'Routers and enterprise Wi-Fi',
+    summary: 'MikroTik business gateways, Starlink kits/mounts, dual-WAN routers, and ceiling/outdoor access points.',
+    examples: 'Multi-ISP failover & seamless whole-property Wi-Fi',
+  },
+  {
+    id: 'src-printers',
+    number: '08',
+    title: 'Printers and office equipment',
+    summary: 'Heavy-duty mono/colour laser printers, eco-tank MFPs, network scanners, and conference room peripherals.',
+    examples: 'Clinics, schools, law offices & branch back-offices',
+  },
+  {
+    id: 'src-smart-home',
+    number: '09',
+    title: 'Smart home devices',
+    summary: 'Smart wall switches (neutral/no-neutral options), biometric door locks, intercoms, curtain motors & sensors.',
+    examples: 'Modular expansion & clean new-build smart readiness',
+  },
+  {
+    id: 'src-ups',
+    number: '10',
+    title: 'UPS and power protection equipment',
+    summary: 'Line-interactive and online double-conversion UPS units, voltage stabilizers, and Type 1+2 surge arresters.',
+    examples: 'POS counters, lab analysers, CCTV & server racks',
+  },
+  {
+    id: 'src-pos',
+    number: '11',
+    title: 'POS hardware',
+    summary: 'Touchscreen POS terminals, 80mm thermal receipt printers, barcode scanners, scales, and steel cash drawers.',
+    examples: 'Supermarkets, pharmacies, restaurants & hardwares',
+  },
+  {
+    id: 'src-electrical',
+    number: '12',
+    title: 'Electrical and automation equipment',
+    summary: 'Sliding/swing gate motors, electric fence energizers, MCB/RCCB breakers, ATS panels & floodlights.',
+    examples: 'Perimeter security lighting & gated property access',
   },
 ];
 

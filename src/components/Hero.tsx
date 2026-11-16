@@ -10,18 +10,18 @@ import { trackEvent } from '../utils/analytics.ts';
 
 interface HeroProps {
   onOpenConsultation: () => void;
-  onExploreSolutions: () => void;
+  onSourceEquipment: () => void;
   onStartEnquiry?: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   onOpenConsultation,
-  onExploreSolutions,
+  onSourceEquipment,
   onStartEnquiry,
 }) => {
   return (
     <section className="relative bg-[#0A0A0A] text-white border-b border-neutral-800 overflow-hidden">
-      {/* Subtle Architectural Backdrop Image with High-Contrast Scrim for Instant Mobile & Desktop Legibility */}
+      {/* Subtle Architectural Backdrop Image with High-Contrast Scrim */}
       <div className="absolute inset-0 pointer-events-none">
         <picture>
           <source
@@ -52,17 +52,21 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Left Editorial Column */}
           <div className="lg:col-span-8">
             <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#2DD4BF] mb-5">
-              Engineering Intelligent Environments · Kisumu, Western Kenya &amp; Nairobi
+              Kisumu, Western Kenya &amp; Nairobi · Scheduled Field Engineering
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-white tracking-tight leading-[1.08] mb-6 text-balance">
-              ENGINEERING INTELLIGENT SPACES, SECURE PROPERTIES &amp; RESILIENT BUSINESSES.
+            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-[1.08] mb-5 text-balance">
+              ENGINEERING INTELLIGENT ENVIRONMENTS.
             </h1>
 
             <div className="w-16 h-0.5 bg-[#2DD4BF] mb-6" />
 
-            <p className="text-base sm:text-lg text-neutral-200 leading-relaxed max-w-2xl mb-9">
-              Demi Tech Solutions designs, integrates, deploys, and maintains hybrid solar energy, smart home automation, commercial security, enterprise networks, business systems, and electrical property technology for discerning homes, hotels, institutions, and businesses across Kenya.
+            <p className="text-base sm:text-xl font-semibold text-white leading-snug max-w-2xl mb-3">
+              Technology, security, energy and business systems engineered around the way you live and work.
+            </p>
+
+            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mb-9">
+              From intelligent security and smart homes to solar energy, enterprise networking, equipment sourcing and business automation, we help you make informed technology decisions and implement solutions that work.
             </p>
 
             {/* Primary & Secondary CTAs */}
@@ -70,7 +74,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  trackEvent('cta_click', { cta: 'hero_book_consultation' });
+                  trackEvent('cta_click', { cta: 'hero_request_consultation' });
                   if (onStartEnquiry) {
                     onStartEnquiry();
                   } else {
@@ -79,19 +83,19 @@ export const Hero: React.FC<HeroProps> = ({
                 }}
                 className="px-7 py-4 text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg whitespace-nowrap"
               >
-                <span>BOOK AN ENGINEERING CONSULTATION</span>
+                <span>REQUEST A CONSULTATION</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
                 onClick={() => {
-                  trackEvent('cta_click', { cta: 'hero_explore_solutions' });
-                  onExploreSolutions();
+                  trackEvent('cta_click', { cta: 'hero_source_equipment' });
+                  onSourceEquipment();
                 }}
                 className="px-7 py-4 text-xs font-bold tracking-wider text-white bg-white/5 hover:bg-white/15 border border-white/25 transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
               >
-                <span>EXPLORE OUR SOLUTIONS</span>
+                <span>SOURCE EQUIPMENT FOR ME</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -108,12 +112,12 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             <div className="pt-5 border-t border-white/15 text-xs text-neutral-400 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono">
-              <span>Remote-first consultations &amp; coordinated field dispatch</span>
-              <span>Scheduled site assessments only (no walk-in showroom)</span>
+              <span>Remote-first engineering &amp; coordinated site dispatch</span>
+              <span>Consultations &amp; site visits by scheduled appointment</span>
             </div>
           </div>
 
-          {/* Right Framed Feature Window (Shows crisp full architectural photograph on desktop without obstructing hero headline) */}
+          {/* Right Framed Architectural Window */}
           <div className="hidden lg:block lg:col-span-4">
             <div className="bg-neutral-950/90 border border-white/15 p-2 shadow-2xl">
               <div className="aspect-[4/3] overflow-hidden bg-neutral-900">
@@ -134,7 +138,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </picture>
               </div>
               <div className="p-4 flex items-center justify-between text-[11px] font-mono text-neutral-300">
-                <span>6 ENGINEERING DIVISIONS</span>
+                <span>7 ENGINEERING DIVISIONS</span>
                 <span className="text-[#2DD4BF]">ONE INTEGRATOR</span>
               </div>
             </div>

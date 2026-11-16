@@ -112,6 +112,29 @@ PRERENDER_ROUTES = [
         'service_type': 'Electrical & Property Technology Engineering',
     },
     {
+        'slug': 'services/technology-sourcing',
+        'title': 'Technology Sourcing & Procurement | Demi Tech Solutions Kenya',
+        'description': 'Engineered technology sourcing and verified hardware procurement across CCTV, solar inverters, LiFePO4 batteries, laptops, servers, networking and POS equipment in Kenya.',
+        'h1': 'THE RIGHT TECHNOLOGY. WITHOUT THE GUESSWORK.',
+        'eyebrow': 'Engineering Division 07 · Technology Sourcing & Procurement',
+        'breadcrumb': 'Technology Sourcing & Procurement',
+        'service_type': 'Technology Sourcing & Equipment Procurement Advisory',
+        'faqs': [
+            {
+                'q': 'Can I buy hardware through Demi Tech Solutions even if I already have an installer?',
+                'a': 'Yes. You can engage us purely for equipment specification and sourcing supply, or bundle procurement with scheduled installation and commissioning.'
+            },
+            {
+                'q': 'Why are equipment prices not listed online?',
+                'a': 'Component costs fluctuate with currency movement, exact capacity specs, warranty tiers, and project quantities. We issue tailored, transparent quotations after reviewing your intended application.'
+            },
+            {
+                'q': 'What if I do not know which equipment model I need?',
+                'a': 'Use the "I am not sure what equipment I need" toggle on our procurement form or describe what you want to achieve, and an engineer will recommend compatible options.'
+            }
+        ],
+    },
+    {
         'slug': 'projects',
         'title': 'Project Experience & Capabilities Showcase | Demi Tech Solutions',
         'description': 'Explore Demi Tech Solutions reference engineering architectures and authorized project deliverables across residential, hospitality, commercial, and institutional sectors.',
@@ -122,8 +145,8 @@ PRERENDER_ROUTES = [
     },
     {
         'slug': 'about',
-        'title': 'About Demi Tech Solutions | Engineering Intelligent Environments',
-        'description': 'Remote-first, field-ready technology integration company operating from Kisumu across Western Kenya and nationwide commercial hubs.',
+        'title': 'About Demi Tech Solutions | Mission, Vision & Leadership Statement',
+        'description': 'Mission, vision, director statement, and remote-first, field-dispatched engineering philosophy of Demi Tech Solutions across Kisumu, Western Kenya, and Nairobi.',
         'h1': 'ABOUT DEMI TECH SOLUTIONS.',
         'eyebrow': 'Engineering-Led Technology Integrator · Kenya',
         'breadcrumb': 'About Us',
@@ -284,6 +307,22 @@ if os.path.exists(base_index_path):
                     {'@type': 'Country', 'name': 'Kenya'},
                 ],
                 'url': canonical,
+            })
+
+        if route.get('faqs'):
+            graph.append({
+                '@type': 'FAQPage',
+                'mainEntity': [
+                    {
+                        '@type': 'Question',
+                        'name': item['q'],
+                        'acceptedAnswer': {
+                            '@type': 'Answer',
+                            'text': item['a'],
+                        },
+                    }
+                    for item in route['faqs']
+                ],
             })
 
         route_schema = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)

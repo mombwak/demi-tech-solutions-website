@@ -617,6 +617,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <option value="Enterprise Networks & Digital Infrastructure">04 · Enterprise Networks &amp; Digital Infrastructure</option>
                 <option value="Business Systems & Automation">05 · Business Systems &amp; Automation (POS, ERP, eTIMS)</option>
                 <option value="Electrical & Property Technology">06 · Electrical &amp; Property Technology</option>
+                <option value="Technology Sourcing & Procurement">07 · Technology Sourcing &amp; Procurement</option>
                 <option value="Integrated Multi-System Solution">Integrated Multi-System Solution</option>
               </select>
             </div>

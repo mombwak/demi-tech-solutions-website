@@ -12,17 +12,17 @@ export const EngineeringProcessSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-14">
           <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-3">
-            Structured Delivery Methodology
+            Our Approach
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4 text-balance">
-            HOW WE WORK: FROM INITIAL ENQUIRY TO COMMISSIONED INFRASTRUCTURE.
+            FOUR DISCIPLINED STEPS FROM REQUIREMENT TO SUPPORTED SYSTEM.
           </h2>
           <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-            Every residential, hospitality, commercial, and institutional engagement follows five disciplined engineering stages—eliminating guesswork before equipment arrives on site.
+            Every residential, commercial, hospitality, and institutional engagement follows a clear, accountable process—removing technical guesswork before money is spent.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {HOW_WE_WORK_STAGES.map((item) => (
             <div
               key={item.stage}
@@ -30,7 +30,7 @@ export const EngineeringProcessSection: React.FC = () => {
             >
               <div>
                 <div className="text-xs font-mono font-bold text-[#2DD4BF] mb-3">
-                  STAGE {item.stage}
+                  STEP {item.stage}
                 </div>
                 <h3 className="text-base font-bold text-white mb-2.5 leading-snug">
                   {item.title}

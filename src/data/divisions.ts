@@ -11,87 +11,109 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     page: 'service-solar',
     number: '01',
     shortTitle: 'Solar & Energy',
-    title: 'Intelligent Solar & Energy Management',
+    title: 'Solar & Energy Management',
     headline: 'Your Energy. Under Control.',
     subheadline:
-      'Engineered hybrid solar power, battery storage, and intelligent energy monitoring for residential estates and commercial operations across Kenya.',
+      'Residential and commercial solar installations, hybrid inverters, lithium battery storage, critical equipment backup, and intelligent energy monitoring across Kenya.',
     summary:
-      'We design and deploy clean solar backup, hybrid inverters, lithium energy storage, and load-monitoring systems tailored to your property consumption profile rather than guesswork sizing.',
+      'We design and deploy clean power backup, hybrid inverters, lithium energy storage, and load-monitoring systems tailored to your actual consumption profile rather than guesswork sizing.',
     image: '/assets/images/division_solar_energy_1794513113608.jpg',
     imageWebp: '/assets/images/division_solar_energy_1794513113608.webp',
     imageMobile: '/assets/images/division_solar_energy_1794513113608-mobile.webp',
     imageAlt:
       'Cleanly installed hybrid solar inverter and rack-mounted LiFePO4 lithium battery bank with metallic conduit piping',
     scopeNote:
-      'Final system capacity, inverter architecture, and payback expectations depend on a property load assessment and site solar exposure audit.',
+      'Final system capacity, inverter architecture, and realistic savings expectations depend strictly on a property load assessment and site solar exposure review.',
     benefits: [
       {
         title: 'Load-Engineered Sizing',
         description:
-          'Every solar and storage specification starts from actual consumption measurements, surge loads, and required autonomy hours.',
-      },
-      {
-        title: 'Remote System Visibility',
-        description:
-          'Monitor PV generation, battery state of charge, grid availability, and load consumption remotely through unified telemetry dashboards.',
-      },
-      {
-        title: 'LiFePO4 Storage Architecture',
-        description:
-          'Modern lithium iron phosphate storage paired with compatible hybrid inverters provides long cycle life and fast automatic changeover.',
+          'Every solar and storage specification begins with actual wattage, surge current, and required outage autonomy calculations.',
       },
       {
         title: 'Clean Safety Protection',
         description:
-          'Dedicated DC/AC isolators, earthing, and surge protection protect sensitive home appliances, servers, and commercial loads.',
+          'Dedicated DC/AC isolators, verified earthing, and layered surge protection protect home appliances, servers, and commercial equipment.',
+      },
+      {
+        title: 'LiFePO4 Storage Architecture',
+        description:
+          'Modern lithium iron phosphate storage paired with compatible hybrid inverters provides long cycle life and silent automatic changeover.',
+      },
+      {
+        title: 'Remote Energy Visibility',
+        description:
+          'Monitor PV generation, battery state of charge, grid availability, and load consumption remotely through unified dashboards.',
       },
     ],
     categories: [
       {
-        title: 'Residential Solar Systems',
+        title: 'Residential Solar & Power Backup',
         summary:
-          'Quiet, automatic backup and hybrid solar generation sized for family homes, gated residences, and rural estates.',
+          'Quiet, automatic backup and hybrid solar generation sized for family homes, apartments, and modern estates.',
         items: [
-          'Hybrid solar inverters with automatic grid-to-battery changeover',
-          'LiFePO4 lithium battery storage sized for essential or full-home loads',
-          'Critical-circuit separation (lighting, security, internet, refrigeration)',
-          'Solar array mounting and weatherproof rooftop cable management',
+          'Hybrid solar inverters with silent automatic grid-to-battery changeover',
+          'LiFePO4 lithium battery storage sized for essential or whole-home autonomy',
+          'Critical-circuit separation (lighting, security, internet, gate motors, refrigeration)',
+          'Weatherproof solar array mounting and neat conduit cable management',
         ],
       },
       {
-        title: 'Commercial Solar Solutions',
+        title: 'Commercial Solar & Critical Equipment Backup',
         summary:
-          'Three-phase and single-phase solar hybrid power engineered to keep retail stores, clinics, lodges, and offices productive.',
+          'Single-phase and three-phase solar hybrid power engineered to keep retail stores, clinics, lodges, and offices online.',
         items: [
-          'Commercial three-phase hybrid and parallel inverter banks',
-          'Uninterrupted daytime solar self-consumption for refrigeration and IT racks',
+          'Commercial three-phase hybrid and parallel inverter configurations',
+          'Critical equipment backup for clinic diagnostics, servers, POS counters & cold chains',
           'Generator synchronisation and automated priority source management',
-          'Sub-metered load segregation for essential POS, laboratory, and security circuits',
+          'Sub-metered load segregation separating heavy machinery from vital circuits',
         ],
       },
       {
-        title: 'Smart Energy Management',
+        title: 'Energy Monitoring & Smart Load Control',
         summary:
-          'Real-time visibility and intelligent scheduling that keep energy generation, storage, and critical loads transparent.',
+          'Real-time visibility and intelligent scheduling that prevent battery drain and expose energy waste.',
         items: [
           'Real-time remote monitoring of solar yield, grid input, and battery health',
           'Smart breaker telemetry and non-essential load shedding schedules',
-          'Automated alerts for grid outage, battery low-reserve thresholds, or fault conditions',
-          'Historical consumption logs to inform future expansion decisions',
+          'Automated alerts for grid outage, low-reserve thresholds, or fault conditions',
+          'Historical consumption logs to guide battery expansion decisions accurately',
         ],
       },
       {
-        title: 'Supporting Power Infrastructure',
+        title: 'Balance-of-System Protection',
         summary:
-          'Foundational electrical balance-of-system components built for reliable Kenyan operating conditions.',
+          'Foundational electrical safety and earthing built for resilient Kenyan operating conditions.',
         items: [
           'DC and AC surge protective devices (SPD) and lightning mitigation',
           'Properly rated copper cabling, MC4 terminations, and DC circuit breakers',
           'Integration with existing backup generators and automatic transfer switches',
-          'Clean utility-room racking, ventilation clearance, and schematic labeling',
+          'Clean utility-room racking, ventilation clearance, and circuit legend labeling',
         ],
       },
     ],
+    technicalConsiderations: {
+      title: 'How We Engineer Reliable Solar & Backup Systems',
+      summary:
+        'Undersized inverters, incompatible BMS communications, and missing critical-load separation are the leading causes of premature backup failures in Kenya.',
+      points: [
+        {
+          heading: '1. Load Assessment & Surge Profiling',
+          detail:
+            'We audit continuous running loads alongside inductive startup surges (borehole pumps, freezers, laser printers, dental compressors) before choosing capacity.',
+        },
+        {
+          heading: '2. Battery Sizing & BMS Matching',
+          detail:
+            'Storage kWh is calculated from evening/blackout hours, allowable depth of discharge, and closed-loop BMS compatibility between inverter and lithium modules.',
+        },
+        {
+          heading: '3. Inverter Selection & Protection',
+          detail:
+            'Inverter topology (single-phase vs three-phase, MPPT voltage window, generator port) is matched alongside DC/AC isolators, earthing, and Type 1+2 SPDs.',
+        },
+      ],
+    },
     applications: [
       'Private residences & modern villas',
       'Boutique hotels & lakefront lodges',
@@ -104,25 +126,27 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
       {
         title: 'Electrical & Property Technology',
         summary: 'Distribution boards, earthing, lightning protection, and generator changeover integration.',
+        page: 'service-electrical',
       },
       {
-        title: 'Smart Homes & Building Automation',
-        summary: 'Automated HVAC, lighting schedules, and energy-conscious scene orchestration.',
+        title: 'Technology Sourcing & Procurement',
+        summary: 'Compare authentic hybrid inverters and LiFePO4 battery options across Essential to Premium tiers.',
+        page: 'service-sourcing',
       },
     ],
     faqItems: [
       {
-        question: 'Can you guarantee exact monthly KPLC savings before visiting a site?',
+        question: 'Can you guarantee exact monthly KPLC bill savings before visiting a site?',
         answer:
-          'No. Responsible solar engineering requires reviewing actual daytime versus nighttime energy consumption, tariff band, roof orientation, and shading first. We model realistic expectations only after evaluating your property.',
+          'No. Responsible solar engineering requires reviewing daytime versus nighttime consumption, tariff bands, roof pitch, and shading first. We model realistic expectations only after evaluating your property.',
       },
       {
-        question: 'Can my system expand later if energy demands increase?',
+        question: 'Can my system expand later if my home or business energy demands grow?',
         answer:
-          'Yes. When designing battery racks and inverter architecture, we configure modular expansion capacity where suitable so additional LiFePO4 modules or PV strings can be integrated cleanly later.',
+          'Yes. When specifying inverter architecture and battery racks, we plan modular expansion capacity where suitable so extra LiFePO4 modules or PV panels integrate cleanly later.',
       },
     ],
-    ctaLabel: 'Book Solar & Energy Assessment',
+    ctaLabel: 'Request a Solar Assessment',
     preselectedService: 'Intelligent Solar & Energy Management',
   },
   {
@@ -133,105 +157,129 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     title: 'Smart Homes & Building Automation',
     headline: 'Your Home Should Work as Intelligently as You Do.',
     subheadline:
-      'Unified architectural lighting, climate control, keyless access, and centralised building management engineered for comfort, efficiency, and security.',
+      'Smart switches, architectural lighting, smart locks, automated curtains, video doorbells, intercoms, sensors, gate automation, and integrated building control.',
     summary:
-      'We bring lighting, curtains, access control, safety sensors, and energy controls together under one clean, dependable control experience without fragile gadget clutter.',
+      'Start small with a few smart switches or keyless entry, or deploy whole-home scene control. We build dependable automation around solid wiring and stable local networks—without fragile gadget clutter.',
     image: '/assets/images/division_smart_home_1794513113218.jpg',
     imageWebp: '/assets/images/division_smart_home_1794513113218.webp',
     imageMobile: '/assets/images/division_smart_home_1794513113218-mobile.webp',
     imageAlt:
       'Minimalist luxury smart residence living space with warm cove lighting, matte wall control touch panel, and motorized curtains',
     scopeNote:
-      'Every automation configuration is engineered around building wiring readiness (new build or structured retrofit) and stable local network coverage.',
+      'Every automation configuration is engineered around building wiring readiness (new construction or retrofit) so homeowners can start modestly and expand room by room.',
     benefits: [
       {
-        title: 'Local-First Reliability',
+        title: 'Start Small & Expand Gradually',
         description:
-          'Critical wall switches, lighting scenes, and door access keep working inside your home even when external internet drops.',
+          'Begin with main living-area lighting, gate entry, or door security and add curtain motors, climate rules, or touch panels later.',
+      },
+      {
+        title: 'Local-First Switch Reliability',
+        description:
+          'Physical wall switches and core automation scenes continue responding inside your property even when external internet drops.',
       },
       {
         title: 'Unified Single App & Wall Panels',
         description:
-          'Replace mismatched vendor apps with intuitive wall touch controllers and clean mobile access across all rooms.',
+          'Avoid juggling ten incompatible vendor apps through cohesive wall touch controllers and unified mobile access.',
       },
       {
-        title: 'Occupancy & Energy Awareness',
+        title: 'Coordinated Safety & Arrival Scenes',
         description:
-          'Presence-driven lighting and climate schedules reduce wasted power in corridors, guest suites, and unoccupied areas.',
-      },
-      {
-        title: 'Integrated Safety & Arrival Scenes',
-        description:
-          'Arrival, night-lockdown, and away modes coordinate gate entry, exterior illumination, curtains, and security status seamlessly.',
+          'Link automated gates, perimeter lights, smart locks, water/gas leak sensors, and away-mode deterrence cleanly.',
       },
     ],
     categories: [
       {
         title: 'SMART HOME ESSENTIALS',
-        subtitle: 'Foundational Automation',
+        subtitle: 'Start Small Foundation',
         summary:
-          'Practical everyday automation focused on lighting zones, keyless entry, safety alerts, and strong whole-home connectivity.',
+          'Entry automation targeting everyday switches, exterior lighting schedules, front-door security, and whole-home Wi-Fi readiness.',
         items: [
-          'Smart lighting control for living areas, hallways, and exterior security zones',
-          'Smart main-door lock and video intercom integration',
-          'Scheduled exterior dusk-to-dawn security illumination',
-          'Mesh Wi-Fi backbone engineered for stable smart device communication',
+          'Smart switches and dimming control for living rooms, kitchens & outdoor security lighting',
+          'Biometric/PIN smart door locks integrated with Wi-Fi video doorbells & intercoms',
+          'Automated exterior dusk-to-dawn security lighting schedules',
+          'Structured Wi-Fi backbone engineered for stable home device communication',
         ],
-        tagNote: 'Configurable to property size via consultation',
+        tagNote: 'Modular entry scope tailored to immediate priorities',
       },
       {
         title: 'SMART HOME PREMIUM',
-        subtitle: 'Multi-Zone Intelligence',
+        subtitle: 'Multi-Zone Comfort & Sensing',
         summary:
-          'Expanded automation adding motorised shading, climate control, presence automation, and wall-mounted room touch panels.',
+          'Expanded automation incorporating motorised shading, climate control, occupancy sensors, and room touch controllers.',
         items: [
-          'Multi-room dimming and architectural scene switches (Dining, Evening, Away)',
-          'Motorised curtain & roller-blind integration with scheduled daylight scenes',
-          'Smart air-conditioning and ceiling fan automation linked to room occupancy',
-          'Leak, smoke, and gas safety sensors with immediate mobile notifications',
+          'Motorised curtains & roller blinds synchronised with daylight or evening scenes',
+          'Smart sensors (motion, door/window state, temperature, smoke, water leak)',
+          'AC and ceiling fan schedules paired with room presence awareness',
+          'Integrated gate automation trigger from wall consoles or mobile app',
         ],
-        tagNote: 'Configurable for multi-bedroom villas & apartments',
+        tagNote: 'Configurable for multi-bedroom villas & hospitality suites',
       },
       {
-        title: 'COMPLETE SMART RESIDENCE',
+        title: 'COMPLETE BUILDING AUTOMATION',
         subtitle: 'Whole-Property Orchestration',
         summary:
-          'Full-property engineering uniting smart automation, solar energy visibility, gate automation, surveillance, and central control panels.',
+          'Comprehensive new-build or renovation architecture uniting lighting, shading, intercoms, solar telemetry, gates, and security.',
         items: [
-          'Wall-mounted centralised home touch consoles for unified room & gate management',
-          'Coordinated arrival/departure scenes linking automated gate, garage lighting, and indoor comfort',
-          'Integration with hybrid solar inverter telemetry and smart load priorities',
-          'Dedicated network VLANs and local automation controllers for privacy and resilience',
+          'Centralised flush wall touch panels managing rooms, intercoms, gates & energy status',
+          'Coordinated Arrival, Evening, and Lockdown automation scenes',
+          'Dedicated smart-device VLANs and local automation hubs for privacy and uptime',
+          'Full electrical MEP first-fix coordination with your project architect & electrician',
         ],
-        tagNote: 'Custom architectural specification following site or plan review',
+        tagNote: 'Custom engineered following house plan or site review',
       },
     ],
+    technicalConsiderations: {
+      title: 'Phased Expansion & First-Fix Engineering Readiness',
+      summary:
+        'Great smart homes do not force an all-or-nothing budget on day one—they rely on compatible protocols and clean wiring decisions.',
+      points: [
+        {
+          heading: 'Starting Small Without Lock-In',
+          detail:
+            'We select extensible Zigbee, Matter, or wired local control ecosystems so your first smart locks and living-room switches work cleanly with rooms added months later.',
+        },
+        {
+          heading: 'New Build vs Retrofit Wiring',
+          detail:
+            'For homes under construction, we guide electricians on deep back-boxes, neutral lines, and curtain power points. For finished homes, we use compatible retrofit switch modules.',
+        },
+        {
+          heading: 'Network Foundation First',
+          detail:
+            'We isolate smart hardware onto dedicated wireless networks so cameras, guests, and automation gear never interfere with one another.',
+        },
+      ],
+    },
     applications: [
       'New-build luxury residences & gated villas',
+      'Finished family homes expanding room by room',
       'Boutique hotels & serviced apartments',
       'Executive suites & commercial reception spaces',
-      'Refurbished apartments & modern townhouses',
     ],
     relatedSolutions: [
       {
         title: 'Enterprise Networks & Digital Infrastructure',
-        summary: 'Reliable multi-zone Wi-Fi 6 and wired backbones required for dependable automation.',
+        summary: 'Reliable multi-zone Wi-Fi 6 and wired backbones essential for dependable automation.',
+        page: 'service-networking',
       },
       {
-        title: 'Advanced Security & Surveillance',
-        summary: 'Keyless access, video intercoms, and perimeter monitoring unified with smart scenes.',
+        title: 'Electrical & Property Technology',
+        summary: 'Gate motors, neutral-ready distribution circuits, and clean surge protection.',
+        page: 'service-electrical',
       },
     ],
     faqItems: [
       {
-        question: 'When is the best time to involve Demi Tech Solutions for a smart home build?',
+        question: 'Can I start with lighting and smart locks now, and add curtains or gates later?',
         answer:
-          'Ideally during architectural MEP/first-fix wiring design so neutral wires, deep back-boxes, curtain power spurs, and Cat6A control points are built cleanly into the walls. Retrofit options are also possible depending on existing wiring.',
+          'Yes. We specifically structure device hubs and network readiness around modular growth so you can begin with priority rooms or security entries and expand in phases.',
       },
       {
-        question: 'Do your smart home categories come with fixed standard prices?',
+        question: 'When is the ideal stage to engage Demi Tech Solutions on a new house?',
         answer:
-          'No. Lighting circuits, wall construction, room count, curtain spans, and retrofit conditions vary widely per building, so each tier is quoted specifically after reviewing architectural plans or conducting an assessment.',
+          'During electrical first-fix (chasing/conduiting) so neutral conductors, deep mounting boxes, gate intercom cables, and ceiling Wi-Fi drops are placed neatly inside walls before plastering.',
       },
     ],
     ctaLabel: 'Design Your Smart Residence',
@@ -241,91 +289,113 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     id: 'advanced-security',
     page: 'service-security',
     number: '03',
-    shortTitle: 'Advanced Security',
-    title: 'Advanced Security & Surveillance',
+    shortTitle: 'Security & Surveillance',
+    title: 'Security & Surveillance Systems',
     headline: 'Engineered Protection Across Perimeters, Entries & Assets.',
     subheadline:
-      'High-definition IP video surveillance, biometric access control, perimeter intrusion deterrence, and central monitoring designed for clear accountability.',
+      'Analogue and IP CCTV systems, Hikvision, Dahua & Uniview architectures, NVR/DVR storage, access control, electric fencing, intrusion detection, video intercoms, and vehicle tracking.',
     summary:
-      'We engineer structured physical security systems using dependable IP cameras, isolated network storage, perimeter sensors, access control, and vehicle telematics—without inflated hype.',
+      'Whether upgrading an existing coax setup or deploying full high-definition IP surveillance, we plan camera placement, night visibility, storage retention, and remote viewing carefully.',
     image: '/assets/images/security_cctv_deployment_1793582463628.jpg',
     imageWebp: '/assets/images/security_cctv_deployment_1793582463628.webp',
     imageMobile: '/assets/images/security_cctv_deployment_1793582463628-mobile.webp',
     imageAlt:
       'Commercial IP surveillance camera mounted with weatherproof rigid metallic conduit along a modern building perimeter',
     scopeNote:
-      'Security engineering enhances situational awareness, deterrence, and incident evidence capture; camera angles and retention duration are engineered to each site layout.',
+      'We implement commercial hardware from established lines such as Hikvision, Dahua, and Uniview alongside ONVIF-compatible systems, keeping client credentials private upon handover.',
     benefits: [
       {
-        title: 'Elimination of Critical Blind Spots',
+        title: 'Blind-Spot Free Placement',
         description:
-          'Camera focal lengths, mounting heights, and night-illumination ranges are planned against site entry routes and perimeter geometry.',
+          'Focal lengths, mounting heights, and entry angles are matched to gates, cash points, corridors, and perimeter sightlines.',
       },
       {
-        title: 'Conduit-Protected Reliability',
+        title: 'Conduit-Protected Cabling',
         description:
-          'External cabling is enclosed in galvanized rigid conduit or armored trunking to prevent weather degradation and tampering.',
+          'External power and data runs sit inside weatherproof conduit or trunking to deter tampering and UV/rain degradation.',
       },
       {
-        title: 'Segregated Security Networks',
+        title: 'Hardened Remote Viewing',
         description:
-          'Surveillance traffic sits on dedicated PoE switches and isolated VLANs so camera feeds remain private and never congest office networks.',
+          'Unique device credentials, segregated camera VLANs, and encrypted mobile/desktop viewing keep footage private to owners.',
       },
       {
-        title: 'Audit-Ready Retention',
+        title: 'UPS-Backed Evidence Retention',
         description:
-          'Surveillance-grade RAID NVR storage and UPS backup preserve continuous event footage during unexpected grid interruptions.',
+          'Surveillance-grade hard drives inside NVR/DVR recorders connected to dedicated UPS/solar power keep recording during blackouts.',
       },
     ],
     categories: [
       {
-        title: 'Commercial & Institutional IP Surveillance',
+        title: 'IP & Analogue CCTV (NVR / DVR Systems)',
         summary:
-          'Hikvision and Dahua IP camera systems with dedicated NVR storage, motion zone configuration, and secure remote viewing.',
+          'Clean installations and structured upgrades using dependable Hikvision, Dahua, and Uniview camera lines.',
         items: [
-          'Weatherproof IP67 outdoor perimeter and entry cameras',
-          'Low-light night color optics for courtyards, gates, and loading bays',
-          'Network Video Recorders (NVR) sized for 30 to 90+ days retention requirements',
-          'Dedicated guard-house or control-room display consoles',
+          'High-resolution IP PoE turret, bullet & PTZ cameras with dedicated NVR storage',
+          'Cost-effective Analogue HD (TVI/CVI) DVR upgrades reusing verified coaxial runs where sound',
+          'Low-light night vision & full-color perimeter optics for gates and dark driveways',
+          'Surveillance hard drive storage sizing tailored to 30, 60, or 90+ days retention',
         ],
       },
       {
-        title: 'Access Control & Visitor Management',
+        title: 'Access Control & Video Intercoms',
         summary:
-          'Biometric, PIN, RFID card, and intercom access solutions that enforce structured entry governance across rooms and staff zones.',
+          'Verify visitors before opening gates and enforce staff access permissions across sensitive areas.',
         items: [
-          'Fingerprint, PIN, and proximity card door controllers',
-          'Time-and-attendance logging with configurable access schedules',
-          'IP video intercoms linking main gates and reception desks with mobile unlock',
-          'Pedestrian turnstiles, magnetic door locks, and fail-safe emergency release integration',
+          'IP video doorbells and multi-unit gate intercoms linking gates to reception or phones',
+          'Biometric, PIN, and RFID card access readers for server rooms, pharmacies & stores',
+          'Time-and-attendance staff logging and electromagnetic door lock release controls',
+          'Pedestrian turnstiles and fail-safe emergency door exit hardware',
         ],
       },
       {
-        title: 'Perimeter Protection & Intruder Alarms',
+        title: 'Electric Fencing & Intrusion Detection',
         summary:
-          'Early-warning boundary security connecting perimeter beams, electric fencing integration, and alarm panels.',
+          'Early-warning perimeter deterrence coordinated with alarm panels and security lighting.',
         items: [
-          'Multi-zone electric perimeter fencing coordinated with site safety signage',
-          'Infrared perimeter beams, door/window magnetic contacts, and PIR motion sensors',
-          'Audible siren alerts and GSM/mobile alarm event notifications',
-          'Automated floodlight triggers paired with boundary motion zones',
+          'High-voltage perimeter electric fence energizers with compliant safety signage & earthing',
+          'Infrared perimeter beams, glass-break sensors, door contacts, and indoor PIR detectors',
+          'Smart alarm panels with GSM/app intrusion notifications and loud siren deterrent',
+          'Perimeter floodlight triggers tied to boundary motion alarms',
         ],
       },
       {
-        title: 'GPS Fleet Tracking & Asset Telematics',
+        title: 'GPS Vehicle Tracking & Fleet Monitoring',
         summary:
-          'Visibility over commercial vehicles, delivery vans, and operational fleet routing.',
+          'Operational visibility over company vehicles, delivery trucks, and field service fleets.',
         items: [
-          'Real-time GPS vehicle location, ignition status, and route history',
-          'Geofence arrival/departure notifications for depots and client drop zones',
-          'Driver behaviour metrics (overspeeding, harsh braking, idle alerts)',
-          'Fleet dashboard access for operations and logistics supervisors',
+          'Real-time GPS tracking, ignition cut alerts & historical route playback',
+          'Geofence arrival/exit alerts for depots, branches, and customer delivery sites',
+          'Driver behaviour metrics (overspeeding, harsh braking, extended idle reporting)',
+          'Consolidated web and mobile management access for fleet supervisors',
         ],
       },
     ],
+    technicalConsiderations: {
+      title: 'Technical Considerations: Placement, Night Vision & System Compatibility',
+      summary:
+        'Buying expensive cameras fails if placement washes out license plates at night or incompatible NVRs drop streams.',
+      points: [
+        {
+          heading: 'Camera Placement & Night Vision',
+          detail:
+            'Cameras mounted too high miss faces; pointed directly into headlights or glare wash out number plates. We balance mounting heights, WDR backlight handling, and IR/white-light range.',
+        },
+        {
+          heading: 'Storage & Bitrate Sizing',
+          detail:
+            'We calculate H.265+ bitrates across resolution, frame rate, and motion recording windows so your NVR/DVR achieves the target number of days without overwriting too early.',
+        },
+        {
+          heading: 'IP vs Analogue & Brand Compatibility',
+          detail:
+            'IP PoE delivers superior scalability over Cat6 cabling; analogue HD can rescue healthy existing coax infrastructure. We align Hikvision, Dahua, Uniview, and ONVIF standards cleanly.',
+        },
+      ],
+    },
     applications: [
       'Gated estates & private residences',
-      'Commercial office plazas & retail stores',
+      'Supermarkets, retail shops & POS counters',
       'Warehouses, workshops & logistics yards',
       'Hospitals, clinics & pharmacies',
       'Schools, colleges & campus boundaries',
@@ -333,138 +403,164 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     ],
     relatedSolutions: [
       {
-        title: 'Electrical & Property Technology',
-        summary: 'Automated gate motors, security lighting circuits, and backup power for continuous deterrence.',
+        title: 'Technology Sourcing & Procurement',
+        summary: 'Source verified genuine Hikvision, Dahua, or Uniview cameras and drives with clear warranty.',
+        page: 'service-sourcing',
       },
       {
-        title: 'Enterprise Networks & Digital Infrastructure',
-        summary: 'PoE switching, fiber links between buildings, and secure remote VPN camera access.',
+        title: 'Electrical & Property Technology',
+        summary: 'Automated gate motors, security lighting circuits, and backup power for continuous deterrence.',
+        page: 'service-electrical',
       },
     ],
     faqItems: [
       {
-        question: 'How do you keep remote CCTV viewing secure from unauthorised access?',
+        question: 'I do not know whether to buy Analogue HD or IP cameras—can you inspect first?',
         answer:
-          'We enforce unique per-device administrative credentials, disable insecure default ports, isolate cameras onto private VLANs, and configure encrypted remote access rather than exposing raw NVR ports publicly.',
+          'Yes. During an assessment we inspect existing cabling (if any), distance between buildings, lighting levels, and expansion goals before recommending IP PoE or an upgrade path.',
       },
       {
-        question: 'Do your systems integrate multiple brands or stay locked to one manufacturer?',
+        question: 'How do you protect remote mobile CCTV viewing against unauthorised access?',
         answer:
-          'We primarily work with proven commercial lines like Hikvision and Dahua alongside ONVIF-compatible hardware so existing functional cameras can often be consolidated cleanly where compatible.',
+          'Every NVR/DVR is handed over with unique strong passwords, disabled UPnP/unsafe ports, segregated camera VLANs, and client-owned cloud viewing accounts.',
       },
     ],
-    ctaLabel: 'Request Security Site Assessment',
+    ctaLabel: 'Get a CCTV Assessment',
     preselectedService: 'Advanced Security & Surveillance',
   },
   {
     id: 'enterprise-networking',
     page: 'service-networking',
     number: '04',
-    shortTitle: 'Enterprise Networks',
-    title: 'Enterprise Networks & Digital Infrastructure',
+    shortTitle: 'Networking & IT',
+    title: 'Networking & IT Infrastructure',
     headline: 'Resilient Connectivity Built for Critical Operations.',
     subheadline:
-      'Structured Cat6A cabling, fiber optic backbones, MikroTik routing, managed multi-zone Wi-Fi, and redundant internet architecture across single and multi-building sites.',
+      'Starlink installation, MikroTik routing, enterprise Wi-Fi, structured cabling, fibre networking, servers, network racks, network security, and managed IT support across Kenya.',
     summary:
-      'Slow Wi-Fi, unlabelled patch cables, and single-ISP downtime disrupt daily operations. We design tidy, segmented, and documented network backbones built to scale.',
+      'We build organized, fast, and documented networks for hotels, offices, schools, clinics, residences, and multi-branch businesses—eliminating dropped calls, dead zones, and messy cable tangles.',
     image: '/assets/images/network_datacenter_racks_1793582464826.jpg',
     imageWebp: '/assets/images/network_datacenter_racks_1793582464826.webp',
     imageMobile: '/assets/images/network_datacenter_racks_1793582464826-mobile.webp',
     imageAlt:
       'Structured enterprise server cabinet with tidy labeled patch panels, switching hardware, and organized cable management',
     scopeNote:
-      'Every network rollout concludes with port mapping, VLAN documentation, and rack labeling so future IT staff can maintain the environment effortlessly.',
+      'Every deployment includes structured port labeling, VLAN architecture documentation, and router configuration backups so IT teams can maintain systems confidently.',
     benefits: [
       {
-        title: 'Zero Cable Clutter',
+        title: 'Multi-ISP & Starlink Continuity',
         description:
-          'Combed, velcro-bundled, tested, and clearly labeled horizontal runs, patch panels, and equipment cabinets.',
+          'Pair primary local fiber with Starlink or LTE failover on MikroTik gateways so operations never halt when one ISP drops.',
       },
       {
-        title: 'Strict Traffic Segmentation',
+        title: 'Cleanly Segmented Security',
         description:
-          'Separate guest Wi-Fi, POS/financial terminals, IP cameras, and internal staff systems onto isolated VLANs.',
+          'Keep guest Wi-Fi, POS/financial terminals, IP cameras, and internal staff devices on isolated VLANs with firewall rules.',
       },
       {
-        title: 'Multi-ISP Failover Continuity',
+        title: 'Documented Structured Racks',
         description:
-          'Combine fiber primary links with Starlink or 4G/5G secondary links so critical sales and cloud apps keep operating.',
+          'Pure-copper Cat6A runs, combed patch panels, fiber uplinks, and online UPS units inside neat lockable server cabinets.',
       },
       {
-        title: 'Consistent Whole-Building Coverage',
+        title: 'Managed IT Support Continuity',
         description:
-          'Planned access-point placement eliminates dead zones in thick concrete buildings, hotels, and campuses.',
+          'Ongoing proactive firmware hygiene, VPN upkeep, bandwidth shaping, and remote diagnostics keep networks dependable.',
       },
     ],
     categories: [
       {
-        title: 'BUSINESS CONNECTIVITY',
-        subtitle: 'Reliable Office & Branch Networking',
+        title: 'STARLINK, MIKROTIK & ENTERPRISE WI-FI',
+        subtitle: 'Seamless Whole-Property Coverage',
         summary:
-          'Clean connectivity foundations for growing offices, clinics, restaurants, and retail premises.',
+          'Dependable wireless and dual-WAN connectivity built for concrete buildings, hotels, campuses, and homes.',
         items: [
-          'High-speed MikroTik and UniFi business routers with firewall protection',
-          'Multi-WAN automatic failover (Fiber + Starlink / LTE backup)',
-          'Seamless ceiling-mounted business Wi-Fi with captive guest portals',
-          'Dedicated wired data points for POS terminals, printers, and workstations',
+          'Professional Starlink roof/pole mounting, weatherproof cabling & bypass integration',
+          'MikroTik core routing, firewall policies, captive hotspots & multi-WAN failover',
+          'Enterprise multi-AP seamless roaming Wi-Fi for thick masonry homes, hotels & offices',
+          'Bandwidth prioritisation (QoS) protecting VoIP calls, POS tills, eTIMS & cloud ERP',
         ],
       },
       {
-        title: 'ENTERPRISE INFRASTRUCTURE',
-        subtitle: 'Structured Cabling & Multi-Floor Backbones',
+        title: 'STRUCTURED CABLING, FIBRE & RACKS',
+        subtitle: 'Physical Layer Infrastructure',
         summary:
-          'Full physical network layer engineering for commercial buildings, hospitals, campuses, and hospitality properties.',
+          'Tidy copper and fiber backbone infrastructure engineered for multi-floor offices, schools, and hospitals.',
         items: [
-          'TIA/EIA structured Cat6 / Cat6A copper horizontal cabling and wall outlets',
-          'Single-mode and multi-mode fiber optic inter-floor and inter-building links',
-          'Wall-mount and floor-standing 19-inch server racks with online UPS power',
-          'Layer 2/3 managed PoE switches, VLAN architecture, and encrypted branch VPNs',
+          'TIA/EIA pure-copper Cat6 / Cat6A data outlets, trunking, and patch termination',
+          'Fibre optic inter-floor and inter-building links bypassing 100m copper limits',
+          '19-inch wall and floor-standing server racks with cooling and online UPS power',
+          'Clear faceplate numbering and patch-panel test documentation at commissioning',
         ],
       },
       {
-        title: 'MANAGED NETWORK SERVICES',
-        subtitle: 'Ongoing Visibility & Uptime Support',
+        title: 'SERVERS, NETWORK SECURITY & MANAGED IT',
+        subtitle: 'Resilient Operations & Support',
         summary:
-          'Proactive network monitoring, firmware hygiene, bandwidth policies, and rapid technical troubleshooting.',
+          'Protect business data, link remote branches securely, and maintain consistent day-to-day IT uptime.',
         items: [
-          'Centralized controller visibility for access points, switches, and gateways',
-          'Scheduled router backup snapshots and controlled firmware updates',
-          'Quality-of-Service (QoS) prioritization for voice calls, POS, and cloud ERP traffic',
-          'Quarterly health reviews and priority SLA response under maintenance agreements',
+          'Local file, ERP, and clinic server deployment with automated backup routines',
+          'Encrypted WireGuard / IPSec site-to-site VPNs uniting Kenyan branch offices',
+          'VLAN isolation separating guest portals, CCTV PoE networks & finance terminals',
+          'Scheduled Managed IT support, remote monitoring, firmware hygiene & SLA desk',
         ],
       },
     ],
+    technicalConsiderations: {
+      title: 'Tailored Network Design Across Property Sectors',
+      summary:
+        'A hotel guest courtyard, a concrete multi-floor school, a busy clinic, and a 5-bedroom home each need fundamentally different RF planning and firewall isolation.',
+      points: [
+        {
+          heading: 'Hotels, Schools & Campuses',
+          detail:
+            'High client density demands ceiling/wall access points connected by fiber or Cat6A backbones rather than wireless extenders that halve throughput.',
+        },
+        {
+          heading: 'Offices, Clinics & Commercial Shops',
+          detail:
+            'Isolated staff, guest, and POS/HMIS VLANs combined with dual-ISP failover prevent customer Wi-Fi downloads from stalling cashier checkouts or patient records.',
+        },
+        {
+          heading: 'Smart Residences',
+          detail:
+            'Reliable multi-AP coverage ensures security cameras, video intercoms, and smart switches stay continuously responsive inside reinforced concrete homes.',
+        },
+      ],
+    },
     applications: [
-      'Corporate offices & financial firms',
-      'Hotels, resorts & conference centers',
-      'Hospitals & medical diagnostics clinics',
-      'Schools, colleges & training centers',
-      'Multi-tenant commercial developments',
-      'Connected smart villas & residential compounds',
+      'Hotels, resorts & conference venues',
+      'Corporate offices & branch networks',
+      'Schools, colleges & campus facilities',
+      'Hospitals, clinics & diagnostic centres',
+      'Multi-bedroom modern homes & estates',
+      'Retail supermarkets & busy commercial shops',
     ],
     relatedSolutions: [
       {
         title: 'Business Systems & Automation',
         summary: 'Reliable LAN/WAN connectivity keeps KRA eTIMS, M-Pesa callbacks, and cloud ERP responsive.',
+        page: 'service-business-systems',
       },
       {
-        title: 'Intelligent Solar & Energy Management',
-        summary: 'Keep switches, fiber ONTs, and Starlink online uninterrupted during grid blackouts.',
+        title: 'Technology Sourcing & Procurement',
+        summary: 'Source authentic MikroTik, UniFi, Starlink accessories, racks, and Cat6A copper supplies.',
+        page: 'service-sourcing',
       },
     ],
     faqItems: [
       {
-        question: 'Can you clean up an existing messy server rack without interrupting weekday work?',
+        question: 'Can you integrate Starlink with our local fiber provider for automatic backup?',
         answer:
-          'Yes. We audit existing active ports first, prepare a complete patch map, and schedule physical rack re-termination and labeling during off-peak hours or weekends to minimize operational disruption.',
+          'Yes. We route Starlink in bypass/bridge mode alongside local fiber into a configured MikroTik router with instant failover and load balancing.',
       },
       {
-        question: 'Do you configure Starlink together with local fiber providers?',
+        question: 'Can you fix an existing messy office network rack without weekday downtime?',
         answer:
-          'Yes. We integrate Starlink into MikroTik or enterprise dual-WAN gateways configured for load balancing or automatic failover whenever primary fiber drops.',
+          'Yes. We map every live port first and schedule physical re-patching, clean cable dressing, and labeling outside operating hours or over weekends.',
       },
     ],
-    ctaLabel: 'Request Network Infrastructure Audit',
+    ctaLabel: 'Discuss Your Network Requirements',
     preselectedService: 'Enterprise Networks & Digital Infrastructure',
   },
   {
@@ -475,114 +571,138 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     title: 'Business Systems & Automation',
     headline: 'Integrated Software Workflows Built for Kenyan Commerce.',
     subheadline:
-      'Implementation, configuration, and ongoing support for POS, restaurant and retail operations, ERPNext, Dolibarr, M-Pesa workflows, KRA eTIMS compliance, and hospital systems.',
+      'Business process assessment, implementation, configuration, training, and support for POS systems, Restaurant Management, ERPNext, Dolibarr ERP, Inventory, M-Pesa, KRA eTIMS, and Hospital Systems.',
     summary:
-      'We help businesses replace disconnected spreadsheets and manual receipts with unified operational software connecting inventory, sales, payments, tax compliance, and executive reporting.',
+      'We help Kenyan businesses move beyond disconnected cashbooks and spreadsheets by implementing clean, practical software uniting sales, inventory, accounting, mobile money, and statutory tax compliance.',
     image: '/assets/images/pos_retail_automation_1793582465220.jpg',
     imageWebp: '/assets/images/pos_retail_automation_1793582465220.webp',
     imageMobile: '/assets/images/pos_retail_automation_1793582465220-mobile.webp',
     imageAlt:
       'Modern commercial Point of Sale touchscreen workstation and thermal receipt printing station in retail counter',
     scopeNote:
-      'Demi Tech Solutions provides professional implementation, configuration, workflow integration, hardware setup, staff training, and ongoing technical support. Third-party platforms such as ERPNext and Dolibarr remain governed by their respective licenses and trademarks.',
+      'Demi Tech Solutions delivers business process assessment, implementation, workflow integration, hardware setup, staff training, and ongoing support. Platforms such as ERPNext and Dolibarr remain governed by their respective licenses and trademarks.',
     benefits: [
       {
-        title: 'Reduced Manual Reconciliation',
+        title: 'Workflow-First Assessment',
         description:
-          'Align cashier shifts, M-Pesa settlements, stock deductions, and supplier invoices inside one auditable ledger.',
+          'We map receiving, pricing, cashier shift closing, M-Pesa reconciliation, and stock audits before configuring software.',
       },
       {
-        title: 'Streamlined Tax & Payment Readiness',
+        title: 'KRA eTIMS & M-Pesa Readiness',
         description:
-          'Configure compliant KRA eTIMS fiscal workflows and Safaricom M-Pesa Till / Paybill verification tailored to your sales environment.',
+          'Streamline digital M-Pesa verification and KRA eTIMS compliant invoicing workflows right inside daily sales screens.',
       },
       {
-        title: 'Real-Time Multi-Branch Visibility',
+        title: 'Strict Stock & Cash Accountability',
         description:
-          'Track stock movements, sales margins, reorder alerts, and branch performance without waiting for end-of-month paperwork.',
+          'Close gaps between warehouse stock movement, branch transfers, supplier bills, and front-counter sales totals.',
       },
       {
-        title: 'Practical Staff Onboarding',
+        title: 'Structured Staff Training & Support',
         description:
-          'Hands-on training for cashiers, storekeepers, clinicians, and managers ensures systems are actually adopted on day one.',
+          'Practical hands-on onboarding for cashiers, storekeepers, waitstaff, and managers ensures smooth daily adoption.',
       },
     ],
     categories: [
       {
-        title: 'ERP & Business Management (ERPNext & Dolibarr)',
+        title: 'Retail & Restaurant POS Systems',
         summary:
-          'End-to-end ERP implementation, chart-of-accounts configuration, inventory workflows, procurement, HR, and management dashboards.',
+          'Fast, easy-to-learn checkout and hospitality service software paired with dependable counter hardware.',
         items: [
-          'ERPNext and Dolibarr implementation, hosting configuration, and workflow tailoring',
-          'Multi-warehouse stock tracking, purchase orders, and supplier billing',
-          'Role-based staff permissions, audit trails, and approval hierarchies',
-          'Executive financial summaries, aging receivables, and inventory valuation reports',
+          'Retail POS for supermarkets, mini-marts, pharmacies, electronics & hardware stores',
+          'Restaurant management with floor tables, kitchen order tickets (KOT) & split bills',
+          'Touchscreen POS terminals, 80mm thermal printers, barcode scanners & cash drawers',
+          'Shift balancing, barcode generation, expiry alerts & offline-resilient checkout',
         ],
       },
       {
-        title: 'Retail & Hospitality POS Systems',
+        title: 'ERPNext & Dolibarr ERP Implementation',
         summary:
-          'Fast, dependable front-of-house Point of Sale hardware and software configured for supermarkets, shops, pharmacies, bars, and restaurants.',
+          'End-to-end open-standard ERP setup for accounting, multi-warehouse inventory, purchasing, HR, and management visibility.',
         items: [
-          'Touchscreen POS terminals, thermal receipt printers, cash drawers & barcode scanners',
-          'Restaurant table management, kitchen order printing (KDS), and split billing',
-          'Offline-tolerant checkout workflows with shift-closing cash accountability',
-          'Multi-branch price lists, batch/expiry tracking, and barcode label printing',
+          'ERPNext and Dolibarr installation, cloud/on-premise hosting & chart of accounts setup',
+          'Multi-branch stock transfers, reorder levels, supplier quotations & GRNs',
+          'Role-based permissions, approval hierarchies & audit trails for owner control',
+          'Customer aging balances, profit margins, and consolidated executive reports',
         ],
       },
       {
-        title: 'M-Pesa & KRA eTIMS Integration',
+        title: 'M-Pesa & KRA eTIMS Workflow Integration',
         summary:
-          'Automating Kenyan statutory invoicing and digital mobile money confirmation directly at checkout.',
+          'Automating Kenyan mobile money reconciliation and electronic tax invoicing directly at billing.',
         items: [
-          'KRA eTIMS invoice signing and QR verification integration workflows',
-          'Safaricom M-Pesa Till, Paybill, and STK Push transaction reconciliation setup',
-          'Receipt formatting with statutory details and instant digital audit records',
-          'Exception handling protocols for temporary internet interruptions',
+          'Safaricom M-Pesa Paybill, Buy Goods Till, and STK Push transaction verification setup',
+          'KRA eTIMS invoice signing workflows, QR verification & compliance formatting',
+          'Automated daily settlement logs tying cash, card & M-Pesa receipts to accounting',
+          'Clear operational fallbacks when telecom gateways experience transient timeouts',
         ],
       },
       {
-        title: 'Hospital, Clinic & Custom Workflow Systems',
+        title: 'Hospital, Hospitality & Sector Systems',
         summary:
-          'Structured digital records and billing systems designed for private medical centers and specialized service operators.',
+          'Structured multi-department operational platforms configured around healthcare and lodging workflows.',
         items: [
-          'Patient registration, triage queues, consultation notes, lab, and pharmacy billing',
-          'Controlled user permissions aligned with medical confidentiality obligations',
-          'Custom operational reporting, automated alerts, and legacy data migration',
-          'Ongoing SLA support, scheduled backups, and software maintenance',
+          'Hospital & clinic workflows (patient registration, triage, consultation, lab & pharmacy)',
+          'Hospitality front-desk reservation, housekeeping status & linked dining room charges',
+          'Scheduled database backups, security hardening & legacy spreadsheet migration',
+          'Ongoing SLA technical support and staff refresher training',
         ],
       },
     ],
+    technicalConsiderations: {
+      title: 'Five-Stage Software Implementation Discipline',
+      summary:
+        'Good software fails when installed without staff training or clean power/network foundations.',
+      points: [
+        {
+          heading: '1. Business Process Assessment',
+          detail:
+            'We shadow your existing sales, stock-taking, and tax workflow before writing configurations so the system fits your business rather than adding friction.',
+        },
+        {
+          heading: '2. Implementation, Data & Integration',
+          detail:
+            'Clean master item lists, opening stock balances, pricing tiers, M-Pesa APIs, and KRA eTIMS compliance configured and tested before go-live.',
+        },
+        {
+          heading: '3. Training, UPS Power & Support',
+          detail:
+            'Every till and server is paired with UPS backup, staff hands-on practice, and accessible post-launch support.',
+        },
+      ],
+    },
     applications: [
       'Supermarkets, mini-marts & hardware outlets',
       'Hotels, restaurants, lounges & cafés',
-      'Clinics, pharmacies & diagnostic centers',
+      'Clinics, hospitals, pharmacies & labs',
       'Wholesale distributors & agro-vet suppliers',
-      'Manufacturing & service enterprises',
+      'Manufacturing & professional services SMEs',
     ],
     relatedSolutions: [
       {
-        title: 'Enterprise Networks & Digital Infrastructure',
-        summary: 'Stable local networks, dual-ISP failover, and server backups that keep software online.',
+        title: 'Technology Sourcing & Procurement',
+        summary: 'Source compatible POS terminals, thermal printers, barcode scanners, and counter UPS backup.',
+        page: 'service-sourcing',
       },
       {
-        title: 'Advanced Security & Surveillance',
-        summary: 'High-definition cameras aligned cleanly over POS checkout counters for cashier verification.',
+        title: 'Enterprise Networks & Digital Infrastructure',
+        summary: 'Stable wired counters and dual-ISP failover that keep billing and eTIMS continuously responsive.',
+        page: 'service-networking',
       },
     ],
     faqItems: [
       {
-        question: 'Do you own or sell ERPNext or Dolibarr as proprietary software?',
+        question: 'Do you lock clients into closed proprietary software databases?',
         answer:
-          'No. ERPNext and Dolibarr are established open/third-party enterprise platforms governed by their respective licenses. Demi Tech Solutions provides expert implementation, configuration, Kenyan integration (M-Pesa/eTIMS), hosting architecture, training, and ongoing support.',
+          'No. With platforms like ERPNext and Dolibarr, your organisation retains transparent administrative ownership over your operational records and database exports.',
       },
       {
-        question: 'Can you deploy both the POS hardware and software together?',
+        question: 'Can you supply both POS hardware and configure the software together?',
         answer:
-          'Yes. We supply compatible POS terminals, thermal printers, scanners, and cash drawers pre-tested with the software environment, network, and UPS backup.',
+          'Yes. We align terminals, receipt printers, barcode scanners, network cabling, UPS backup, and staff training under one coordinated handover.',
       },
     ],
-    ctaLabel: 'Discuss Business Systems Project',
+    ctaLabel: 'Book a Business Systems Consultation',
     preselectedService: 'Business Systems & Automation',
   },
   {
@@ -593,83 +713,105 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     title: 'Electrical & Property Technology',
     headline: 'Safe Power Distribution & Automated Property Engineering.',
     subheadline:
-      'Distribution board upgrades, surge & lightning protection, gate automation, security lighting, generator integration, and water automation—built cleanly.',
+      'Electrical installations, distribution boards, surge & lightning protection, automated gates, security lighting, pump automation, and generator/UPS integration.',
     summary:
-      'Smart technology fails fast when underlying electrical wiring, earthing, and protection are neglected. We engineer clean electrical distribution and property automation coordinated alongside our low-voltage technology stack.',
+      'Technology systems depend on clean power, verified earthing, and protected distribution circuits. We engineer organized property automation and electrical protection with crystal-clear discipline boundaries.',
     image: '/assets/images/division_electrical_tech_1794513114834.jpg',
     imageWebp: '/assets/images/division_electrical_tech_1794513114834.webp',
     imageMobile: '/assets/images/division_electrical_tech_1794513114834-mobile.webp',
     imageAlt:
       'Organized commercial electrical distribution board with Type 1+2 surge protection devices and labeled circuit breakers',
     scopeNote:
-      'Low-voltage technology integration and regulated electrical installation work are distinct engineering disciplines. Where regulated electrical installation or certification is required, work is undertaken or supervised by appropriately licensed electrical personnel in compliance with applicable Kenyan safety standards.',
+      'Low-voltage technology integration (ELV data, CCTV, gates, sensors) is executed directly by our integration team, while regulated mains electrical wiring, distribution boards, and statutory earthing requiring licensing are delivered or certified through appropriately licensed electrical specialists.',
     benefits: [
       {
-        title: 'Distinguished Discipline Execution',
+        title: 'Transparent Scope Separation',
         description:
-          'Low-voltage data/security runs are properly segregated from high-voltage power circuits for safety and zero interference.',
+          'We explicitly distinguish direct low-voltage property tech integration from regulated mains work executed by licensed electrical specialists.',
       },
       {
-        title: 'Surge & Lightning Resilience',
+        title: 'Surge & Lightning Defense',
         description:
-          'Layered surge protection and verified earthing reduce expensive damage to inverters, NVR units, TVs, and POS equipment.',
+          'Coordinated Type 1+2 surge arresters and verified copper earthing shield inverters, gate boards, TVs, and servers from storms.',
       },
       {
-        title: 'Automated Property Convenience',
+        title: 'Clean Distribution Partitioning',
         description:
-          'Motorised gates, automated water pumping, and dusk-to-dawn security lighting elevate daily property management.',
+          'Split critical backup circuits cleanly from heavy water-heating/pump loads inside labeled distribution boards.',
       },
       {
-        title: 'Backup Changeover Coordination',
+        title: 'Effortless Gate & Utility Control',
         description:
-          'Clean sub-distribution separates essential backup loads from heavy machinery for predictable generator and UPS runtime.',
+          'Combine battery-backed gate motors, automatic water tank pumping, and photocell compound lighting smoothly.',
       },
     ],
     categories: [
       {
-        title: 'Residential & Commercial Electrical Works',
+        title: 'Electrical Installations & Distribution Boards',
         summary:
-          'Structured wiring, distribution board refurbishment, circuit balancing, and clean labeling executed with licensed electrical personnel.',
+          'Clean circuit architecture, DB upgrades, load balancing, and earthing coordinated through licensed electrical specialists.',
         items: [
-          'New distribution board installations, breaker sizing, and neat circuit labeling',
-          'Fault-finding, phase load balancing, and essential-vs-non-essential circuit splitting',
-          'Socket, lighting, and dedicated appliance/equipment power point installation',
-          'Earthing testing and corrective copper earth-electrode grounding upgrades',
+          'Residential & commercial distribution board layout, breaker sizing, and clear circuit legends',
+          'Critical-circuit segregation preparing homes & clinics cleanly for solar/UPS backup',
+          'Dedicated equipment outlets, clean trunking, and fault diagnosis',
+          'Copper earth-electrode testing and corrective grounding improvements',
         ],
       },
       {
         title: 'Surge, Lightning Protection & Backup Integration',
         summary:
-          'Critical infrastructure safeguarding delicate property electronics and managing power source transitions cleanly.',
+          'Multi-stage defense safeguarding sensitive digital infrastructure and managing power transfers smoothly.',
         items: [
-          'Type 1 + Type 2 Surge Protective Devices (SPD) across main and sub-distribution panels',
-          'Generator automatic transfer switch (ATS) and inverter changeover coordination',
-          'Online double-conversion UPS wiring for diagnostic rooms and server racks',
-          'Voltage protection relays for three-phase motors and cold-storage compressors',
+          'Type 1 + Type 2 Surge Protective Devices (SPD) and voltage protection relays',
+          'Lightning arresters and structural earthing bonding coordination',
+          'Generator automatic transfer switches (ATS) and hybrid inverter changeover panels',
+          'Online double-conversion UPS wiring for clinics, labs, and server rooms',
         ],
       },
       {
-        title: 'Perimeter & Property Automation',
+        title: 'Automated Gates & Security Lighting',
         summary:
-          'Everyday electromechanical systems integrated neatly with property access and security controls.',
+          'Dependable perimeter convenience and dusk-to-dawn compound illumination integrated with home/site controls.',
         items: [
-          'Sliding and swing automated gate motors with battery backup & remote/app release',
-          'Electric perimeter fence energizer coordination and safety warning signage',
-          'Photocell & timer-controlled outdoor floodlights and compound pathway lighting',
-          'Garage door automation and barrier boom arms for commercial parking entries',
+          'Sliding and swing automated gate motors with battery backup & mobile/intercom triggers',
+          'Garage door automation and commercial boom barrier control installations',
+          'Photocell, timer, and motion-triggered LED security floodlights and pathways',
+          'Electric perimeter fence power supplies and caution signage installation',
         ],
       },
       {
-        title: 'Water & Utility Control Automation',
+        title: 'Pump & Property Utility Automation',
         summary:
-          'Prevent pump burnouts and tank overflows with automated fluid level and pressure sensing.',
+          'Eliminate dry-run pump burnouts and manual borehole switching with dependable level sensors.',
         items: [
-          'Overhead and underground water tank float/level controller automation',
-          'Dry-run pump protection and booster pump scheduling',
-          'Smart water pump monitoring for estates, lodges, and commercial premises',
+          'Overhead and underground water tank float/electrode pump controllers',
+          'Dry-run pump protection and booster pump scheduling for estates & lodges',
+          'Three-phase motor protection against voltage sags and phase loss',
         ],
       },
     ],
+    technicalConsiderations: {
+      title: 'Clear Responsibility Between ELV Technology & Regulated Mains Works',
+      summary:
+        'Kenya’s electrical regulations exist to protect life and property. We keep engineering scopes transparent and accountable.',
+      points: [
+        {
+          heading: 'Direct Low-Voltage Integration',
+          detail:
+            'Demi Tech Solutions directly engineers and deploys low-voltage gate control links, intercom automation, smart lighting control integration, pump sensing triggers, and equipment UPS setups.',
+        },
+        {
+          heading: 'Licensed Specialist Mains Execution',
+          detail:
+            'Mains distribution boards, high-voltage cabling, KPLC meter interfaces, earthing systems, and statutory lightning protection are delivered or signed off via appropriately licensed electrical specialists.',
+        },
+        {
+          heading: 'Segregated Pathways',
+          detail:
+            'High-voltage mains conductors are physically separated from data/CCTV conduits to preserve signal integrity and safety compliance.',
+        },
+      ],
+    },
     applications: [
       'Residential villas & gated housing estates',
       'Commercial complexes & office blocks',
@@ -678,28 +820,104 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     ],
     relatedSolutions: [
       {
-        title: 'Intelligent Solar & Energy Management',
+        title: 'Solar & Energy Management',
         summary: 'Coordinating distribution boards directly with hybrid solar inverters and LiFePO4 battery banks.',
+        page: 'service-solar',
       },
       {
         title: 'Smart Homes & Building Automation',
-        summary: 'Neutral-ready lighting circuits and automated gate scenes for whole-home convenience.',
+        summary: 'Neutral-ready lighting circuits and automated gate arrival scenes.',
+        page: 'service-smart-homes',
       },
     ],
     faqItems: [
       {
-        question: 'How do you handle electrical licensing and statutory safety requirements?',
+        question: 'Which works do you execute directly versus with licensed electrical specialists?',
         answer:
-          'We explicitly separate low-voltage ELV integration (CCTV, data, smart controls) from regulated mains electrical installation. Mains electrical design, distribution boards, and earthing work requiring statutory licensing are executed by appropriately licensed electrical personnel.',
+          'Low-voltage property technology (gate automation controls, security lighting triggers, smart controls, equipment UPS/data) is integrated directly by our engineers, while regulated mains installations, distribution board commissioning, and earthing certification are executed or supervised by licensed electrical specialists.',
       },
       {
-        question: 'Can you upgrade an older distribution board before we install solar or smart systems?',
+        question: 'Can you audit and protect our building against recurring storm damage to equipment?',
         answer:
-          'Yes, and we strongly encourage it. Auditing breakers, earthing resistance, and essential-circuit separation before installing inverters or smart switches prevents nuisance trips and safety hazards.',
+          'Yes. We assess incoming earthing, distribution boards, and exposed outdoor cable runs to fit layered surge protection and isolation.',
       },
     ],
     ctaLabel: 'Book Electrical & Property Assessment',
     preselectedService: 'Electrical & Property Technology',
+  },
+  {
+    id: 'technology-sourcing',
+    page: 'service-sourcing',
+    number: '07',
+    shortTitle: 'Tech Sourcing',
+    title: 'Technology Sourcing & Procurement',
+    headline: 'THE RIGHT TECHNOLOGY. WITHOUT THE GUESSWORK.',
+    subheadline:
+      'CCTV cameras, computers, solar inverters, lithium batteries, networking hardware, POS equipment, printers, smart home devices, and power protection sourced cleanly in Kenya.',
+    summary:
+      'Tell us what you want to achieve, your budget, and where the equipment will be used. We assess compatibility, compare Essential, Recommended, and Premium options transparently, and deliver verified quotations—no counterfeits, no mismatches, and no hidden fees.',
+    image: '/assets/images/division_tech_sourcing_1794818033827.jpg',
+    imageWebp: '/assets/images/division_tech_sourcing_1794818033827.webp',
+    imageMobile: '/assets/images/division_tech_sourcing_1794818033827-mobile.webp',
+    imageAlt:
+      'Clean enterprise hardware engineering bench displaying boxed IP CCTV cameras, managed rack switches, solar inverter, and commercial workstation laptop',
+    scopeNote:
+      'We verify equipment availability, pricing, exact models, and manufacturer warranty terms against live distributors before issuing confirmed written quotations—never claiming fake warehouse stock or unverified discounts.',
+    benefits: [
+      {
+        title: 'Zero Technical Jargon Required',
+        description:
+          'Simply tell us what you want to do, your location, and indicative budget—our engineers specify the exact compatible models.',
+      },
+      {
+        title: 'Protection From Counterfeits',
+        description:
+          'Avoid grey-market cameras, mislabeled lithium cells, and refurbished laptops sold as new through vetted sourcing channels.',
+      },
+      {
+        title: 'Three Clear Option Levels',
+        description:
+          'Compare Essential, Recommended, and Premium equipment options side by side with unit prices, specs, and warranties itemized.',
+      },
+      {
+        title: 'Optional Installation & Support',
+        description:
+          'Receive hardware delivered ready for your team, or add full Demi Tech installation, network configuration, and after-sales support.',
+      },
+    ],
+    categories: [],
+    applications: [
+      'SMEs & corporate office IT refreshes',
+      'Property owners buying inverters, CCTV or gate kits',
+      'Schools, NGOs & clinics preparing transparent procurement quotes',
+      'Retailers & restaurants needing turnkey POS & UPS hardware',
+    ],
+    relatedSolutions: [
+      {
+        title: 'Solar & Energy Management',
+        summary: 'Need installation alongside inverter or lithium battery procurement?',
+        page: 'service-solar',
+      },
+      {
+        title: 'Security & Surveillance Systems',
+        summary: 'Need blind-spot camera planning alongside CCTV equipment sourcing?',
+        page: 'service-security',
+      },
+    ],
+    faqItems: [
+      {
+        question: 'Do I have to know model numbers or technical specifications before asking?',
+        answer:
+          'No. You can tick "I am not sure what equipment I need" in our procurement form, describe the task (e.g., accounting laptops, backup for 2 freezers, or 4 gate cameras), and our engineers will recommend suitable options.',
+      },
+      {
+        question: 'Do you display fixed equipment prices online?',
+        answer:
+          'No. Because Kenyan hardware pricing and exchange rates move frequently across models, we verify live stock, exact warranty coverage, and delivery logistics before sending an itemized written quote.',
+      },
+    ],
+    ctaLabel: 'Source Equipment For Me',
+    preselectedService: 'Technology Sourcing & Procurement',
   },
 ];
 
