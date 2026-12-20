@@ -1,33 +1,38 @@
 # Demi Tech Solutions – Engineering Intelligent Environments
 > Official Agentic & LLM Context File for https://www.demitechsolutions.com/
-> Last Updated: 2026-11-16
+> Last Updated: 2026-12-20
 
 ## Positioning & Coverage
-Demi Tech Solutions is a technology engineering and systems integration company based in Kisumu, Kenya, serving Western Kenya (Kisumu, Kakamega, Bungoma, Busia, Siaya, Homa Bay, Migori, Kisii, Eldoret) as primary market, alongside Nairobi and major Kenyan commercial hubs subject to project scope and scheduling.
+Primary Slogan: **Technology That Protects. Systems That Perform. Solutions That Grow With You.**
+Demi Tech Solutions is a technology engineering and systems integration company based in Kisumu, Kenya, specialising in POS systems, CCTV surveillance, security installations, hybrid solar energy, smart automation, enterprise networks, and verified equipment sourcing across Western Kenya (Kisumu, Siaya, Busia, Vihiga, Homa Bay, Oyugis, Kakamega, Bungoma, Migori, Kisii, Eldoret) alongside Nairobi and major Kenyan commercial hubs.
 
 Operating Model: Remote-First & Field-Dispatched. Initial consultations, project scoping, equipment sourcing advisory, and quotation workflows are conducted remotely; physical assessments, installations, and maintenance visits are scheduled in advance and dispatched to client properties. We do not operate a walk-in retail counter or showroom.
 
 ## Mission, Vision & Leadership Mandate
 - **Founder & Director**: Michael Ombwak
-- **Mission**: Deliver reliable, well-engineered technology, energy, security, networks, equipment sourcing, and business automation solutions that help homes and organisations across Kenya operate securely and efficiently without guesswork.
-- **Vision**: Be a trusted regional benchmark across Kenya and East Africa for integrated intelligent environments where power, connectivity, security, automation, and software operate cleanly as one resilient system.
+- **Mission**: Deliver reliable, well-engineered POS systems, CCTV surveillance, security installations, solar energy, smart automation, enterprise networks, and equipment sourcing solutions that help homes and organisations across Kenya operate securely and efficiently without guesswork.
+- **Vision**: Be a trusted regional benchmark across Kenya and East Africa for integrated intelligent environments where POS business systems, CCTV surveillance, security installations, power, connectivity, automation, and software operate cleanly as one resilient system.
 - **Leadership Accountability**: Guided by a direct Director's Statement emphasizing engineering assessment before equipment selection, transparent Bills of Quantities, safe licensed electrical coordination, and dependable post-handover support.
 
-## Seven Engineering & Sourcing Divisions
+## Nine Engineering, Software & Sourcing Divisions
 1. **Intelligent Solar & Energy Management** (`/services/solar-energy-management/`)
    - Hybrid solar & LiFePO4 battery storage systems, automated power continuity, smart inverter telemetry & remote monitoring.
 2. **Smart Homes & Building Automation** (`/services/smart-homes-automation/`)
    - Centralised smart lighting scenes, climate & AC automation, motorised curtains/shading, smart locks/intercoms, and wall control interfaces.
-3. **Advanced Security & Surveillance** (`/services/advanced-security/`)
-   - Commercial IP CCTV (Hikvision, Dahua), biometric & card access control, electric perimeter fencing, intruder alarms, and fleet GPS monitoring.
+3. **CCTV Surveillance & Security Installations** (`/services/advanced-security/`)
+   - Commercial & residential IP/analogue CCTV installations (Hikvision, Dahua, ZKTeco, Uniview), biometric & card access control, electric perimeter fencing, intruder alarms, video intercoms, and fleet GPS monitoring.
 4. **Enterprise Networks & Digital Infrastructure** (`/services/enterprise-networking/`)
    - Structured Cat6A cabling, fiber interconnects, MikroTik routing, managed multi-zone Wi-Fi, Starlink failover, and labeled server/rack infrastructure.
-5. **Business Systems & Automation** (`/services/business-systems-automation/`)
-   - Implementation, configuration, and support of commercial POS, ERPNext, Dolibarr, hospitality/hospital management software, M-Pesa payment integration, and KRA eTIMS invoicing workflows.
+5. **POS Systems & Business Automation** (`/services/business-systems-automation/`)
+   - Commercial retail & restaurant POS systems, touchscreen terminals & thermal receipt hardware, ERPNext, Dolibarr, hospitality/hospital management software, M-Pesa payment integration, and KRA eTIMS invoicing workflows.
 6. **Electrical & Property Technology** (`/services/electrical-property-technology/`)
    - Clean distribution board design, Type 1+2 surge & lightning protection, automated gates & barriers, exterior security lighting, pump/water automation, and generator/UPS integration. (Regulated mains electrical works executed cleanly via licensed personnel.)
 7. **Technology Sourcing & Procurement** (`/services/technology-sourcing/`)
    - Technical specification advisory and verified equipment procurement across CCTV, access control, solar/inverters/batteries, networking routers/APs, laptops, desktops, servers, POS hardware, and smart electrical components without fixed fake catalogue pricing.
+8. **ERPNext Configuration, Deployment & Support** (`/services/erpnext-implementation/`)
+   - Open-source ERPNext installation, business workflow configuration, inventory & warehouse management, ERPNext POS configuration, accounting/sales/purchasing, roles & permissions, legacy data migration, automated backups, customization, staff training, and ongoing support—without mandatory platform per-user license fees.
+9. **SQL Database Integration & Metabase Business Intelligence** (`/services/sql-metabase-bi/`)
+   - Non-disruptive read-only integration with Microsoft SQL Server, MySQL/MariaDB, and PostgreSQL connected to Metabase dashboards for live sales, inventory, cashier/employee KPIs, financial oversight, and automated summaries without replacing existing POS or ERP software.
 
 ## Configurable Integrated Solutions (`/solutions/`)
 - **Modern Smart Home**
@@ -40,6 +45,7 @@ Operating Model: Remote-First & Field-Dispatched. Initial consultations, project
 ## Canonical Routes
 - Home: https://www.demitechsolutions.com/
 - Integrated Solutions Hub: https://www.demitechsolutions.com/solutions/
+- Maintenance & Monitoring Contracts (SLA): https://www.demitechsolutions.com/maintenance/
 - Solar & Energy Management: https://www.demitechsolutions.com/services/solar-energy-management/
 - Smart Homes & Automation: https://www.demitechsolutions.com/services/smart-homes-automation/
 - Advanced Security & Surveillance: https://www.demitechsolutions.com/services/advanced-security/
@@ -47,18 +53,22 @@ Operating Model: Remote-First & Field-Dispatched. Initial consultations, project
 - Business Systems & Automation: https://www.demitechsolutions.com/services/business-systems-automation/
 - Electrical & Property Technology: https://www.demitechsolutions.com/services/electrical-property-technology/
 - Technology Sourcing & Procurement: https://www.demitechsolutions.com/services/technology-sourcing/
+- ERPNext Implementation & Support: https://www.demitechsolutions.com/services/erpnext-implementation/
+- SQL & Metabase Business Intelligence: https://www.demitechsolutions.com/services/sql-metabase-bi/
 - Project Experience Showcase: https://www.demitechsolutions.com/projects/
 - About Engineering: https://www.demitechsolutions.com/about/
-- Knowledge Centre & Technical Guides: https://www.demitechsolutions.com/insights/
+- Knowledge Centre, Advisories & Paid Field Guides: https://www.demitechsolutions.com/insights/
 - Request Engineering Proposal: https://www.demitechsolutions.com/proposals/
 - OEM Manufacturers & Strategic Partners: https://www.demitechsolutions.com/investors/
 - Independent Technician Network: https://www.demitechsolutions.com/technician-network/
 - Contact & Consultation: https://www.demitechsolutions.com/contact/
 
-## Consultations & Payment Channels
+## Consultations, SLA Retainers & Payment Channels
 - General initial project enquiries via form, email, phone, or WhatsApp: Free of charge.
-- Indicative Remote Technical Consultation: KES 2,000
-- Indicative On-Site Property Assessment: From KES 5,000 (subject to location & scope)
+- Redeemable Remote Technical Consultation: KES 2,000 (100% credited toward project commissioning within 30 days)
+- Redeemable On-Site Engineering Survey & BOQ: From KES 5,000 (100% credited toward project commissioning within 30 days)
+- Monthly Maintenance & Monitoring Contracts: Essential Care from KES 7,500/mo, Commercial SLA from KES 18,500/mo, Enterprise Multi-Site SLA from KES 45,000/mo
+- Digital Field Guides & Sizing Toolkits (`/insights/`): Priced KES 1,800 to KES 3,500 via M-Pesa Till **5829259**
 - Payment Methods: Automated M-Pesa STK Push (when configured on server) or Manual M-Pesa Buy Goods Till Number **5829259**.
 
 ## Direct Contacts

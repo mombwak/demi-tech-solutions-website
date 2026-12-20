@@ -21,7 +21,7 @@ export const LeadershipMissionSection: React.FC<LeadershipMissionSectionProps> =
   return (
     <section
       id="leadership-mission"
-      className="py-20 sm:py-24 bg-[#0A0A0A] text-white border-b border-neutral-800"
+      className="py-16 sm:py-24 bg-[#0A0A0A] text-white border-b border-neutral-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         {/* Section Heading + Mission & Vision Grid */}
@@ -53,7 +53,7 @@ export const LeadershipMissionSection: React.FC<LeadershipMissionSectionProps> =
 
           {/* Syncfusion-Inspired Paired Mission & Vision Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <article className="bg-neutral-950 border border-neutral-800 p-7 sm:p-9 flex flex-col justify-between">
+            <article className="bg-neutral-950 border border-neutral-800 p-5 sm:p-9 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-neutral-800">
                   <span className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF]">
@@ -73,7 +73,7 @@ export const LeadershipMissionSection: React.FC<LeadershipMissionSectionProps> =
               </p>
             </article>
 
-            <article className="bg-neutral-950 border border-neutral-800 p-7 sm:p-9 flex flex-col justify-between">
+            <article className="bg-neutral-950 border border-neutral-800 p-5 sm:p-9 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-neutral-800">
                   <span className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF]">
@@ -98,7 +98,7 @@ export const LeadershipMissionSection: React.FC<LeadershipMissionSectionProps> =
         {/* Director's Statement Executive Panel */}
         <div className="bg-white text-neutral-900 border border-neutral-200 grid grid-cols-1 lg:grid-cols-12">
           {/* Left Executive Column */}
-          <div className="lg:col-span-5 bg-neutral-50 p-7 sm:p-10 border-b lg:border-b-0 lg:border-r border-neutral-200 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-neutral-50 p-5 sm:p-10 border-b lg:border-b-0 lg:border-r border-neutral-200 flex flex-col justify-between">
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-3 flex items-center gap-2">
                 <Quote className="w-3.5 h-3.5" />
@@ -137,7 +137,7 @@ export const LeadershipMissionSection: React.FC<LeadershipMissionSectionProps> =
           </div>
 
           {/* Right Statement Body & Commitments */}
-          <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-7 p-5 sm:p-10 flex flex-col justify-between space-y-6">
             <div className="space-y-4 text-sm text-neutral-700 leading-relaxed">
               {DIRECTORS_STATEMENT.paragraphs.map((para, index) => (
                 <p key={index}>{para}</p>

@@ -8,6 +8,7 @@ import { ArrowUpRight, CheckCircle2, MessageSquare, AlertCircle, CalendarCheck }
 import { KENYA_COUNTIES, COMPANY_INFO } from '../data/content.ts';
 import { saveCustomerEnquiry } from '../utils/storage.ts';
 import { trackEvent } from '../utils/analytics.ts';
+import { isValidKenyanPhone } from '../utils/validation.ts';
 import { CustomerEnquiry } from '../types.ts';
 
 interface ProjectEnquiryFormProps {
@@ -28,6 +29,8 @@ const SERVICE_OPTIONS = [
   'Business Systems & Automation',
   'Electrical & Property Technology',
   'Technology Sourcing & Procurement',
+  'ERPNext Configuration, Deployment & Support',
+  'SQL Database Integration & Metabase Business Intelligence',
   'Integrated Multi-System Solution',
 ];
 
@@ -128,6 +131,13 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
       return;
     }
 
+    if (!isValidKenyanPhone(phone)) {
+      setErrorMsg(
+        'Please enter a valid Kenyan phone or WhatsApp number (e.g. 0712 345 678, 0112 345 678, or +254 712 345 678).'
+      );
+      return;
+    }
+
     const trimmedEmail = email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (trimmedEmail && !emailRegex.test(trimmedEmail)) {
@@ -178,22 +188,31 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
       });
 
       const contentType = response.headers.get('content-type') || '';
-      if (!response.ok) {
-        if (contentType.includes('application/json')) {
-          const errData = await response.json().catch(() => ({}));
-          setErrorMsg(
-            errData.error ||
-              (response.status === 429
-                ? 'Too many enquiries submitted recently. Please wait a few minutes before trying again.'
-                : 'Unable to submit your enquiry. Please verify all fields and try again.')
-          );
-          setIsSubmitting(false);
-          return;
-        }
-        // Static preview fallback when PHP/Express API isn't mounted
+      if (!contentType.includes('application/json')) {
+        setErrorMsg(
+          `Unable to reach the enquiry server right now. Please try again shortly or message us directly on WhatsApp (${COMPANY_INFO.phone}).`
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        setErrorMsg(
+          data.error ||
+            (response.status === 429
+              ? 'Too many enquiries submitted recently. Please wait a few minutes before trying again.'
+              : `Unable to submit your enquiry right now. Please verify all fields or contact us on WhatsApp (${COMPANY_INFO.phone}).`)
+        );
+        setIsSubmitting(false);
+        return;
       }
     } catch {
-      // Save locally if running purely static without backend server response
+      setErrorMsg(
+        `Network error: your enquiry was not submitted. Please retry or send your project details via WhatsApp (${COMPANY_INFO.phone}).`
+      );
+      setIsSubmitting(false);
+      return;
     }
 
     saveCustomerEnquiry(record);
@@ -213,7 +232,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
     );
 
     return (
-      <div id={id} className="bg-white border border-neutral-300 p-8 sm:p-10 text-black">
+      <div id={id} className="bg-white border border-neutral-300 p-5 sm:p-10 text-black">
         <div className="max-w-2xl mx-auto text-center space-y-4">
           <CheckCircle2 className="w-12 h-12 text-[#0F766E] mx-auto" />
           <div className="text-xs font-mono uppercase tracking-widest text-neutral-500">
@@ -273,13 +292,13 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
   }
 
   return (
-    <div id={id} className="bg-white border border-neutral-200 p-6 sm:p-10 text-black">
+    <div id={id} className="bg-white border border-neutral-200 p-5 sm:p-10 text-black">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-6 border-b border-neutral-200">
         <div className="max-w-2xl">
           <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] font-semibold mb-2">
             Engineering Consultation &amp; Project Desk
           </div>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight mb-2 text-balance">
+          <h3 className="text-xl sm:text-3xl font-extrabold text-black tracking-tight mb-2 text-balance">
             {heading}
           </h3>
           <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">{subheading}</p>
@@ -292,9 +311,9 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               trackEvent('consultation_modal_open', { source: sourcePage });
               onOpenPaidConsultation();
             }}
-            className="px-4 py-2.5 text-xs font-bold border border-neutral-900 text-black hover:bg-neutral-900 hover:text-white transition-colors flex items-center gap-2 shrink-0 self-start cursor-pointer"
+            className="w-full sm:w-auto px-4 py-3 sm:py-2.5 min-h-[44px] text-xs font-bold border border-neutral-900 text-black hover:bg-neutral-900 hover:text-white transition-colors flex items-center justify-center gap-2 shrink-0 self-start cursor-pointer"
           >
-            <CalendarCheck className="w-4 h-4" />
+            <CalendarCheck className="w-4 h-4 shrink-0" />
             <span>Book Paid Assessment (KES 2,000 / 5,000)</span>
           </button>
         )}
@@ -334,7 +353,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               placeholder="e.g. Grace Achieng"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             />
           </div>
 
@@ -348,7 +367,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               placeholder="e.g. Victoria Plaza Ltd"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             />
           </div>
 
@@ -362,7 +381,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             />
           </div>
 
@@ -374,10 +393,10 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               id={`${id}-phone`}
               type="tel"
               required
-              placeholder="+254 7XX XXX XXX"
+              placeholder="e.g. 0712 345 678 or +254 712 345 678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             />
           </div>
         </div>
@@ -392,7 +411,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               id={`${id}-type`}
               value={projectType}
               onChange={(e) => setProjectType(e.target.value as CustomerEnquiry['projectType'])}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             >
               {PROJECT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -410,7 +429,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               id={`${id}-county`}
               value={county}
               onChange={(e) => setCounty(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             >
               {KENYA_COUNTIES.map((c) => (
                 <option key={c} value={c}>
@@ -431,7 +450,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               placeholder="e.g. Milimani, Kisumu / Westlands"
               value={projectLocation}
               onChange={(e) => setProjectLocation(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             />
           </div>
 
@@ -443,7 +462,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               id={`${id}-timeline`}
               value={projectTimeline}
               onChange={(e) => setProjectTimeline(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             >
               {TIMELINE_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>
@@ -459,13 +478,13 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
           <span className="block text-xs font-bold text-black mb-2">
             How Can We Help? (Select all that apply)
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="grid grid-cols-1 min-[375px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {ENQUIRY_TYPE_OPTIONS.map((typeLabel) => {
               const checked = enquiryTypes.includes(typeLabel);
               return (
                 <label
                   key={typeLabel}
-                  className={`flex items-center gap-2 p-2.5 border text-xs cursor-pointer transition-colors ${
+                  className={`flex items-center gap-2 p-2.5 min-h-[44px] border text-xs cursor-pointer transition-colors ${
                     checked
                       ? 'border-[#0F766E] bg-[#F0FDFA] text-black font-semibold'
                       : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400'
@@ -489,7 +508,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
           <span className="block text-xs font-bold text-black mb-2">
             Services Required (Select all divisions or systems relevant to your project)
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {SERVICE_OPTIONS.map((service) => {
               const checked = servicesRequired.includes(service);
               return (
@@ -524,7 +543,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               id={`${id}-budget`}
               value={estimatedBudget}
               onChange={(e) => setEstimatedBudget(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             >
               {BUDGET_OPTIONS.map((b) => (
                 <option key={b} value={b}>
@@ -548,7 +567,7 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
               placeholder="Describe the property stage (new build vs existing), key challenges (backup power, smart lighting, cameras, Wi-Fi, ERP/POS), and any specific requirements..."
               value={projectDescription}
               onChange={(e) => setProjectDescription(e.target.value)}
-              className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+              className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
             />
           </div>
         </div>

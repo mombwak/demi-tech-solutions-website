@@ -34,7 +34,14 @@ export type AnalyticsEventName =
   | 'project_view'
   | 'mpesa_stk_initiated'
   | 'consultation_stk_initiate'
-  | 'consultation_booked';
+  | 'consultation_booked'
+  | 'package_quote_click'
+  | 'maintenance_contract_click'
+  | 'field_guide_select'
+  | 'field_guide_order_logged'
+  | 'product_enquiry_click'
+  | 'checkout_initiated'
+  | 'checkout_completed';
 
 export function initAnalytics(): void {
   if (typeof window === 'undefined' || window.__demiGaInitialized) return;

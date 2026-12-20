@@ -926,6 +926,15 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
       return;
     }
 
+    const phoneCleaned = cleanPhone.replace(/[\s\-()]/g, '');
+    if (!/^(?:\+?254[71]\d{8}|0[71]\d{8})$/.test(phoneCleaned)) {
+      res.status(400).json({
+        success: false,
+        error: 'Please enter a valid Kenyan phone or WhatsApp number (e.g. 0712345678, 0112345678, or +254712345678).',
+      });
+      return;
+    }
+
     if (cleanName.length > 120 || cleanPhone.length > 30 || cleanMessage.length > 3000) {
       res.status(400).json({
         success: false,

@@ -17,6 +17,7 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
       'Residential and commercial solar installations, hybrid inverters, lithium battery storage, critical equipment backup, and intelligent energy monitoring across Kenya.',
     summary:
       'We design and deploy clean power backup, hybrid inverters, lithium energy storage, and load-monitoring systems tailored to your actual consumption profile rather than guesswork sizing.',
+    startingFrom: 'Starting from KES 145,000',
     image: '/assets/images/division_solar_energy_1794513113608.jpg',
     imageWebp: '/assets/images/division_solar_energy_1794513113608.webp',
     imageMobile: '/assets/images/division_solar_energy_1794513113608-mobile.webp',
@@ -44,6 +45,54 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
         title: 'Remote Energy Visibility',
         description:
           'Monitor PV generation, battery state of charge, grid availability, and load consumption remotely through unified dashboards.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Essential Home & Micro-Office Backup',
+        startingPrice: 'Starting from KES 145,000',
+        idealFor: 'Apartments, 2–3 bed homes & small shops',
+        summary:
+          'Silent automatic backup for lighting, Wi-Fi, CCTV, laptops, TVs, and gate motors during KPLC blackouts.',
+        deliverables: [
+          '3kVA – 3.5kVA pure sine-wave hybrid inverter',
+          '2.56kWh – 5.12kWh LiFePO4 battery module (BMS linked)',
+          'Critical-circuit DB partitioning & AC/DC surge arresters',
+          'Full earthing check & remote app setup',
+        ],
+        deliveryNote: 'Final sizing verified at redeemable site survey',
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'SME, Clinic & Modern Villa Hybrid',
+        startingPrice: 'Starting from KES 380,000',
+        idealFor: 'Pharmacies, clinics, restaurants & 4–5 bed villas',
+        summary:
+          'Cut daytime KPLC tariffs and eliminate outage downtime across fridges, POS counters, servers, and security.',
+        deliverables: [
+          '5kVA – 8kVA hybrid inverter with solar MPPT charging',
+          '5.12kWh – 10.24kWh LiFePO4 storage + Tier-1 solar array',
+          'Type 1+2 lightning/surge protection & changeovers',
+          'Remote telemetry monitoring & fault alerting',
+        ],
+        featured: true,
+        deliveryNote: 'Most popular for Kenyan clinics & residences',
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: '3-Phase Commercial & Cold-Chain Solar',
+        startingPrice: 'Starting from KES 1,150,000',
+        idealFor: 'Supermarkets, lodges, labs, schools & factories',
+        summary:
+          'Heavy-duty 3-phase solar hybrid power synchronised with backup generators for continuous commercial operations.',
+        deliverables: [
+          '10kVA – 30kVA+ 3-phase parallel/hybrid inverters',
+          'Modular rack LiFePO4 battery bank & commercial PV array',
+          'Generator auto-start sync & sub-metered load control',
+          'Commissioned schematic & optional monitoring SLA',
+        ],
+        deliveryNote: 'Engineered from full 3-phase load audit',
       },
     ],
     categories: [
@@ -160,6 +209,7 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
       'Smart switches, architectural lighting, smart locks, automated curtains, video doorbells, intercoms, sensors, gate automation, and integrated building control.',
     summary:
       'Start small with a few smart switches or keyless entry, or deploy whole-home scene control. We build dependable automation around solid wiring and stable local networks—without fragile gadget clutter.',
+    startingFrom: 'Starting from KES 48,000',
     image: '/assets/images/division_smart_home_1794513113218.jpg',
     imageWebp: '/assets/images/division_smart_home_1794513113218.webp',
     imageMobile: '/assets/images/division_smart_home_1794513113218-mobile.webp',
@@ -187,6 +237,51 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
         title: 'Coordinated Safety & Arrival Scenes',
         description:
           'Link automated gates, perimeter lights, smart locks, water/gas leak sensors, and away-mode deterrence cleanly.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Smart Entry & Living Essentials',
+        startingPrice: 'Starting from KES 48,000',
+        idealFor: 'Apartments, finished homes & starter upgrades',
+        summary:
+          'Start small with smart main-door security, living room lighting scenes, and dusk-to-dawn exterior automation.',
+        deliverables: [
+          'Biometric / PIN smart door lock + video doorbell',
+          'Smart switches for main lounge & perimeter security lights',
+          'Local Zigbee/Matter hub operating without cloud lag',
+          'Unified mobile app setup & homeowner handover',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'Villa Multi-Zone Comfort & Shading',
+        startingPrice: 'Starting from KES 165,000',
+        idealFor: '3–5 bedroom residences & serviced suites',
+        summary:
+          'Seamless room lighting, motorised curtains, AC/fan control, and safety sensors running on dedicated home Wi-Fi.',
+        deliverables: [
+          'Multi-room smart dimming & arrival/evening scenes',
+          'Motorised curtain track automation for living/master suite',
+          'Motion, water-leak, door & smoke safety triggers',
+          'Gate automation link & isolated smart-device VLAN',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Complete Residence / Hospitality Suite',
+        startingPrice: 'Starting from KES 450,000',
+        idealFor: 'New-build villas, boutique hotels & executives',
+        summary:
+          'Architectural MEP first-fix planning with flush wall touch panels, whole-property lighting, gates & energy scenes.',
+        deliverables: [
+          'Architect & electrician first-fix conduit/neutral design',
+          'Flush multi-zone wall touch panels & IP intercoms',
+          'Automated gate, perimeter floodlights & climate sync',
+          'Full cabling documentation & ongoing expansion support',
+        ],
       },
     ],
     categories: [
@@ -289,13 +384,14 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     id: 'advanced-security',
     page: 'service-security',
     number: '03',
-    shortTitle: 'Security & Surveillance',
-    title: 'Security & Surveillance Systems',
-    headline: 'Engineered Protection Across Perimeters, Entries & Assets.',
+    shortTitle: 'CCTV & Security',
+    title: 'CCTV Surveillance & Security Installations',
+    headline: 'Engineered CCTV & Security Installations Across Perimeters, Entries & Assets.',
     subheadline:
-      'Analogue and IP CCTV systems, Hikvision, Dahua & Uniview architectures, NVR/DVR storage, access control, electric fencing, intrusion detection, video intercoms, and vehicle tracking.',
+      'Commercial and residential IP/analogue CCTV systems (Hikvision, Dahua, Uniview), NVR/DVR storage, biometric & card access control, electric perimeter fencing, intruder alarms, video intercoms, and vehicle tracking.',
     summary:
       'Whether upgrading an existing coax setup or deploying full high-definition IP surveillance, we plan camera placement, night visibility, storage retention, and remote viewing carefully.',
+    startingFrom: 'Starting from KES 45,000',
     image: '/assets/images/security_cctv_deployment_1793582463628.jpg',
     imageWebp: '/assets/images/security_cctv_deployment_1793582463628.webp',
     imageMobile: '/assets/images/security_cctv_deployment_1793582463628-mobile.webp',
@@ -323,6 +419,51 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
         title: 'UPS-Backed Evidence Retention',
         description:
           'Surveillance-grade hard drives inside NVR/DVR recorders connected to dedicated UPS/solar power keep recording during blackouts.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: '4-Camera Shop & Home Surveillance',
+        startingPrice: 'Starting from KES 45,000',
+        idealFor: 'Retail shops, pharmacies, kiosks & 3-bed homes',
+        summary:
+          'Eliminate blind spots over entrances, stock shelves, and cash tills with tidy conduit-protected cabling.',
+        deliverables: [
+          '4× HD Night-Vision / Full-Color IP or TurboHD cameras',
+          '4-Channel NVR/DVR + 1TB surveillance HDD + lockbox',
+          'Weatherproof conduit/trunking & pure-copper cabling',
+          'Hardened mobile phone remote viewing setup',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: '8–16 Camera Commercial & Access Control',
+        startingPrice: 'Starting from KES 125,000',
+        idealFor: 'Supermarkets, restaurants, clinics, offices & compounds',
+        summary:
+          'High-resolution perimeter & counter visibility paired with UPS recording continuity and staff door access control.',
+        deliverables: [
+          '8–16× PoE IP cameras (Hikvision / Dahua / Uniview)',
+          '16-Channel NVR + 2TB–4TB WD Purple storage + UPS backup',
+          'Biometric/RFID door lock OR IP video gate intercom',
+          'Rigid external conduit & isolated camera network VLAN',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Multi-Zone Perimeter, Fence & Fleet Security',
+        startingPrice: 'Starting from KES 350,000',
+        idealFor: 'Warehouses, schools, hotels, estates & logistics yards',
+        summary:
+          'Layered defense uniting high-capacity RAID IP CCTV, electric perimeter fencing, intrusion alarms, and GPS fleet tracking.',
+        deliverables: [
+          '16–32+ Long-range & ANPR gate IP cameras + RAID NVR',
+          'Energised electric perimeter fence + siren & alarm beams',
+          'Biometric time-attendance & gate barrier access links',
+          'Optional monthly remote monitoring & health SLA',
+        ],
       },
     ],
     categories: [
@@ -439,6 +580,7 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
       'Starlink installation, MikroTik routing, enterprise Wi-Fi, structured cabling, fibre networking, servers, network racks, network security, and managed IT support across Kenya.',
     summary:
       'We build organized, fast, and documented networks for hotels, offices, schools, clinics, residences, and multi-branch businesses—eliminating dropped calls, dead zones, and messy cable tangles.',
+    startingFrom: 'Starting from KES 38,000',
     image: '/assets/images/network_datacenter_racks_1793582464826.jpg',
     imageWebp: '/assets/images/network_datacenter_racks_1793582464826.webp',
     imageMobile: '/assets/images/network_datacenter_racks_1793582464826-mobile.webp',
@@ -466,6 +608,51 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
         title: 'Managed IT Support Continuity',
         description:
           'Ongoing proactive firmware hygiene, VPN upkeep, bandwidth shaping, and remote diagnostics keep networks dependable.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Clean Starlink + Whole-Property Wi-Fi',
+        startingPrice: 'Starting from KES 38,000',
+        idealFor: 'Modern homes, small offices & retail shops',
+        summary:
+          'Eliminate masonry dead zones and loose roof cables with clean mounting, routing, and ceiling access points.',
+        deliverables: [
+          'Professional Starlink / ISP weatherproof mount & entry',
+          'MikroTik core router setup + 2× ceiling/wall APs',
+          'Separate Staff/Home vs Guest Wi-Fi isolation',
+          'Pure-copper Cat6A patching & documented backup',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'SME Dual-WAN & Structured Rack Stack',
+        startingPrice: 'Starting from KES 115,000',
+        idealFor: 'Clinics, busy offices, pharmacies & restaurants',
+        summary:
+          'Automatic Fiber + Starlink failover keeping POS tills, M-Pesa, and eTIMS continuously responsive inside a tidy rack.',
+        deliverables: [
+          'MikroTik Dual-WAN failover + QoS prioritisation for POS/VoIP',
+          '8–16 Pure-copper Cat6A data outlets + labeled patch panel',
+          '19-inch lockable cabinet, managed PoE switch & UPS backup',
+          'Isolated Staff, Guest, POS & CCTV security VLANs',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Hotel, School & Multi-Branch Backbone',
+        startingPrice: 'Starting from KES 340,000',
+        idealFor: 'Hotels, resorts, hospitals, campuses & multi-floor plazas',
+        summary:
+          'High-density multi-floor roaming Wi-Fi connected by fiber optic uplinks, encrypted branch VPNs, and server hosting.',
+        deliverables: [
+          'Fiber optic inter-floor/inter-building backbone links',
+          'High-density UniFi / MikroTik roaming AP coverage',
+          'Encrypted WireGuard/IPSec site-to-site branch VPNs',
+          'Full port schedule & Managed IT SLA option',
+        ],
       },
     ],
     categories: [
@@ -567,13 +754,14 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     id: 'business-systems-automation',
     page: 'service-business-systems',
     number: '05',
-    shortTitle: 'Business Systems',
-    title: 'Business Systems & Automation',
-    headline: 'Integrated Software Workflows Built for Kenyan Commerce.',
+    shortTitle: 'POS & Business Systems',
+    title: 'POS Systems & Business Automation',
+    headline: 'Commercial POS Systems & Integrated Workflows Built for Kenyan Commerce.',
     subheadline:
-      'Business process assessment, implementation, configuration, training, and support for POS systems, Restaurant Management, ERPNext, Dolibarr ERP, Inventory, M-Pesa, KRA eTIMS, and Hospital Systems.',
+      'End-to-end Point of Sale (POS) systems for retail & restaurants, counter hardware, ERPNext, Dolibarr ERP, Inventory Control, M-Pesa, KRA eTIMS, and Hospital Systems.',
     summary:
       'We help Kenyan businesses move beyond disconnected cashbooks and spreadsheets by implementing clean, practical software uniting sales, inventory, accounting, mobile money, and statutory tax compliance.',
+    startingFrom: 'Starting from KES 55,000',
     image: '/assets/images/pos_retail_automation_1793582465220.jpg',
     imageWebp: '/assets/images/pos_retail_automation_1793582465220.webp',
     imageMobile: '/assets/images/pos_retail_automation_1793582465220-mobile.webp',
@@ -601,6 +789,51 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
         title: 'Structured Staff Training & Support',
         description:
           'Practical hands-on onboarding for cashiers, storekeepers, waitstaff, and managers ensures smooth daily adoption.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Single-Counter Retail POS Launch',
+        startingPrice: 'Starting from KES 55,000',
+        idealFor: 'Boutiques, mini-marts, liquor stores & agrovets',
+        summary:
+          'Fast, accurate checkout replacing manual receipt books with live stock counts and clean M-Pesa shift reconciliation.',
+        deliverables: [
+          'Configured POS software + SKU & barcode import',
+          '80mm thermal printer, barcode scanner & drawer setup',
+          'M-Pesa Till / Paybill verification workflow',
+          'Hands-on cashier & owner training + counter UPS setup',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'Supermarket, Pharmacy & Restaurant Suite',
+        startingPrice: 'Starting from KES 145,000',
+        idealFor: 'Multi-lane supermarkets, busy bars, cafes & pharmacies',
+        summary:
+          'Full commercial counter and back-office inventory control integrating kitchen printers, expiry alerts, and eTIMS.',
+        deliverables: [
+          'Multi-till touchscreen POS + KOT kitchen/bar routing',
+          'Dolibarr or ERPNext inventory, supplier GRN & credit control',
+          'KRA eTIMS invoicing workflow & M-Pesa integration',
+          'Daily backup automation & staff permission locks',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Multi-Branch POS, ERP & Clinic Platform',
+        startingPrice: 'Starting from KES 390,000',
+        idealFor: 'Supermarket chains, hospitals, wholesalers & hotels',
+        summary:
+          'Centralized multi-branch stock transfers, hospital/clinic department workflows, accounting & remote owner oversight.',
+        deliverables: [
+          'Central cloud/on-prem ERP across all branches or wards',
+          'Branch stock transfer controls, payroll & supplier aging',
+          'Dedicated local failover resilience & VPN sync',
+          'Executive reporting + optional SLA support retainer',
+        ],
       },
     ],
     categories: [
@@ -716,6 +949,7 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
       'Electrical installations, distribution boards, surge & lightning protection, automated gates, security lighting, pump automation, and generator/UPS integration.',
     summary:
       'Technology systems depend on clean power, verified earthing, and protected distribution circuits. We engineer organized property automation and electrical protection with crystal-clear discipline boundaries.',
+    startingFrom: 'Starting from KES 35,000',
     image: '/assets/images/division_electrical_tech_1794513114834.jpg',
     imageWebp: '/assets/images/division_electrical_tech_1794513114834.webp',
     imageMobile: '/assets/images/division_electrical_tech_1794513114834-mobile.webp',
@@ -743,6 +977,51 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
         title: 'Effortless Gate & Utility Control',
         description:
           'Combine battery-backed gate motors, automatic water tank pumping, and photocell compound lighting smoothly.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Surge Protection & DB Health Audit',
+        startingPrice: 'Starting from KES 35,000',
+        idealFor: 'Residences & SMEs plagued by storm/surge damage',
+        summary:
+          'Protect sensitive inverters, TVs, routers, and POS hardware from KPLC voltage spikes and lightning transients.',
+        deliverables: [
+          'Type 1+2 Surge Protective Device (SPD) & voltage relay fitment',
+          'Copper earthing resistance test & remedial bonding',
+          'Full distribution board circuit audit & printed legend',
+          'Photocell / timer LED compound security lighting hookup',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'Gate Automation & Backup DB Prep',
+        startingPrice: 'Starting from KES 95,000',
+        idealFor: 'Modern villas, clinics, townhouses & commercial offices',
+        summary:
+          'Motorise entry gates with blackout battery autonomy and separate critical backup circuits cleanly inside your DB.',
+        deliverables: [
+          'Heavy-duty sliding/swing gate motor + backup battery',
+          'Safety infrared beams + mobile/intercom remote release',
+          'Essential vs non-essential backup DB circuit splitting',
+          'Automated water-tank dry-run & pump controller',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Commercial ATS Changeover & Property Tech',
+        startingPrice: 'Starting from KES 280,000',
+        idealFor: 'Hotels, commercial blocks, warehouses & estates',
+        summary:
+          'Licensed mains distribution upgrades, automatic generator changeover panels, boom barriers, and online UPS feeds.',
+        deliverables: [
+          'Licensed 3-phase DB build & Generator ATS integration',
+          'Commercial boom barriers, lightning arresters & earthing',
+          'Segregated ELV vs mains trunking for IT & CCTV racks',
+          'Commissioned circuit schedules & maintenance handover',
+        ],
       },
     ],
     categories: [
@@ -856,6 +1135,7 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
       'CCTV cameras, computers, solar inverters, lithium batteries, networking hardware, POS equipment, printers, smart home devices, and power protection sourced cleanly in Kenya.',
     summary:
       'Tell us what you want to achieve, your budget, and where the equipment will be used. We assess compatibility, compare Essential, Recommended, and Premium options transparently, and deliver verified quotations—no counterfeits, no mismatches, and no hidden fees.',
+    startingFrom: 'Starting from KES 45,000',
     image: '/assets/images/division_tech_sourcing_1794818033827.jpg',
     imageWebp: '/assets/images/division_tech_sourcing_1794818033827.webp',
     imageMobile: '/assets/images/division_tech_sourcing_1794818033827-mobile.webp',
@@ -883,6 +1163,51 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
         title: 'Optional Installation & Support',
         description:
           'Receive hardware delivered ready for your team, or add full Demi Tech installation, network configuration, and after-sales support.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Office Workstation / POS Hardware Bundle',
+        startingPrice: 'Starting from KES 45,000',
+        idealFor: 'Shops, clinics & solo offices',
+        summary:
+          'Verified genuine business computer or POS counter hardware bundle pre-tested with warranty before dispatch.',
+        deliverables: [
+          'Commercial laptop / desktop OR POS terminal kit',
+          'Line-interactive UPS power protection',
+          'Exact serial-verified OEM warranty registration',
+          'Optional pre-configuration & county delivery',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'SME Surveillance, Wi-Fi & Backup Kit',
+        startingPrice: 'Starting from KES 150,000',
+        idealFor: 'SMEs & contractors needing vetted genuine gear',
+        summary:
+          'Complete distributor-verified hardware bundles across CCTV, MikroTik/UniFi networking, and LiFePO4 backup.',
+        deliverables: [
+          'Side-by-side Essential vs Recommended quote comparison',
+          'Compatible inverter + BMS battery or NVR + PoE matching',
+          'Original pure-copper cabling & surge hardware',
+          'Itemised BOQ valid for procurement & audit',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Institutional Server, Solar & Fleet Supply',
+        startingPrice: 'Custom BOQ / Volume Quote',
+        idealFor: 'Schools, NGOs, hotels & multi-branch rollouts',
+        summary:
+          'Structured tender & multi-department hardware procurement with verified OEM warranties and staging support.',
+        deliverables: [
+          'Multi-category specification sheet & bid evaluation support',
+          'Enterprise servers, 19" racks, switches & 3-phase solar',
+          'Pre-delivery staging, labeling & firmware prep',
+          'Coordinated dispatch nationwide + commissioning option',
+        ],
       },
     ],
     categories: [],
@@ -918,6 +1243,392 @@ export const ENGINEERING_DIVISIONS: EngineeringDivisionDetail[] = [
     ],
     ctaLabel: 'Source Equipment For Me',
     preselectedService: 'Technology Sourcing & Procurement',
+  },
+  {
+    id: 'erpnext-configuration-support',
+    page: 'service-erpnext',
+    number: '08',
+    shortTitle: 'ERPNext Systems',
+    title: 'ERPNext Configuration, Deployment & Support',
+    headline: 'ERPNext Implementation, Configuration & Technical Support Built Around Your Operations.',
+    subheadline:
+      'ERPNext installation and deployment, business process configuration, inventory & warehouse management, Point of Sale (POS) setup, accounting, purchasing, roles & permissions, data migration, customization, and staff training across Kenya.',
+    summary:
+      'Built for supermarkets, retailers, restaurants, distributors, and growing businesses. ERPNext is an open-source business management platform—you engage Demi Tech Solutions solely for expert installation, configuration, customization, integration, training, and dependable ongoing support.',
+    startingFrom: 'Starting from KES 85,000',
+    image: '/assets/images/erpnext_business_systems_1794904276268.jpg',
+    imageWebp: '/assets/images/erpnext_business_systems_1794904276268.webp',
+    imageMobile: '/assets/images/erpnext_business_systems_1794904276268-mobile.webp',
+    imageAlt:
+      'Operations manager configuring an open-source ERPNext workspace alongside a linked commercial retail POS terminal',
+    scopeNote:
+      'Transparent Open-Source Model: ERPNext itself is open-source software without mandatory per-user licensing fees from the platform. You pay Demi Tech Solutions for technical implementation, business workflow configuration, hardware/M-Pesa/KRA eTIMS integration, staff training, and optional ongoing support.',
+    benefits: [
+      {
+        title: 'No Mandatory Per-Seat License Trap',
+        description:
+          'Harness open-source ERPNext without forced recurring software seat fees—investing instead in practical setup, hosting control, and engineering support.',
+      },
+      {
+        title: 'Unified Inventory, POS & Accounting',
+        description:
+          'Connect cashier tills, multi-branch warehouse bins, supplier bills, customer credit ledgers, and financial statements in one reliable database.',
+      },
+      {
+        title: 'Disciplined User Roles & Audit Trails',
+        description:
+          'Enforce manager approval hierarchies, cashier shift cash-up accountability, stock transfer verification, and protected price controls.',
+      },
+      {
+        title: 'Migration, Backups & Support Desk',
+        description:
+          'Clean item master imports from spreadsheets, automated daily database backups, staff onboarding, and responsive troubleshooting long after launch.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Single-Branch ERPNext Core Launch',
+        startingPrice: 'Starting from KES 85,000',
+        idealFor: 'Growing retail shops, hardwares & service SMEs',
+        summary:
+          'Clean open-source ERPNext deployment uniting stock, invoicing, purchasing, and 1 POS counter—with zero per-user platform fees.',
+        deliverables: [
+          'Production install on cloud VPS or local office server',
+          'Kenyan VAT & Chart of Accounts + 1 Warehouse & POS profile',
+          'Initial SKU, supplier & customer master import',
+          'Role permissions & hands-on team onboarding',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'Retail, Pharmacy & Distributor Full ERP',
+        startingPrice: 'Starting from KES 195,000',
+        idealFor: 'Supermarkets, distributors, restaurants & multi-till stores',
+        summary:
+          'Complete accounting, batch/expiry inventory, M-Pesa reconciliation, KRA eTIMS readiness, and custom thermal/invoice print formats.',
+        deliverables: [
+          'Multi-warehouse stock transfers, GRNs & reorder alerts',
+          'Multi-lane ERPNext POS + barcode/receipt hardware pairing',
+          'M-Pesa reconciliation & KRA eTIMS workflow integration',
+          'Automated daily encrypted backups + custom print layouts',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Multi-Branch Custom ERPNext & SLA',
+        startingPrice: 'Starting from KES 420,000',
+        idealFor: 'Multi-branch groups, agro-industrial & wholesale fleets',
+        summary:
+          'Bespoke scripted approvals, HR/Payroll modules, branch consolidation, Metabase BI link, and ongoing support retainer.',
+        deliverables: [
+          'Multi-company / multi-branch ledger consolidation',
+          'Custom DocTypes, approval workflows & API bridges',
+          'Encrypted off-site disaster-recovery backups',
+          'Dedicated support SLA & continuous optimisation',
+        ],
+      },
+    ],
+    categories: [
+      {
+        title: 'ERPNext Installation & Business Process Configuration',
+        summary:
+          'Production-ready deployment tailored cleanly to Kenyan retail, wholesale, hospitality, and service workflows.',
+        items: [
+          'ERPNext installation and deployment on dedicated local servers or managed cloud VPS infrastructure',
+          'Chart of accounts, Kenyan VAT/tax templates, multi-branch warehouses, and pricing rules configuration',
+          'User roles, module permissions, discount approval limits, and document audit logs',
+          'Clean legacy data migration (products, barcodes, stock levels, suppliers, and opening customer balances)',
+        ],
+      },
+      {
+        title: 'Inventory, Warehouse, Sales & Purchasing Workflows',
+        summary:
+          'Practical daily visibility across receiving bays, shelves, cold storage, and branch dispatches.',
+        items: [
+          'Real-time inventory valuation, reorder threshold alerts, batch numbers & expiry date tracking',
+          'Supplier Request for Quotations, Purchase Orders, Goods Receipt Notes (GRN), and supplier billing',
+          'Sales quotations, invoicing, credit limit controls, delivery notes & customer statement aging',
+          'Multi-warehouse stock transfers with transit verification to curb branch inventory shrinkage',
+        ],
+      },
+      {
+        title: 'ERPNext POS Configuration & Accounting Integration',
+        summary:
+          'Fast counter checkout backed directly by live stock deduction and Kenyan payment workflows.',
+        items: [
+          'ERPNext POS profile configuration for supermarkets, mini-marts, pharmacies, hardware stores & restaurants',
+          'Thermal receipt printer, barcode scanner, weighing scale, and cash drawer pairing',
+          'Safaricom M-Pesa reconciliation & KRA eTIMS invoicing workflow integration where required',
+          'End-of-shift POS cash closing reports linked directly to bank, cash, and mobile-money ledgers',
+        ],
+      },
+      {
+        title: 'Customisation, Backups, Staff Training & Maintenance',
+        summary:
+          'Long-term reliability ensuring your team uses ERPNext confidently every trading day.',
+        items: [
+          'Custom print formats (receipts, invoices, purchase orders), scripted workflow validations & integrations',
+          'Automated off-site encrypted database backups and disaster-recovery restore testing',
+          'Role-specific hands-on training for cashiers, storekeepers, accountants, and directors',
+          'Ongoing technical support, version hygiene, troubleshooting & proactive system maintenance',
+        ],
+      },
+    ],
+    technicalConsiderations: {
+      title: 'How Demi Tech Engineers Dependable ERPNext Deployments',
+      summary:
+        'Successful ERPNext adoption depends on accurate process mapping, clean opening balances, and uninterrupted counter power & networking.',
+      points: [
+        {
+          heading: 'Workflow-Matched Configuration',
+          detail:
+            'We configure ERPNext around how your supermarket, restaurant, or distribution depot actually buys, stores, transfers, and bills—avoiding bloated unused modules.',
+        },
+        {
+          heading: 'Data Hygiene & Backup Discipline',
+          detail:
+            'Duplicate SKUs and broken spreadsheets stall go-live. We validate barcodes, unit conversions, and automated scheduled backups before staff transition.',
+        },
+        {
+          heading: 'Hardware, Network & BI Readiness',
+          detail:
+            'Because Demi Tech also manages networking, UPS backup, POS hardware, and Metabase dashboards, your software runs smoothly on reliable physical foundations.',
+        },
+      ],
+    },
+    applications: [
+      'Supermarkets & multi-lane retail outlets',
+      'Hardware stores, electronics shops & spare-parts dealers',
+      'Restaurants, cafes, lounges & hospitality groups',
+      'Wholesale distributors & agro-vet supply depots',
+      'Growing SMEs transitioning off spreadsheets or legacy software',
+    ],
+    relatedSolutions: [
+      {
+        title: 'SQL Database Integration & Metabase BI',
+        summary: 'Pair ERPNext MariaDB/PostgreSQL records with live executive KPI dashboards and scheduled email digests.',
+        page: 'service-sql-bi',
+      },
+      {
+        title: 'POS Systems & Business Automation',
+        summary: 'Explore turnkey POS hardware workstations, thermal printers, and commercial counter networks.',
+        page: 'service-business-systems',
+      },
+    ],
+    faqItems: [
+      {
+        question: 'Does ERPNext require mandatory recurring per-user software license fees?',
+        answer:
+          'No. ERPNext is an open-source business management platform, so it does not require mandatory recurring platform license fees. With Demi Tech Solutions, you pay transparently for technical installation, business configuration, custom integrations, staff training, and ongoing support agreements where needed.',
+      },
+      {
+        question: 'Can you migrate our current stock items and customer balances into ERPNext?',
+        answer:
+          'Yes. We structure and clean existing Excel spreadsheets or database exports—standardizing SKUs, barcodes, tax brackets, and opening stock valuations prior to launch.',
+      },
+      {
+        question: 'Can ERPNext integrate with commercial POS hardware, M-Pesa, and existing networks?',
+        answer:
+          'Yes. We configure ERPNext POS profiles alongside barcode scanners, 80mm receipt printers, UPS-backed counter cabling, and local M-Pesa / KRA eTIMS workflows.',
+      },
+    ],
+    ctaLabel: 'Request ERPNext Consultation',
+    preselectedService: 'ERPNext Configuration, Deployment & Support',
+  },
+  {
+    id: 'sql-database-metabase-bi',
+    page: 'service-sql-bi',
+    number: '09',
+    shortTitle: 'SQL & Metabase BI',
+    title: 'SQL Database Integration & Metabase Business Intelligence',
+    headline: 'Turn Existing SQL POS & Operational Data Into Clear Management Dashboards.',
+    subheadline:
+      'Microsoft SQL Server, MySQL, and PostgreSQL integration connected securely to Metabase for live sales, inventory, staff performance, and financial reporting across Kenya.',
+    summary:
+      'Your business already generates valuable data. We help you turn that data into clear dashboards and actionable business insights without replacing your existing systems.',
+    startingFrom: 'Starting from KES 65,000',
+    image: '/assets/images/sql_metabase_dashboards_1794904273596.jpg',
+    imageWebp: '/assets/images/sql_metabase_dashboards_1794904273596.webp',
+    imageMobile: '/assets/images/sql_metabase_dashboards_1794904273596-mobile.webp',
+    imageAlt:
+      'Executive reviewing clear business intelligence dashboards connected via Metabase to SQL POS and sales databases',
+    scopeNote:
+      'Zero Disruption Guarantee: We never alter or replace your live POS, ERP, or accounting software. Metabase connects through hardened, read-only database accounts and optimized reporting views so day-to-day checkout and back-office screens stay untouched.',
+    benefits: [
+      {
+        title: 'Keep Your Current POS & Software',
+        description:
+          'Unlock deep executive visibility from your existing Microsoft SQL Server, MySQL, or PostgreSQL software—without expensive migrations or staff retraining.',
+      },
+      {
+        title: 'Read-Only Database Security',
+        description:
+          'Dedicated read-only SQL accounts, encrypted tunnels, and firewall rules ensure dashboards can query reports safely without ever modifying live records.',
+      },
+      {
+        title: 'Real-Time Decisions Without Excel Chaos',
+        description:
+          'Replace late-night CSV exports and manual spreadsheet stitching with interactive branch, cashier, product margin, and stock-turnover views.',
+      },
+      {
+        title: 'Remote Executive & Scheduled Alerts',
+        description:
+          'Monitor daily branch revenue securely from your laptop or phone, plus receive automated daily or weekly management summaries.',
+      },
+    ],
+    packages: [
+      {
+        tierCode: 'BASIC',
+        name: 'Single-Database Executive Dashboard Pack',
+        startingPrice: 'Starting from KES 65,000',
+        idealFor: 'Shops, pharmacies & restaurants running SQL POS',
+        summary:
+          'Turn your existing SQL Server, MySQL, or PostgreSQL software into clear daily revenue, margin & stock views.',
+        deliverables: [
+          'Hardened read-only SQL account + non-blocking views',
+          'Metabase BI server install & secure HTTPS login',
+          '5 core KPI dashboards (Sales, Cash vs M-Pesa, Fast Movers)',
+          'Owner & finance lead dashboard orientation',
+        ],
+      },
+      {
+        tierCode: 'BUSINESS',
+        name: 'Retail & Operations KPI Intelligence Suite',
+        startingPrice: 'Starting from KES 135,000',
+        idealFor: 'Supermarkets, busy hotels, clinics & distributors',
+        summary:
+          'Spot voided receipts, dead stock, cashier variance, and category margins automatically—plus daily closing digests.',
+        deliverables: [
+          '12+ custom Metabase dashboards (Cashiers, Voids, Stock Aging)',
+          'Automated daily/weekly email & management alert summaries',
+          'Role-based access controls per manager or department',
+          'Encrypted remote VPN / zero-trust mobile access',
+        ],
+        featured: true,
+      },
+      {
+        tierCode: 'ENTERPRISE',
+        name: 'Multi-Branch Consolidated BI Platform',
+        startingPrice: 'Starting from KES 280,000',
+        idealFor: 'Multi-branch retail chains, hospitals & SACCOs/SMEs',
+        summary:
+          'Unify multiple store databases into one real-time group executive command view with indexed query tuning.',
+        deliverables: [
+          'Multi-branch consolidated reporting layer & query indexing',
+          'Financial P&L, debtor/creditor aging & margin heatmaps',
+          'Scheduled query caching preventing till slowdowns',
+          'Ongoing SQL tuning & new dashboard expansion support',
+        ],
+      },
+    ],
+    categories: [
+      {
+        title: 'SQL Database Connectivity (SQL Server, MySQL & PostgreSQL)',
+        summary:
+          'Safe, non-intrusive integration with legacy and modern transactional databases powering Kenyan commerce.',
+        items: [
+          'Microsoft SQL Server (MSSQL) database integration for retail POS, pharmacy & hospitality platforms',
+          'MySQL / MariaDB and PostgreSQL connectivity for ERPNext, Dolibarr, custom web apps & HR/hospital databases',
+          'Dedicated least-privilege read-only reporting user account setup & connection hardening',
+          'Non-blocking reporting SQL views so heavy analytics never slow down active cash tills',
+        ],
+      },
+      {
+        title: 'Metabase Installation, Modeling & Access Control',
+        summary:
+          'Clean open-source Metabase business intelligence deployment configured around management roles.',
+        items: [
+          'Metabase installation and configuration on local office servers, branch VPNs, or private cloud nodes',
+          'Structured data dictionary translation turning cryptic table codes into plain business metrics',
+          'Role-based executive, branch-manager, and accountant dashboard permission groups',
+          'HTTPS SSL encryption and VPN / zero-trust remote dashboard access configuration',
+        ],
+      },
+      {
+        title: 'Sales, Inventory & Operational Performance Dashboards',
+        summary:
+          'Clear visual answers on what is selling, where stock is stuck, and how teams perform daily.',
+        items: [
+          'Daily, hourly, and branch-by-branch sales & revenue dashboards (cash vs M-Pesa vs card)',
+          'Inventory and stock reporting: fast movers, dead stock, negative stock flags & reorder aging',
+          'Employee & cashier performance metrics: basket sizes, voided receipts, discounts & shift accuracy',
+          'Supplier margin comparison, category profitability, and peak trading-hour heatmaps',
+        ],
+      },
+      {
+        title: 'Financial Dashboards, Automated Summaries & Support',
+        summary:
+          'Timely financial oversight delivered directly to owners and finance teams.',
+        items: [
+          'Gross margin, expense tracking, debtor aging & payable liability management dashboards',
+          'Automated daily closing summaries and weekly exception reports via email or chat alerts',
+          'Multi-branch consolidated reporting combining multiple store databases cleanly',
+          'Ongoing technical maintenance, SQL query tuning & dashboard expansion support',
+        ],
+      },
+    ],
+    technicalConsiderations: {
+      title: 'Engineering Safeguards for Live SQL Reporting',
+      summary:
+        'Directly querying unindexed production tables can bog down cashiers. We engineer safe reporting layers first.',
+      points: [
+        {
+          heading: 'Read-Only Isolation',
+          detail:
+            'Metabase connects strictly using isolated `SELECT`-only credentials on specific schemas or reporting views—eliminating accidental writes or corruption.',
+        },
+        {
+          heading: 'Query Performance Hygiene',
+          detail:
+            'We index reporting date columns, configure Metabase caching schedules, and isolate analytical aggregations during quiet windows.',
+        },
+        {
+          heading: 'Encrypted Remote Oversight',
+          detail:
+            'Business owners across Kisumu, Nairobi, or travel routes view real-time branch KPIs over HTTPS + VPN authentication rather than exposing raw SQL ports.',
+        },
+      ],
+    },
+    applications: [
+      'Supermarkets running SQL-based multi-lane POS systems',
+      'Restaurants, bars & hospitality venues tracking daily food/beverage margins',
+      'Retail shops, pharmacies & hardware chains with branch stock challenges',
+      'Distributors & wholesalers managing credit customers and delivery routes',
+      'Organisations with existing SQL management software needing clear dashboards',
+    ],
+    relatedSolutions: [
+      {
+        title: 'ERPNext Configuration, Deployment & Support',
+        summary: 'Ready to upgrade disconnected systems to an integrated open-source ERP?',
+        page: 'service-erpnext',
+      },
+      {
+        title: 'Networking & IT Infrastructure',
+        summary: 'Site-to-site VPNs, branch connectivity, and servers keeping SQL/Metabase syncing reliably.',
+        page: 'service-networking',
+      },
+    ],
+    faqItems: [
+      {
+        question: 'Do we have to replace our existing POS or accounting software to use Metabase?',
+        answer:
+          'No. That is the core advantage of this service: as long as your current POS, ERP, or management software stores records in Microsoft SQL Server, MySQL, MariaDB, or PostgreSQL, we connect Metabase cleanly to visualise your existing operational data.',
+      },
+      {
+        question: 'Could Metabase dashboards modify or delete records in our live database?',
+        answer:
+          'No. We configure dedicated read-only SQL reporting user accounts and secure network tunnels so Metabase can only read approved tables or summary views for dashboards.',
+      },
+      {
+        question: 'Can we access our Metabase dashboards remotely while away from the shop or office?',
+        answer:
+          'Yes. We configure secure remote HTTPS/VPN access and automated scheduled executive summaries so owners can review daily revenue, stock alerts, and margins safely from anywhere.',
+      },
+    ],
+    ctaLabel: 'Request Database Integration',
+    preselectedService: 'SQL Database Integration & Metabase Business Intelligence',
   },
 ];
 

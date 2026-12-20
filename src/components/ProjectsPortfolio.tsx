@@ -46,7 +46,7 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
   const displayedProjects = compactHomeMode ? filtered.slice(0, 3) : filtered;
 
   return (
-    <section id="projects" className="py-20 sm:py-24 bg-neutral-100 border-b border-neutral-200">
+    <section id="projects" className="py-16 sm:py-24 bg-neutral-100 border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
@@ -142,7 +142,7 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
                   </picture>
                 </div>
 
-                <div className="p-6">
+                <div className="p-5 sm:p-6">
                   <div className="flex items-center justify-between text-[11px] font-mono mb-3">
                     <span className="text-[#0F766E] font-semibold uppercase">
                       {project.recordType}
@@ -184,7 +184,7 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
                 </div>
               </div>
 
-              <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between">
+              <div className="px-5 sm:px-6 py-3.5 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -211,8 +211,8 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
 
       {/* Modal for Detailed Architecture / Portfolio Record */}
       {activeProjectModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-neutral-300 shadow-2xl p-6 sm:p-8">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white max-w-3xl w-full max-h-[90dvh] overflow-y-auto border border-neutral-300 shadow-2xl p-5 sm:p-8">
             <div className="flex items-start justify-between border-b border-neutral-200 pb-4 mb-6">
               <div>
                 <div className="text-xs font-mono text-[#0F766E] uppercase tracking-wider mb-1">
@@ -243,9 +243,24 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
             </div>
 
             <div className="space-y-5 text-sm text-neutral-700">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+                <div className="p-3 bg-neutral-50 border border-neutral-200">
+                  <div className="text-[10px] uppercase text-neutral-500 mb-0.5">Category</div>
+                  <div className="font-bold text-black">{activeProjectModal.category}</div>
+                </div>
+                <div className="p-3 bg-neutral-50 border border-neutral-200">
+                  <div className="text-[10px] uppercase text-neutral-500 mb-0.5">Location</div>
+                  <div className="font-bold text-black">{activeProjectModal.location}</div>
+                </div>
+                <div className="p-3 bg-neutral-50 border border-neutral-200">
+                  <div className="text-[10px] uppercase text-neutral-500 mb-0.5">Client Industry</div>
+                  <div className="font-bold text-black">{activeProjectModal.clientType}</div>
+                </div>
+              </div>
+
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  Problem &amp; Operational Challenge
+                  Challenge
                 </h4>
                 <p className="leading-relaxed bg-neutral-50 p-4 border border-neutral-200 text-xs sm:text-sm">
                   {activeProjectModal.challenge}
@@ -254,7 +269,7 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
 
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  System Design &amp; Solution
+                  Solution
                 </h4>
                 <p className="leading-relaxed bg-neutral-50 p-4 border border-neutral-200 text-xs sm:text-sm">
                   {activeProjectModal.solution}
@@ -263,7 +278,7 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
 
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  Core Components &amp; Engineering Standards
+                  Implementation
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {activeProjectModal.specifications.map((spec, i) => (
@@ -281,7 +296,7 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
               {activeProjectModal.equipmentUsed && activeProjectModal.equipmentUsed.length > 0 && (
                 <div>
                   <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                    Verified Equipment &amp; Systems Architecture
+                    Equipment &amp; Systems Used
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {activeProjectModal.equipmentUsed.map((eq, i) => (
@@ -298,7 +313,7 @@ export const ProjectsPortfolio: React.FC<ProjectsPortfolioProps> = ({
 
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-black mb-2">
-                  Expected Scope Outcome
+                  Outcome
                 </h4>
                 <p className="text-xs text-neutral-800 bg-neutral-50 p-4 border border-neutral-200 leading-relaxed">
                   {activeProjectModal.outcome}

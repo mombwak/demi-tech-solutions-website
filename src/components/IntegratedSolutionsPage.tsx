@@ -101,7 +101,7 @@ export const IntegratedSolutionsPage: React.FC<IntegratedSolutionsPageProps> = (
                   </div>
                 </div>
 
-                <div className="p-6 sm:p-7 space-y-4">
+                <div className="p-5 sm:p-7 space-y-4">
                   <div className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider">
                     {sol.audience}
                   </div>
@@ -115,7 +115,7 @@ export const IntegratedSolutionsPage: React.FC<IntegratedSolutionsPageProps> = (
               </div>
 
               {/* Right Capabilities Breakdown & Custom CTA */}
-              <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-neutral-50">
+              <div className="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-between bg-neutral-50">
                 <div>
                   <div className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-4 flex items-center gap-2">
                     <Layers className="w-3.5 h-3.5 text-[#0F766E]" />
@@ -169,7 +169,7 @@ export const IntegratedSolutionsPage: React.FC<IntegratedSolutionsPageProps> = (
         </div>
       </section>
 
-      {/* 6 Divisions Reference Strip */}
+      {/* 9 Divisions Reference Strip */}
       <section className="py-16 bg-neutral-100 border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-8">

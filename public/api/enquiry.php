@@ -93,6 +93,16 @@ if (mb_strlen($name) < 2 || mb_strlen($phone) < 7 || mb_strlen($message) < 5) {
     exit;
 }
 
+$phoneCleaned = preg_replace('/[\s\-()]/', '', $phone);
+if (!preg_match('/^(?:\+?254[71]\d{8}|0[71]\d{8})$/', (string)$phoneCleaned)) {
+    http_response_code(400);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Please enter a valid Kenyan phone or WhatsApp number (e.g. 0712345678, 0112345678, or +254712345678).',
+    ]);
+    exit;
+}
+
 if (mb_strlen($name) > 120 || mb_strlen($phone) > 30 || mb_strlen($message) > 3000) {
     http_response_code(400);
     echo json_encode([

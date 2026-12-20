@@ -24,6 +24,7 @@ import { trackEvent } from '../utils/analytics.ts';
 interface ConsultationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultDivision?: string;
 }
 
 type PaymentMode = 'stk' | 'manual';
@@ -42,6 +43,7 @@ interface GatewayStatus {
 export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   isOpen,
   onClose,
+  defaultDivision,
 }) => {
   const settings = getAdminSettings();
 
@@ -88,6 +90,13 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   useEffect(() => {
     stkStatusRef.current = stkStatus;
   }, [stkStatus]);
+
+  // Sync optional pre-selected engineering division when opened from a specific service page
+  useEffect(() => {
+    if (isOpen && defaultDivision) {
+      setSolutionType(defaultDivision);
+    }
+  }, [isOpen, defaultDivision]);
 
   // Fetch gateway readiness when modal opens
   useEffect(() => {
@@ -238,6 +247,12 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     setStkErrorDetails('');
     setIsSimulatedPrompt(false);
     trackEvent('consultation_stk_initiate', { division: solutionType, fee: currentFee });
+    trackEvent('checkout_initiated', {
+      item_type: 'site_survey',
+      division: solutionType,
+      fee: currentFee,
+      payment_mode: 'stk',
+    });
 
     try {
       const response = await fetch('/api/mpesa/stkpush', {
@@ -405,6 +420,12 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     saveConsultation(newBooking);
     setConfirmedBooking(newBooking);
     trackEvent('consultation_booked', { division: solutionType, fee: currentFee });
+    trackEvent('checkout_completed', {
+      item_type: 'site_survey',
+      division: solutionType,
+      fee: currentFee,
+      payment_status: paymentInfo.status,
+    });
   };
 
   return (
@@ -414,23 +435,23 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       aria-labelledby="consultation-modal-title"
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="bg-white max-w-2xl w-full my-8 border border-neutral-300 shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-white max-w-2xl w-full my-4 sm:my-8 border border-neutral-300 shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="bg-[#0A0A0A] text-white p-5 sm:p-6 flex items-start justify-between">
+        <div className="bg-[#0A0A0A] text-white p-4 sm:p-6 flex items-start justify-between gap-3">
           <div>
             <div className="text-[11px] font-mono tracking-widest text-[#2DD4BF] uppercase mb-1">
-              Demi Tech Solutions · Engineering Appointment
+              Demi Tech Solutions · 100% Redeemable Site Survey
             </div>
-            <h3 id="consultation-modal-title" className="text-xl font-extrabold tracking-tight">
-              Book a Paid Engineering Consultation
+            <h3 id="consultation-modal-title" className="text-lg sm:text-xl font-extrabold tracking-tight">
+              Book a Redeemable Engineering Site Survey
             </h3>
             <p className="text-xs text-neutral-400 mt-1">
-              Remote assessment (KES {settings.consultationFeeRemote.toLocaleString()}) or scheduled site survey (from KES {settings.consultationFeeLocal.toLocaleString()}, subject to location &amp; scope).
+              Remote review (KES {settings.consultationFeeRemote.toLocaleString()}) or on-site survey &amp; BOQ (from KES {settings.consultationFeeLocal.toLocaleString()}) — 100% credited toward installation within 30 days.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0"
             aria-label="Close consultation modal"
           >
             <X className="w-5 h-5" />
@@ -439,7 +460,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
 
         {/* Content Body */}
         {confirmedBooking ? (
-          <div className="p-6 sm:p-8 space-y-6">
+          <div className="p-5 sm:p-8 space-y-6 max-h-[82dvh] overflow-y-auto">
             <div className="p-5 bg-neutral-50 border border-neutral-200 text-center">
               <CheckCircle2 className="w-12 h-12 text-[#0F766E] mx-auto mb-3" />
               <h4 className="text-lg font-extrabold text-black mb-1">
@@ -501,7 +522,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-6 sm:p-8 space-y-5 max-h-[75vh] overflow-y-auto">
+          <div className="p-4 sm:p-8 space-y-5 max-h-[78dvh] sm:max-h-[75vh] overflow-y-auto">
             {errorMsg && (
               <div className="p-3 bg-neutral-100 border border-black text-xs text-black font-semibold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-black shrink-0" />
@@ -521,7 +542,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   placeholder="e.g. Denis Omondi"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
 
@@ -534,7 +555,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   placeholder="e.g. Victoria Plaza / Residence"
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </div>
@@ -550,7 +571,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   placeholder="e.g. 0712345678 or +254 712 345678"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
 
@@ -564,7 +585,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   placeholder="e.g. name@company.co.ke"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </div>
@@ -577,7 +598,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <select
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 >
                   {KENYA_COUNTIES.map((c) => (
                     <option key={c} value={c}>
@@ -597,7 +618,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   placeholder="e.g. Milimani, Kisumu"
                   value={town}
                   onChange={(e) => setTown(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </div>
@@ -609,7 +630,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
               <select
                 value={solutionType}
                 onChange={(e) => setSolutionType(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
               >
                 <option value="Intelligent Solar & Energy Management">01 · Intelligent Solar &amp; Energy Management</option>
                 <option value="Smart Homes & Building Automation">02 · Smart Homes &amp; Building Automation</option>
@@ -618,6 +639,8 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <option value="Business Systems & Automation">05 · Business Systems &amp; Automation (POS, ERP, eTIMS)</option>
                 <option value="Electrical & Property Technology">06 · Electrical &amp; Property Technology</option>
                 <option value="Technology Sourcing & Procurement">07 · Technology Sourcing &amp; Procurement</option>
+                <option value="ERPNext Configuration, Deployment & Support">08 · ERPNext Configuration, Deployment &amp; Support</option>
+                <option value="SQL Database Integration & Metabase Business Intelligence">09 · SQL Database Integration &amp; Metabase Business Intelligence</option>
                 <option value="Integrated Multi-System Solution">Integrated Multi-System Solution</option>
               </select>
             </div>
@@ -632,7 +655,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 placeholder="Describe property type, number of rooms/zones, backup goals, camera points, or software requirements..."
                 value={projectDescription}
                 onChange={(e) => setProjectDescription(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
               />
             </div>
 
@@ -695,20 +718,20 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-200 pb-3">
                 <div>
                   <div className="font-bold text-black text-sm">
-                    Indicative Fee: <span className="font-mono text-base">KES {currentFee.toLocaleString()}</span>
+                    Redeemable Survey Fee: <span className="font-mono text-base">KES {currentFee.toLocaleString()}</span>
                   </div>
-                  <div className="text-[11px] text-neutral-500">
-                    General initial project enquiries remain free of charge.
+                  <div className="text-[11px] text-neutral-600">
+                    100% deducted from your installation invoice when commissioned within 30 days.
                   </div>
                 </div>
-                <div className="flex items-center gap-1 p-1 bg-neutral-200 text-xs">
+                <div className="flex items-center gap-1 p-1 bg-neutral-200 text-xs w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => {
                       setPaymentMode('stk');
                       setErrorMsg('');
                     }}
-                    className={`px-3 py-1 font-bold text-xs transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 min-h-[38px] font-bold text-xs transition-colors cursor-pointer text-center ${
                       paymentMode === 'stk' ? 'bg-black text-white shadow-sm' : 'text-neutral-700 hover:text-black'
                     }`}
                   >
@@ -720,7 +743,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                       setPaymentMode('manual');
                       setErrorMsg('');
                     }}
-                    className={`px-3 py-1 font-bold text-xs transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 min-h-[38px] font-bold text-xs transition-colors cursor-pointer text-center ${
                       paymentMode === 'manual' ? 'bg-black text-white shadow-sm' : 'text-neutral-700 hover:text-black'
                     }`}
                   >
@@ -751,7 +774,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                       value={stkPhone}
                       onChange={(e) => setStkPhone(e.target.value)}
                       disabled={stkStatus === 'initiating' || stkStatus === 'pending_pin'}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none disabled:bg-neutral-100"
+                      className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs font-mono border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none disabled:bg-neutral-100"
                     />
                     <span className="text-[11px] text-neutral-500 mt-1 block">
                       Confirm the Safaricom line to receive the Lipa na M-Pesa payment prompt.
@@ -916,7 +939,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                         placeholder="e.g. SK98MX42LQ"
                         value={mpesaCode}
                         onChange={(e) => setMpesaCode(e.target.value)}
-                        className="w-full px-3 py-2 text-xs font-mono uppercase border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                        className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs font-mono uppercase border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                       />
                     </div>
 

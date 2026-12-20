@@ -4,22 +4,27 @@
  */
 
 import React, { useState } from 'react';
+import { trackEvent } from '../utils/analytics.ts';
 
 export const WhatsAppFloatingButton: React.FC = () => {
   const [isHovered, setIsHovered] = useState(false);
 
-  // Exact WhatsApp link and prefilled message as specified
+  // Exact WhatsApp link and prefilled message preserved
   const whatsappUrl =
     'https://wa.me/254703293201?text=Hello%20Demi%20Tech%20Solutions%2C%20I%20would%20like%20to%20enquire%20about%20booking%20a%20professional%20consultation.';
 
   return (
     <aside
       aria-label="WhatsApp Instant Consultation"
-      className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 select-none"
+      style={{
+        bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
+        right: 'calc(1rem + env(safe-area-inset-right, 0px))',
+      }}
+      className="fixed sm:!bottom-6 sm:!right-6 z-30 flex items-center gap-2.5 select-none pointer-events-none"
     >
       {/* Subtle Desktop Tooltip Label */}
       <span
-        className={`hidden sm:inline-block bg-neutral-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-md whitespace-nowrap transition-all duration-200 pointer-events-none ${
+        className={`hidden md:inline-block bg-[#0A0A0A] border border-neutral-700 text-white text-xs font-semibold px-3 py-1.5 shadow-lg whitespace-nowrap transition-all duration-200 pointer-events-none ${
           isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
         }`}
       >
@@ -32,14 +37,17 @@ export const WhatsAppFloatingButton: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Demi Tech Solutions on WhatsApp"
+        onClick={() => trackEvent('whatsapp_click', { context: 'floating_button' })}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="w-14 h-14 sm:w-15 sm:h-15 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white flex items-center justify-center shadow-[0_4px_18px_rgba(0,0,0,0.22)] hover:shadow-[0_6px_24px_rgba(37,211,102,0.45)] transition-all duration-300 hover:scale-108 active:scale-95 cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
+        onFocus={() => setIsHovered(true)}
+        onBlur={() => setIsHovered(false)}
+        className="pointer-events-auto w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-white flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.24)] hover:shadow-[0_8px_26px_rgba(37,211,102,0.42)] transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/50"
       >
-        {/* Official WhatsApp Speech Bubble + Handset SVG */}
+        {/* Recognizable Official WhatsApp Icon */}
         <svg
           viewBox="0 0 32 32"
-          className="w-8 h-8 sm:w-8.5 sm:h-8.5 fill-current transition-transform duration-300 group-hover:scale-105"
+          className="w-7 h-7 sm:w-8 sm:h-8 fill-current"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >

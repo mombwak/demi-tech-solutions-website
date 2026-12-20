@@ -60,7 +60,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <Phone className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-[10px] text-neutral-500 uppercase">Telephone</div>
-                  <a href={`tel:${COMPANY_INFO.phoneRaw}`} className="text-white font-bold hover:underline">
+                  <a
+                    href={`tel:${COMPANY_INFO.phoneRaw}`}
+                    onClick={() => trackEvent('phone_click', { context: 'contact_section' })}
+                    className="text-white font-bold hover:underline"
+                  >
                     {COMPANY_INFO.phone}
                   </a>
                 </div>
@@ -87,7 +91,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <Mail className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-[10px] text-neutral-500 uppercase">Email</div>
-                  <a href={`mailto:${COMPANY_INFO.email}`} className="text-white font-bold hover:underline">
+                  <a
+                    href={`mailto:${COMPANY_INFO.email}`}
+                    onClick={() => trackEvent('email_click', { context: 'contact_section' })}
+                    className="text-white font-bold hover:underline"
+                  >
                     {COMPANY_INFO.email}
                   </a>
                 </div>
@@ -97,7 +105,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <Globe className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-[10px] text-neutral-500 uppercase">Website</div>
-                  <span className="text-white font-bold">{COMPANY_INFO.website}</span>
+                  <a
+                    href={COMPANY_INFO.website}
+                    className="text-white font-bold hover:underline"
+                  >
+                    {COMPANY_INFO.website}
+                  </a>
                 </div>
               </div>
             </div>

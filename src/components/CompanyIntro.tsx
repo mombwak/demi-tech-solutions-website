@@ -30,10 +30,10 @@ export const CompanyIntro: React.FC<CompanyIntroProps> = ({
 
             <div className="space-y-4 text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl">
               <p>
-                Modern properties and growing businesses depend on interdependent systems: power needs clean distribution, automation needs dependable networks, security needs resilient backup power, and software needs reliable hardware endpoints.
+                Modern properties and growing businesses depend on interdependent systems: retail and hospitality counters require reliable POS systems backed by UPS and stable networks, premises depend on well-placed CCTV surveillance and perimeter security installations (access control, electric fencing, and alarms), and operations require resilient solar backup and clean connectivity.
               </p>
               <p>
-                From our Kisumu base across Western Kenya into Nairobi and regional centres, Demi Tech Solutions coordinates design, deployment, and ongoing maintenance under single-point engineering accountability.
+                From our Kisumu base across Western Kenya into Nairobi and regional centres, Demi Tech Solutions coordinates POS systems, CCTV and security installations, smart automation, solar energy, and procurement under single-point engineering accountability.
               </p>
             </div>
 

@@ -4,15 +4,17 @@
  */
 
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { PageView } from './types.ts';
+import { DigitalFieldGuide, PageView } from './types.ts';
 import { ENGINEERING_DIVISIONS } from './data/divisions.ts';
 import { getPageFromLocation, updateBrowserUrl } from './utils/navigation.ts';
 import { initAnalytics, trackEvent } from './utils/analytics.ts';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
 import {
+  HomeKenyanConditionsStrip,
   HomeDivisionsSection,
   HomeProblemMatcherSection,
+  HomeFieldGuidesSection,
   HomeSolutionsPreviewSection,
   HomeFinalCtaSection,
 } from './components/HomeSections.tsx';
@@ -29,7 +31,7 @@ import { CompanyIntro } from './components/CompanyIntro.tsx';
 import { ConsultationSection } from './components/ConsultationSection.tsx';
 import { TechnicianNetworkSection } from './components/TechnicianNetworkSection.tsx';
 import { AboutSection } from './components/AboutSection.tsx';
-import { InsightsSection } from './components/InsightsSection.tsx';
+import { InsightsSection, FieldGuideCheckoutModal } from './components/InsightsSection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
 import { InvestorsSection } from './components/InvestorsSection.tsx';
 import { ProposalRequestSection } from './components/ProposalRequestSection.tsx';
@@ -50,12 +52,21 @@ const AdminPortalModal = lazy(() =>
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageView>(() => getPageFromLocation());
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
+  const [defaultConsultationDivision, setDefaultConsultationDivision] = useState<string | undefined>(
+    undefined
+  );
   const [technicianModalOpen, setTechnicianModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(() => getPageFromLocation() === 'admin');
   const [preselectedHomeServices, setPreselectedHomeServices] = useState<string[]>([]);
   const [preselectedSourcingCategory, setPreselectedSourcingCategory] = useState<string | undefined>(
     undefined
   );
+  const [selectedFieldGuide, setSelectedFieldGuide] = useState<DigitalFieldGuide | null>(null);
+
+  const openConsultation = (defaultDivision?: string) => {
+    setDefaultConsultationDivision(defaultDivision);
+    setConsultationModalOpen(true);
+  };
 
   // Initialize analytics safely & sync initial URL metadata/canonical tags
   useEffect(() => {
@@ -126,6 +137,19 @@ export default function App() {
     }
   };
 
+  const scrollToMaintenance = () => {
+    if (currentPage !== 'home') {
+      handleNavigate('maintenance');
+      return;
+    }
+    const el = document.getElementById('maintenance-contracts');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      handleNavigate('maintenance');
+    }
+  };
+
   const activeDivision =
     currentPage !== 'service-sourcing'
       ? ENGINEERING_DIVISIONS.find((d) => d.page === currentPage)
@@ -145,7 +169,7 @@ export default function App() {
       <Header
         currentPage={currentPage}
         onNavigate={(p) => handleNavigate(p)}
-        onOpenConsultation={() => setConsultationModalOpen(true)}
+        onOpenConsultation={() => openConsultation()}
       />
 
       {/* Main Content */}
@@ -153,35 +177,55 @@ export default function App() {
         {(currentPage === 'home' || currentPage === 'admin') && (
           <>
             <Hero
-              onOpenConsultation={() => setConsultationModalOpen(true)}
+              onOpenConsultation={(div) => openConsultation(div)}
               onSourceEquipment={() => handleNavigate('service-sourcing')}
               onStartEnquiry={() => scrollToHomeEnquiry()}
+              onJumpToMaintenance={scrollToMaintenance}
+              onExploreSolutions={() => {
+                const el = document.getElementById('divisions');
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                  handleNavigate('solutions');
+                }
+              }}
             />
+            <HomeKenyanConditionsStrip />
             <HomeDivisionsSection
               onNavigate={(p) => handleNavigate(p)}
               onEnquireDivision={(serviceName) => scrollToHomeEnquiry(serviceName)}
+              onOpenConsultation={(div) => openConsultation(div)}
             />
+            <ConsultationSection onOpenConsultation={(div) => openConsultation(div)} />
             <HomeProblemMatcherSection
               onSelectNeed={(targetPage, category) => handleNavigate(targetPage, category)}
+            />
+            <MaintenanceSection
+              onStartProject={(svc) => scrollToHomeEnquiry(svc)}
+              onOpenConsultation={(div) => openConsultation(div)}
+              onNavigate={(p) => handleNavigate(p)}
+            />
+            <HomeFieldGuidesSection
+              onNavigateInsights={() => handleNavigate('insights')}
+              onOrderGuide={(guide) => setSelectedFieldGuide(guide)}
             />
             <HomeSolutionsPreviewSection onNavigate={(p) => handleNavigate(p)} />
             <WhyUs />
             <LeadershipMissionSection
               compactHomeMode={true}
               onLearnMore={() => handleNavigate('about')}
-              onOpenConsultation={() => setConsultationModalOpen(true)}
+              onOpenConsultation={() => openConsultation()}
             />
             <ProjectsPortfolio
               compactHomeMode={true}
-              onOpenConsultation={() => setConsultationModalOpen(true)}
+              onOpenConsultation={() => openConsultation()}
               onViewAllProjects={() => handleNavigate('projects')}
             />
             <EngineeringProcessSection />
-            <MaintenanceSection onStartProject={() => scrollToHomeEnquiry()} />
             <HomeFinalCtaSection
               onStartProject={() => scrollToHomeEnquiry()}
               onSourceEquipment={() => handleNavigate('service-sourcing')}
-              onOpenPaidConsultation={() => setConsultationModalOpen(true)}
+              onOpenPaidConsultation={() => openConsultation()}
             />
             <section id="home-project-enquiry" className="py-16 sm:py-24 bg-neutral-100 border-b border-neutral-200">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -189,20 +233,30 @@ export default function App() {
                   id="homepage-enquiry"
                   initialServices={preselectedHomeServices}
                   sourcePage="homepage"
-                  heading="Start Your Project or Request an Engineering Assessment"
-                  subheading="Share your facility location, selected divisions, and project stage. General enquiries are free of charge, or schedule a paid site assessment anytime."
-                  onOpenPaidConsultation={() => setConsultationModalOpen(true)}
+                  heading="Request a Package Quote or Project Assessment"
+                  subheading="Share your facility location, selected divisions, and project stage. General package quotes are free of charge, or lock in a 100% redeemable site survey anytime."
+                  onOpenPaidConsultation={() => openConsultation()}
                 />
               </div>
             </section>
           </>
         )}
 
+        {/* Dedicated Maintenance & Monitoring Contracts Page (/maintenance/) */}
+        {currentPage === 'maintenance' && (
+          <MaintenanceSection
+            standalonePage={true}
+            onNavigate={(p) => handleNavigate(p)}
+            onStartProject={(svc) => scrollToHomeEnquiry(svc)}
+            onOpenConsultation={(div) => openConsultation(div)}
+          />
+        )}
+
         {/* Dedicated Technology Sourcing & Procurement Page (/services/technology-sourcing/) */}
         {currentPage === 'service-sourcing' && (
           <TechnologySourcingPage
             onNavigate={(p) => handleNavigate(p)}
-            onOpenConsultation={() => setConsultationModalOpen(true)}
+            onOpenConsultation={() => openConsultation('Technology Sourcing & Procurement')}
             initialCategory={preselectedSourcingCategory}
           />
         )}
@@ -212,7 +266,7 @@ export default function App() {
           <ServicePageLayout
             division={activeDivision}
             onNavigate={(p) => handleNavigate(p)}
-            onOpenConsultation={() => setConsultationModalOpen(true)}
+            onOpenConsultation={(div) => openConsultation(div)}
           />
         )}
 
@@ -220,66 +274,69 @@ export default function App() {
         {currentPage === 'solutions' && (
           <IntegratedSolutionsPage
             onNavigate={(p) => handleNavigate(p)}
-            onOpenConsultation={() => setConsultationModalOpen(true)}
+            onOpenConsultation={() => openConsultation('Integrated Multi-System Solution')}
           />
         )}
 
         {currentPage === 'about' && (
           <>
-            <AboutSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <AboutSection onOpenConsultation={() => openConsultation()} />
             <LeadershipMissionSection
-              onOpenConsultation={() => setConsultationModalOpen(true)}
+              onOpenConsultation={() => openConsultation()}
             />
             <CompanyIntro
               onLearnMore={() => handleNavigate('solutions')}
-              onOpenConsultation={() => setConsultationModalOpen(true)}
+              onOpenConsultation={() => openConsultation()}
             />
             <WhyUs />
             <EngineeringProcessSection />
-            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ContactSection onOpenConsultation={() => openConsultation()} />
           </>
         )}
 
         {currentPage === 'projects' && (
           <>
-            <ProjectsPortfolio onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ProjectsPortfolio onOpenConsultation={() => openConsultation()} />
             <EngineeringProcessSection />
-            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ContactSection onOpenConsultation={() => openConsultation()} />
           </>
         )}
 
         {currentPage === 'insights' && (
           <>
-            <InsightsSection onOpenConsultation={() => setConsultationModalOpen(true)} />
-            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <InsightsSection
+              onOpenConsultation={(div) => openConsultation(div)}
+              onOrderGuide={(guide) => setSelectedFieldGuide(guide)}
+            />
+            <ContactSection onOpenConsultation={() => openConsultation()} />
           </>
         )}
 
         {currentPage === 'technician-network' && (
           <>
             <TechnicianNetworkSection onOpenApplication={() => setTechnicianModalOpen(true)} />
-            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ContactSection onOpenConsultation={() => openConsultation()} />
           </>
         )}
 
         {currentPage === 'investors' && (
           <>
-            <InvestorsSection onOpenConsultation={() => setConsultationModalOpen(true)} />
-            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <InvestorsSection onOpenConsultation={() => openConsultation()} />
+            <ContactSection onOpenConsultation={() => openConsultation()} />
           </>
         )}
 
         {currentPage === 'proposals' && (
           <>
-            <ProposalRequestSection onOpenConsultation={() => setConsultationModalOpen(true)} />
-            <ConsultationSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ProposalRequestSection onOpenConsultation={() => openConsultation()} />
+            <ConsultationSection onOpenConsultation={(div) => openConsultation(div)} />
           </>
         )}
 
         {currentPage === 'contact' && (
           <>
-            <ContactSection onOpenConsultation={() => setConsultationModalOpen(true)} />
-            <ConsultationSection onOpenConsultation={() => setConsultationModalOpen(true)} />
+            <ContactSection onOpenConsultation={() => openConsultation()} />
+            <ConsultationSection onOpenConsultation={(div) => openConsultation(div)} />
           </>
         )}
       </main>
@@ -287,8 +344,14 @@ export default function App() {
       {/* Footer */}
       <Footer
         onNavigate={handleNavigate}
-        onOpenConsultation={() => setConsultationModalOpen(true)}
+        onOpenConsultation={() => openConsultation()}
         onOpenAdminPortal={() => setAdminModalOpen(true)}
+      />
+
+      {/* Paid Field Guide Checkout Modal (accessible 24/7 from Homepage & Knowledge Centre) */}
+      <FieldGuideCheckoutModal
+        guide={selectedFieldGuide}
+        onClose={() => setSelectedFieldGuide(null)}
       />
 
       {/* Lazy-Loaded Modals */}
@@ -297,6 +360,7 @@ export default function App() {
           <ConsultationModal
             isOpen={consultationModalOpen}
             onClose={() => setConsultationModalOpen(false)}
+            defaultDivision={defaultConsultationDivision}
           />
         )}
         {technicianModalOpen && (

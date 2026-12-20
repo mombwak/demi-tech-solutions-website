@@ -120,23 +120,23 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
       aria-labelledby="technician-modal-title"
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="bg-white max-w-2xl w-full my-8 border border-neutral-300 shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-white max-w-2xl w-full my-4 sm:my-8 border border-neutral-300 shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="bg-black text-white p-5 sm:p-6 flex items-start justify-between">
+        <div className="bg-black text-white p-4 sm:p-6 flex items-start justify-between gap-3">
           <div>
             <div className="text-[11px] font-mono tracking-widest text-neutral-400 uppercase mb-1">
               Demi Tech Solutions · Professional Contractor Network
             </div>
-            <h3 id="technician-modal-title" className="text-xl font-extrabold tracking-tight">
+            <h3 id="technician-modal-title" className="text-lg sm:text-xl font-extrabold tracking-tight">
               Technician Onboarding Application
             </h3>
             <p className="text-xs text-neutral-400 mt-1">
-              Project-based collaboration for verified installers, technicians & systems engineers.
+              Project-based collaboration for verified installers, technicians &amp; systems engineers.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0"
             aria-label="Close technician modal"
           >
             <X className="w-5 h-5" />
@@ -145,7 +145,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
 
         {/* Form or Success State */}
         {submittedApp ? (
-          <div className="p-6 sm:p-8 space-y-6">
+          <div className="p-5 sm:p-8 space-y-6 max-h-[82dvh] overflow-y-auto">
             <div className="p-5 bg-neutral-50 border border-neutral-200 text-center">
               <CheckCircle2 className="w-12 h-12 text-black mx-auto mb-3" />
               <h4 className="text-lg font-extrabold text-black mb-1">
@@ -209,7 +209,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5 max-h-[75vh] overflow-y-auto">
+          <form onSubmit={handleSubmit} className="p-4 sm:p-8 space-y-5 max-h-[78dvh] sm:max-h-[75vh] overflow-y-auto">
             {errorMsg && (
               <div className="p-3 bg-neutral-100 border border-neutral-300 text-xs text-black font-semibold">
                 {errorMsg}
@@ -228,7 +228,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                   placeholder="e.g. Dennis Ochieng"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 />
               </div>
 
@@ -242,7 +242,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                   placeholder="e.g. +254 722 123456"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 />
               </div>
             </div>
@@ -258,7 +258,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                   placeholder="e.g. d.ochieng@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 />
               </div>
 
@@ -269,7 +269,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                 <select
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 >
                   {KENYA_COUNTIES.map((c) => (
                     <option key={c} value={c}>
@@ -289,7 +289,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                   placeholder="e.g. Kisumu Central / Kondele"
                   value={town}
                   onChange={(e) => setTown(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 />
               </div>
             </div>
@@ -334,7 +334,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                 <select
                   value={yearsExperience}
                   onChange={(e) => setYearsExperience(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 >
                   <option value="1-2 years">1 - 2 years (Junior Technician)</option>
                   <option value="3-5 years">3 - 5 years (Experienced Lead)</option>
@@ -350,7 +350,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                 <select
                   value={availability}
                   onChange={(e) => setAvailability(e.target.value as TechnicianApplication['availability'])}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 >
                   <option value="Immediate">Immediate (On call for active projects)</option>
                   <option value="Within 1 Week">Within 1 Week notice</option>
@@ -371,7 +371,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                 placeholder="List your testing meters, SDS rotary hammer drill, fiber cleavers, network crimpers, wire strippers, fiberglass ladder, safety harness..."
                 value={toolsOwned}
                 onChange={(e) => setToolsOwned(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
               />
               <span className="text-[10px] text-neutral-500">
                 Separated by commas. Network members must possess adequate personal tools for independent site execution.
@@ -415,7 +415,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                 placeholder="Briefly state 2-3 recent sites you installed (e.g., 16-cam Hikvision IP setup at a factory, Cat6A cabling at a clinic in Kisumu, solar inverter installation in Kakamega)..."
                 value={previousExperience}
                 onChange={(e) => setPreviousExperience(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
               />
             </div>
 
@@ -430,7 +430,7 @@ export const TechnicianApplicationModal: React.FC<TechnicianApplicationModalProp
                   placeholder="e.g. EPRA Electrical Wireman Class C2"
                   value={certifications}
                   onChange={(e) => setCertifications(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                  className="w-full px-3 py-2.5 sm:py-2 min-h-[42px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                 />
               </div>
 

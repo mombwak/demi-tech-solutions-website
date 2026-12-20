@@ -43,10 +43,12 @@ export const Header: React.FC<HeaderProps> = ({
 
   const isServicesActive =
     (currentPage.startsWith('service-') && currentPage !== 'service-sourcing') ||
-    currentPage === 'solutions';
+    currentPage === 'solutions' ||
+    currentPage === 'maintenance';
 
   const secondaryNavLinks: { label: string; page: PageView; desc: string }[] = [
-    { label: 'KNOWLEDGE CENTRE', page: 'insights', desc: 'Engineering advisories & planning guides' },
+    { label: 'MAINTENANCE & SLA CONTRACTS', page: 'maintenance', desc: 'Monthly preventative monitoring & emergency response' },
+    { label: 'KNOWLEDGE CENTRE & GUIDES', page: 'insights', desc: 'Engineering advisories & paid implementation kits' },
     { label: 'ABOUT DEMI TECH', page: 'about', desc: 'Our methodology & operational standards' },
     { label: 'CONTACT & ENQUIRY', page: 'contact', desc: 'Project enquiry & consultation scheduling' },
     { label: 'REQUEST PROPOSAL', page: 'proposals', desc: 'Tenders, BOQs & multi-system architecture specs' },
@@ -65,9 +67,12 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    const locked = mobileMenuOpen ? 'hidden' : '';
+    document.body.style.overflow = locked;
+    document.documentElement.style.overflow = locked;
     return () => {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     };
   }, [mobileMenuOpen]);
 
@@ -121,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header role="banner" className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200 w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Three-Zone Top Bar Contract */}
-        <div className="flex items-center justify-between h-18 sm:h-20 gap-8">
+        <div className="flex items-center justify-between h-16 sm:h-[76px] lg:h-20 gap-2 sm:gap-4 lg:gap-8">
           {/* Zone 1: Clean Wordmark Lockup */}
           <a
             href="/"
@@ -130,10 +135,14 @@ export const Header: React.FC<HeaderProps> = ({
               handleNavClick('home');
             }}
             aria-label="Demi Tech Solutions Home"
-            className="flex items-center gap-2.5 text-left hover:opacity-90 transition-opacity shrink-0 whitespace-nowrap"
+            className="flex items-center gap-2 sm:gap-2.5 text-left hover:opacity-90 transition-opacity shrink-0 whitespace-nowrap"
           >
-            <CompanyLogo priority={true} className="w-8 h-8 sm:w-9 sm:h-9" size={36} />
-            <span className="text-sm sm:text-base font-extrabold tracking-tight text-black leading-none whitespace-nowrap">
+            <CompanyLogo
+              priority={true}
+              className="w-7 h-7 min-[375px]:w-8 min-[375px]:h-8 sm:w-9 sm:h-9"
+              size={36}
+            />
+            <span className="text-[13px] min-[375px]:text-sm sm:text-base font-extrabold tracking-tight text-black leading-none whitespace-nowrap">
               DEMI TECH SOLUTIONS
             </span>
           </a>
@@ -179,9 +188,9 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
 
               {divisionsMenuOpen && (
-                <div className="absolute top-full left-0 mt-1 w-80 bg-white border border-neutral-300 shadow-2xl p-2 z-50 max-h-[82vh] overflow-y-auto">
+                <div className="absolute top-full left-0 mt-1 w-[340px] bg-white border border-neutral-300 shadow-2xl p-2 z-50 max-h-[82vh] overflow-y-auto">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-[#0F766E] font-bold px-3 py-1.5 border-b border-neutral-100">
-                    Seven Engineering Divisions
+                    Engineering, Software &amp; Data Divisions
                   </div>
                   <div className="flex flex-col py-1">
                     {ENGINEERING_DIVISIONS.map((div) => {
@@ -208,7 +217,7 @@ export const Header: React.FC<HeaderProps> = ({
                       );
                     })}
                   </div>
-                  <div className="pt-1.5 mt-1 border-t border-neutral-200">
+                  <div className="pt-1.5 mt-1 border-t border-neutral-200 space-y-1">
                     <a
                       href={getPageUrl('solutions')}
                       onClick={(e) => {
@@ -219,6 +228,17 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <span>Integrated Multi-System Packages</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                    <a
+                      href={getPageUrl('maintenance')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick('maintenance');
+                      }}
+                      className="px-3 py-2 text-xs font-bold text-black hover:bg-neutral-50 flex items-center justify-between"
+                    >
+                      <span>Maintenance &amp; Monitoring Contracts</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#0F766E]" />
                     </a>
                   </div>
                 </div>
@@ -315,10 +335,10 @@ export const Header: React.FC<HeaderProps> = ({
                 trackEvent('consultation_modal_open', { source: 'header' });
                 onOpenConsultation();
               }}
-              aria-label="Request an Engineering Consultation"
+              aria-label="Book a Redeemable Site Survey"
               className="px-5 py-2.5 text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>REQUEST A CONSULTATION</span>
+              <span>BOOK SITE SURVEY</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -331,10 +351,10 @@ export const Header: React.FC<HeaderProps> = ({
                 trackEvent('consultation_modal_open', { source: 'mobile_header' });
                 onOpenConsultation();
               }}
-              aria-label="Request Consultation"
-              className="px-3 py-2 min-h-[36px] text-[11px] font-bold tracking-wide text-white bg-black hover:bg-[#0F766E] transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
+              aria-label="Book Site Survey"
+              className="hidden min-[400px]:inline-flex items-center gap-1 px-3 py-2 min-h-[40px] text-[11px] font-bold tracking-wide text-white bg-black hover:bg-[#0F766E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>CONSULTATION</span>
+              <span>SURVEY</span>
               <ArrowUpRight className="w-3 h-3" />
             </button>
 
@@ -342,141 +362,156 @@ export const Header: React.FC<HeaderProps> = ({
               ref={toggleButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-neutral-800 hover:text-black cursor-pointer"
+              className={`w-11 h-11 flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
+                mobileMenuOpen
+                  ? 'bg-black text-white border-black'
+                  : 'bg-neutral-50 text-black border-neutral-300 hover:bg-neutral-100'
+              }`}
               aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Compact Responsive Mobile Drawer */}
-      {mobileMenuOpen && (
+      {/* Smooth Mobile & Tablet Navigation Drawer */}
+      <div
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden={!mobileMenuOpen}
+        className={`fixed inset-0 top-16 sm:top-[76px] z-50 lg:hidden bg-black/60 backdrop-blur-sm transition-opacity duration-200 ease-out ${
+          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
         <div
-          className="fixed inset-0 top-[72px] sm:top-[80px] z-50 lg:hidden bg-black/60 backdrop-blur-sm"
-          aria-hidden={!mobileMenuOpen}
+          ref={menuRef}
+          id="mobile-navigation-menu"
+          role="region"
+          aria-label="Mobile Navigation Menu"
+          onClick={(e) => e.stopPropagation()}
+          className={`bg-white border-b border-neutral-300 w-full max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain px-4 sm:px-6 pt-4 pb-20 shadow-2xl transition-transform duration-200 ease-out ${
+            mobileMenuOpen ? 'translate-y-0' : '-translate-y-3'
+          }`}
         >
-          <div
-            ref={menuRef}
-            id="mobile-navigation-menu"
-            role="region"
-            aria-label="Mobile Navigation Menu"
-            className="bg-white border-b border-neutral-300 w-full max-h-[calc(100vh-72px)] sm:max-h-[calc(100vh-80px)] overflow-y-auto px-5 pt-4 pb-10 shadow-2xl"
-          >
-            {/* Prominent Mobile Dual Conversion CTAs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenConsultation();
-                }}
-                className="w-full py-3.5 px-4 min-h-[46px] text-center text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>REQUEST A CONSULTATION</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('service-sourcing')}
-                className="w-full py-3.5 px-4 min-h-[46px] text-center text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <PackageSearch className="w-4 h-4" />
-                <span>SOURCE EQUIPMENT FOR ME</span>
-              </button>
-            </div>
+          {/* Prominent Mobile Dual Conversion CTAs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenConsultation();
+              }}
+              className="w-full py-3.5 px-4 min-h-[46px] text-center text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>BOOK REDEEMABLE SITE SURVEY</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" />
+            </button>
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => handleNavClick('service-sourcing')}
+              className="w-full py-3.5 px-4 min-h-[46px] text-center text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <PackageSearch className="w-4 h-4 shrink-0" />
+              <span>SOURCE EQUIPMENT FOR ME</span>
+            </button>
+          </div>
 
-            <div className="text-[10px] font-mono uppercase tracking-widest text-[#0F766E] font-bold mb-2 pb-1 border-b border-neutral-100">
-              Engineering Divisions (01 – 07)
-            </div>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-[#0F766E] font-bold mb-2 pb-1 border-b border-neutral-100">
+            Engineering, Software &amp; Data (01 – 09)
+          </div>
 
-            <nav aria-label="Mobile Divisions Navigation" className="flex flex-col divide-y divide-neutral-100 mb-5">
-              {ENGINEERING_DIVISIONS.map((div) => {
-                const isActive = currentPage === div.page;
-                return (
-                  <a
-                    key={div.id}
-                    href={getPageUrl(div.page)}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(div.page);
-                    }}
-                    className={`py-3 px-2 min-h-[44px] flex items-center justify-between text-xs font-semibold ${
-                      isActive ? 'text-[#0F766E] font-bold bg-[#F0FDFA]' : 'text-neutral-800 hover:text-black'
-                    }`}
-                  >
-                    <span>
-                      {div.number}. {div.title}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-neutral-400" />
-                  </a>
-                );
-              })}
-            </nav>
+          <nav aria-label="Mobile Divisions Navigation" className="flex flex-col divide-y divide-neutral-100 mb-5">
+            {ENGINEERING_DIVISIONS.map((div) => {
+              const isActive = currentPage === div.page;
+              return (
+                <a
+                  key={div.id}
+                  href={getPageUrl(div.page)}
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(div.page);
+                  }}
+                  className={`py-3 px-2 min-h-[44px] flex items-center justify-between gap-2 text-xs font-semibold ${
+                    isActive ? 'text-[#0F766E] font-bold bg-[#F0FDFA]' : 'text-neutral-800 hover:text-black'
+                  }`}
+                >
+                  <span className="leading-snug">
+                    {div.number}. {div.title}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                </a>
+              );
+            })}
+          </nav>
 
-            <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-2 pb-1 border-b border-neutral-100">
-              Platform Navigation
-            </div>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-2 pb-1 border-b border-neutral-100">
+            Platform Navigation
+          </div>
 
-            <nav aria-label="Mobile Navigation Links" className="flex flex-col divide-y divide-neutral-100">
-              {[
-                { label: 'HOME', page: 'home' as PageView },
-                { label: 'INTEGRATED SOLUTIONS', page: 'solutions' as PageView },
-                { label: 'PROJECTS', page: 'projects' as PageView },
-                { label: 'KNOWLEDGE CENTRE', page: 'insights' as PageView },
-                { label: 'ABOUT DEMI TECH', page: 'about' as PageView },
-                { label: 'REQUEST PROPOSAL', page: 'proposals' as PageView },
-                { label: 'STRATEGIC PARTNERS', page: 'investors' as PageView },
-                { label: 'TECHNICIAN NETWORK', page: 'technician-network' as PageView },
-                { label: 'CONTACT & ENQUIRY', page: 'contact' as PageView },
-              ].map((link) => {
-                const isActive = currentPage === link.page;
-                return (
-                  <a
-                    key={link.page}
-                    href={getPageUrl(link.page)}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(link.page);
-                    }}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`py-3 px-2 min-h-[44px] flex items-center justify-between text-xs font-semibold tracking-wide ${
-                      isActive ? 'text-[#0F766E] font-bold bg-[#F0FDFA]' : 'text-neutral-800 hover:text-black'
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    <ChevronRight className="w-4 h-4 text-neutral-400" />
-                  </a>
-                );
-              })}
-            </nav>
+          <nav aria-label="Mobile Navigation Links" className="flex flex-col divide-y divide-neutral-100">
+            {[
+              { label: 'HOME', page: 'home' as PageView },
+              { label: 'INTEGRATED SOLUTIONS', page: 'solutions' as PageView },
+              { label: 'MAINTENANCE & MONITORING', page: 'maintenance' as PageView },
+              { label: 'PROJECTS', page: 'projects' as PageView },
+              { label: 'KNOWLEDGE CENTRE & GUIDES', page: 'insights' as PageView },
+              { label: 'ABOUT DEMI TECH', page: 'about' as PageView },
+              { label: 'REQUEST PROPOSAL', page: 'proposals' as PageView },
+              { label: 'STRATEGIC PARTNERS', page: 'investors' as PageView },
+              { label: 'TECHNICIAN NETWORK', page: 'technician-network' as PageView },
+              { label: 'CONTACT & ENQUIRY', page: 'contact' as PageView },
+            ].map((link) => {
+              const isActive = currentPage === link.page;
+              return (
+                <a
+                  key={link.page}
+                  href={getPageUrl(link.page)}
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.page);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`py-3 px-2 min-h-[44px] flex items-center justify-between gap-2 text-xs font-semibold tracking-wide ${
+                    isActive ? 'text-[#0F766E] font-bold bg-[#F0FDFA]' : 'text-neutral-800 hover:text-black'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                </a>
+              );
+            })}
+          </nav>
 
-            <div className="pt-5 mt-4 border-t border-neutral-200 grid grid-cols-2 gap-2 text-xs font-semibold">
-              <a
-                href={`tel:${COMPANY_INFO.phoneRaw}`}
-                onClick={() => trackEvent('phone_click', { context: 'mobile_drawer' })}
-                className="py-3 px-3 min-h-[44px] bg-neutral-100 text-neutral-900 border border-neutral-200 flex items-center justify-center gap-2"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Call Desk</span>
-              </a>
-              <a
-                href={COMPANY_INFO.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent('whatsapp_click', { context: 'mobile_drawer' })}
-                className="py-3 px-3 min-h-[44px] bg-neutral-100 text-neutral-900 border border-neutral-200 flex items-center justify-center gap-2"
-              >
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
-              </a>
-            </div>
+          <div className="pt-5 mt-4 border-t border-neutral-200 grid grid-cols-2 gap-2.5 text-xs font-semibold">
+            <a
+              href={`tel:${COMPANY_INFO.phoneRaw}`}
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => trackEvent('phone_click', { context: 'mobile_drawer' })}
+              className="py-3 px-3 min-h-[44px] bg-neutral-100 text-neutral-900 border border-neutral-200 flex items-center justify-center gap-2"
+            >
+              <Phone className="w-3.5 h-3.5 shrink-0" />
+              <span>Call Desk</span>
+            </a>
+            <a
+              href={COMPANY_INFO.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => trackEvent('whatsapp_click', { context: 'mobile_drawer' })}
+              className="py-3 px-3 min-h-[44px] bg-neutral-100 text-neutral-900 border border-neutral-200 flex items-center justify-center gap-2"
+            >
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+              <span>WhatsApp</span>
+            </a>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 };

@@ -26,6 +26,7 @@ import { PageView, CustomerEnquiry } from '../types.ts';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
 import { saveCustomerEnquiry } from '../utils/storage.ts';
 import { trackEvent } from '../utils/analytics.ts';
+import { isValidKenyanPhone } from '../utils/validation.ts';
 
 interface TechnologySourcingPageProps {
   onNavigate: (page: PageView) => void;
@@ -177,6 +178,13 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
       return;
     }
 
+    if (!isValidKenyanPhone(phone)) {
+      setErrorMsg(
+        'Please enter a valid Kenyan phone or WhatsApp number (e.g. 0712 345 678, 0112 345 678, or +254 712 345 678).'
+      );
+      return;
+    }
+
     const cleanEmail = email.trim();
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setErrorMsg('Please provide a valid email address or leave the optional email field blank.');
@@ -302,10 +310,10 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                     trackEvent('cta_click', { cta: 'sourcing_hero_source_for_me' });
                     scrollToProcurementForm();
                   }}
-                  className="px-7 py-4 text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                  className="px-5 sm:px-7 py-4 min-h-[46px] text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>SOURCE EQUIPMENT FOR ME</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 shrink-0" />
                 </button>
 
                 <a
@@ -313,9 +321,9 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent('whatsapp_click', { context: 'sourcing_hero' })}
-                  className="px-6 py-4 text-xs font-bold tracking-wider text-white border border-neutral-700 hover:border-[#2DD4BF] hover:bg-neutral-900 transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="px-5 sm:px-6 py-4 min-h-[46px] text-xs font-bold tracking-wider text-white border border-neutral-700 hover:border-[#2DD4BF] hover:bg-neutral-900 transition-colors flex items-center justify-center gap-2"
                 >
-                  <MessageSquare className="w-4 h-4 text-[#2DD4BF]" />
+                  <MessageSquare className="w-4 h-4 text-[#2DD4BF] shrink-0" />
                   <span>WHATSAPP SOURCING DESK</span>
                 </a>
               </div>
@@ -356,6 +364,65 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Indicative Sourcing Bundles */}
+      {divisionMeta?.packages && divisionMeta.packages.length > 0 && (
+        <section className="py-14 sm:py-20 bg-neutral-50 border-b border-neutral-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mb-10">
+              <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-2">
+                Indicative Procurement Benchmarks
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight mb-2">
+                Typical SME &amp; Enterprise Hardware Supply Tiers
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                Every written quote compares Essential, Recommended, and Premium genuine OEM specifications verified against live distributor stock.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {divisionMeta.packages.map((pkg) => (
+                <div
+                  key={pkg.tierCode}
+                  className={`p-5 sm:p-7 border flex flex-col justify-between ${
+                    pkg.featured ? 'bg-white border-black shadow-sm' : 'bg-white border-neutral-200'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-mono pb-3 mb-3 border-b border-neutral-100">
+                      <span className="text-[#0F766E] font-bold">{pkg.tierCode} BUNDLE</span>
+                      <span className="text-neutral-500">{pkg.idealFor}</span>
+                    </div>
+                    <h3 className="text-lg font-extrabold text-black mb-1">{pkg.name}</h3>
+                    <div className="text-lg sm:text-xl font-mono font-extrabold text-[#0F766E] tabular-nums mb-3">
+                      {pkg.startingPrice}
+                    </div>
+                    <p className="text-xs text-neutral-600 leading-relaxed mb-4">{pkg.summary}</p>
+                    <ul className="space-y-2 mb-6">
+                      {pkg.deliverables.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-neutral-800">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToProcurementForm()}
+                    className="w-full py-3.5 min-h-[44px] text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>REQUEST VERIFIED QUOTE</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 2. 12 Equipment Categories Grid */}
       <section className="py-16 sm:py-24 bg-white border-b border-neutral-200">
@@ -481,7 +548,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
 
           {/* Essential / Recommended / Premium Recommendation Tiers */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 bg-white border border-neutral-200 p-7 sm:p-8">
+            <div className="lg:col-span-6 bg-white border border-neutral-200 p-5 sm:p-8">
               <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-2">
                 Step 3 Comparison Framework
               </div>
@@ -518,7 +585,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
             </div>
 
             {/* Step 4 Quotation Transparency Checklist */}
-            <div className="lg:col-span-6 bg-[#0A0A0A] text-white border border-neutral-800 p-7 sm:p-8">
+            <div className="lg:col-span-6 bg-[#0A0A0A] text-white border border-neutral-800 p-5 sm:p-8">
               <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-2 flex items-center gap-2">
                 <FileText className="w-3.5 h-3.5" />
                 <span>Step 4 Quotation Standard</span>
@@ -547,7 +614,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
       <section id="procurement-request-form" className="py-16 sm:py-24 bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {submittedRecord ? (
-            <div className="bg-neutral-50 border border-neutral-300 p-8 sm:p-10 text-black max-w-3xl mx-auto text-center space-y-5">
+            <div className="bg-neutral-50 border border-neutral-300 p-5 sm:p-10 text-black max-w-3xl mx-auto text-center space-y-5">
               <CheckCircle2 className="w-12 h-12 text-[#0F766E] mx-auto" />
               <div className="text-xs font-mono uppercase tracking-widest text-neutral-500">
                 Procurement Request Reference · {submittedRecord.id}
@@ -588,7 +655,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
               </div>
             </div>
           ) : (
-            <div className="border border-neutral-200 bg-white p-6 sm:p-10">
+            <div className="border border-neutral-200 bg-white p-5 sm:p-10">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 border-b border-neutral-200">
                 <div className="max-w-2xl">
                   <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] font-semibold mb-2">
@@ -671,7 +738,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       placeholder="e.g. Daniel Ochieng"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
 
@@ -683,10 +750,10 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       id="src-phone"
                       type="tel"
                       required
-                      placeholder="+254 7XX XXX XXX"
+                      placeholder="e.g. 0712 345 678 or +254 712 345 678"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
 
@@ -700,7 +767,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       placeholder="name@company.co.ke"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
                 </div>
@@ -714,7 +781,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       id="src-county"
                       value={county}
                       onChange={(e) => setCounty(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       {KENYA_COUNTIES.map((c) => (
                         <option key={c} value={c}>
@@ -735,7 +802,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       placeholder="e.g. Kisumu CBD / Kakamega"
                       value={town}
                       onChange={(e) => setTown(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
 
@@ -747,7 +814,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       id="src-category"
                       value={equipmentCategory}
                       onChange={(e) => setEquipmentCategory(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       {SOURCING_EQUIPMENT_CATEGORIES.map((c) => (
                         <option key={c.id} value={c.title}>
@@ -770,7 +837,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       placeholder="e.g. 6 cameras, 4 laptops, 1 inverter"
                       value={quantity}
                       onChange={(e) => setQuantity(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
                 </div>
@@ -784,7 +851,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       id="src-app"
                       value={intendedApplication}
                       onChange={(e) => setIntendedApplication(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       {APPLICATION_ENVIRONMENTS.map((env) => (
                         <option key={env} value={env}>
@@ -802,7 +869,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       id="src-budget"
                       value={budgetRange}
                       onChange={(e) => setBudgetRange(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       {BUDGET_RANGES_KES.map((b) => (
                         <option key={b} value={b}>
@@ -820,7 +887,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       id="src-timeline"
                       value={timeline}
                       onChange={(e) => setTimeline(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       {TIMELINE_OPTIONS.map((t) => (
                         <option key={t} value={t}>
@@ -843,7 +910,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                       placeholder="Tell us what you need—e.g. '4 laptops for accounting staff running QuickBooks/ERPNext', or 'Hybrid inverter & battery to keep lighting, fridge, Wi-Fi and CCTV running overnight'..."
                       value={equipmentDescription}
                       onChange={(e) => setEquipmentDescription(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
 
@@ -858,7 +925,7 @@ export const TechnologySourcingPage: React.FC<TechnologySourcingPageProps> = ({
                         placeholder="e.g. Also quote installation in Kisumu"
                         value={additionalInfo}
                         onChange={(e) => setAdditionalInfo(e.target.value)}
-                        className="w-full px-3 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                        className="w-full px-3 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                       />
                     </div>
 

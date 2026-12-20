@@ -31,16 +31,16 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   const serviceMarkets = [
-    'Kisumu & Western Kenya (Primary)',
-    'Kakamega, Bungoma & Busia',
-    'Siaya, Homa Bay & Migori',
-    'Kisii, Vihiga & Eldoret',
+    'Kisumu, Oyugis & Western Kenya (Primary)',
+    'Siaya, Busia & Vihiga',
+    'Homa Bay, Migori & Kisii',
+    'Kakamega, Bungoma & Eldoret',
     'Nairobi & Central Commercial Hubs',
     'Nationwide Project Mobilisation',
   ];
 
   return (
-    <footer role="contentinfo" className="bg-black text-white pt-16 pb-12 border-t border-neutral-800">
+    <footer role="contentinfo" className="bg-black text-white pt-14 sm:pt-16 pb-24 sm:pb-12 border-t border-neutral-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Tier */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-12 mb-12 border-b border-neutral-800 gap-8">
@@ -59,9 +59,12 @@ export const Footer: React.FC<FooterProps> = ({
                 DEMI TECH SOLUTIONS
               </span>
             </a>
-            <div className="text-xs font-mono tracking-widest text-[#2DD4BF] uppercase mb-3">
+            <div className="text-xs font-mono tracking-widest text-[#2DD4BF] uppercase mb-2">
               {COMPANY_INFO.tagline}
             </div>
+            <p className="text-sm font-semibold text-white mb-2">
+              {COMPANY_INFO.primarySlogan}
+            </p>
             <p className="text-xs text-neutral-400 leading-relaxed max-w-lg">
               {COMPANY_INFO.description} {COMPANY_INFO.extendedDescription}
             </p>
@@ -76,7 +79,7 @@ export const Footer: React.FC<FooterProps> = ({
               }}
               className="px-6 py-3.5 text-xs font-bold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors cursor-pointer flex items-center gap-2"
             >
-              <span>BOOK CONSULTATION</span>
+              <span>BOOK SITE SURVEY</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
             <a
@@ -94,13 +97,13 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* 4-Column Navigation & Dispatch Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 mb-12 border-b border-neutral-800 text-xs">
-          {/* Col 1: Engineering Divisions */}
+          {/* Col 1: Core & Extended Engineering Divisions */}
           <nav aria-label="Footer Engineering Divisions">
             <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 font-bold mb-4">
-              Engineering Divisions
+              Six Core Service Divisions
             </div>
-            <ul className="space-y-2.5 text-neutral-300">
-              {ENGINEERING_DIVISIONS.map((div) => (
+            <ul className="space-y-2 text-neutral-300">
+              {ENGINEERING_DIVISIONS.slice(0, 6).map((div) => (
                 <li key={div.id}>
                   <a
                     href={getPageUrl(div.page)}
@@ -114,7 +117,26 @@ export const Footer: React.FC<FooterProps> = ({
                   </a>
                 </li>
               ))}
-              <li className="pt-2">
+            </ul>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 font-bold mt-4 mb-2">
+              Procurement &amp; Enterprise Data
+            </div>
+            <ul className="space-y-2 text-neutral-300">
+              {ENGINEERING_DIVISIONS.slice(6).map((div) => (
+                <li key={div.id}>
+                  <a
+                    href={getPageUrl(div.page)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNav(div.page);
+                    }}
+                    className="hover:text-[#2DD4BF] transition-colors block text-left"
+                  >
+                    {div.number}. {div.title}
+                  </a>
+                </li>
+              ))}
+              <li className="pt-1">
                 <a
                   href={getPageUrl('solutions')}
                   onClick={(e) => {
@@ -138,9 +160,10 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2.5 text-neutral-300">
               {[
                 { label: 'Home Overview', page: 'home' as PageView },
+                { label: 'Maintenance & Monitoring SLA', page: 'maintenance' as PageView },
                 { label: 'About Our Engineering', page: 'about' as PageView },
                 { label: 'Project Experience & Showcase', page: 'projects' as PageView },
-                { label: 'Knowledge Centre & Advisories', page: 'insights' as PageView },
+                { label: 'Knowledge Centre & Field Guides', page: 'insights' as PageView },
                 { label: 'Request Engineering Proposal', page: 'proposals' as PageView },
                 { label: 'OEM & Strategic Partners', page: 'investors' as PageView },
                 { label: 'Join Technician Network', page: 'technician-network' as PageView },
@@ -210,6 +233,11 @@ export const Footer: React.FC<FooterProps> = ({
                   className="hover:text-white"
                 >
                   {COMPANY_INFO.email}
+                </a>
+              </div>
+              <div className="text-[11px] text-neutral-400 pt-1">
+                <a href={COMPANY_INFO.website} className="hover:text-[#2DD4BF] underline underline-offset-2">
+                  {COMPANY_INFO.website}
                 </a>
               </div>
             </div>

@@ -7,6 +7,7 @@ export type PageView =
   | 'home'
   | 'about'
   | 'solutions'
+  | 'maintenance'
   | 'service-solar'
   | 'service-smart-homes'
   | 'service-security'
@@ -14,6 +15,8 @@ export type PageView =
   | 'service-business-systems'
   | 'service-electrical'
   | 'service-sourcing'
+  | 'service-erpnext'
+  | 'service-sql-bi'
   | 'projects'
   | 'insights'
   | 'investors'
@@ -29,7 +32,9 @@ export type EngineeringDivisionSlug =
   | 'service-networking'
   | 'service-business-systems'
   | 'service-electrical'
-  | 'service-sourcing';
+  | 'service-sourcing'
+  | 'service-erpnext'
+  | 'service-sql-bi';
 
 export interface CustomerEnquiry {
   id: string;
@@ -92,6 +97,8 @@ export interface EngineeringProposalRequest {
     | 'Advanced Security & Surveillance'
     | 'Enterprise Networks & Digital Infrastructure'
     | 'Business Systems & Automation'
+    | 'ERPNext Configuration, Deployment & Support'
+    | 'SQL Database Integration & Metabase Business Intelligence'
     | 'Electrical & Property Technology'
     | 'Technology Sourcing & Procurement'
     | 'Multi-Division Integrated Infrastructure';
@@ -110,6 +117,17 @@ export interface DivisionCapabilityCategory {
   tagNote?: string;
 }
 
+export interface DivisionPackageTier {
+  tierCode: 'BASIC' | 'BUSINESS' | 'ENTERPRISE';
+  name: string;
+  startingPrice: string;
+  idealFor: string;
+  summary: string;
+  deliverables: string[];
+  featured?: boolean;
+  deliveryNote?: string;
+}
+
 export interface EngineeringDivisionDetail {
   id: string;
   page: EngineeringDivisionSlug;
@@ -119,12 +137,14 @@ export interface EngineeringDivisionDetail {
   headline: string;
   subheadline: string;
   summary: string;
+  startingFrom?: string;
   image: string;
   imageMobile: string;
   imageWebp: string;
   imageAlt: string;
   scopeNote?: string;
   benefits: { title: string; description: string }[];
+  packages?: DivisionPackageTier[];
   categories: DivisionCapabilityCategory[];
   technicalConsiderations?: {
     title: string;
@@ -232,11 +252,30 @@ export interface TechnicianApplication {
   status: 'Received' | 'Under Verification' | 'Shortlisted' | 'Onboarded';
 }
 
+export interface DigitalFieldGuide {
+  id: string;
+  code: string;
+  category:
+    | 'Solar & Energy'
+    | 'POS & ERPNext'
+    | 'CCTV & Security'
+    | 'Networking & MikroTik'
+    | 'SQL & Metabase BI';
+  format: string;
+  title: string;
+  summary: string;
+  priceKes: number;
+  audience: string;
+  includedAssets: string[];
+}
+
 export interface MaintenanceTier {
   id: string;
   code: string;
   name: string;
   positioning: string;
+  startingMonthlyPrice: string;
+  responseWindow: string;
   description: string;
   deliverables: string[];
   suitableFor: string;

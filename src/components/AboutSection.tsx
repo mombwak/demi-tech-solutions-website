@@ -14,7 +14,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   onOpenConsultation,
 }) => {
   return (
-    <section id="about" className="py-20 sm:py-28 bg-white border-b border-neutral-200">
+    <section id="about" className="py-16 sm:py-28 bg-white border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="max-w-3xl mb-16">
@@ -25,7 +25,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             ENGINEERING-FIRST SYSTEMS INTEGRATION.
           </h2>
           <p className="text-base sm:text-lg text-neutral-700 leading-relaxed">
-            Demi Tech Solutions is a technology engineering and systems integration company based in Kisumu, Kenya. We design, integrate, and maintain intelligent residential, commercial, and institutional infrastructure.
+            Demi Tech Solutions is a technology engineering and systems integration company based in Kisumu, Kenya. We design, integrate, and maintain intelligent residential, commercial, and institutional infrastructure—led by our core dealings in POS systems, CCTV surveillance, security installations, solar energy, smart automation, enterprise networking, and hardware sourcing.
           </p>
         </div>
 
@@ -39,7 +39,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               Demi Tech Solutions replaces fragmented contracting with unified engineering discipline.
             </p>
             <p>
-              We align solar power resilience, smart building controls, security surveillance, enterprise networks, business software, and electrical coordination into one coherent system—using appropriately licensed personnel for regulated electrical works.
+              We align Point of Sale (POS) and business software, CCTV surveillance, complete security installations (biometric access control, electric fencing, alarms, and intercoms), solar power resilience, smart building controls, enterprise networks, and electrical coordination into one coherent system—using appropriately licensed personnel for regulated electrical works.
             </p>
 
             <div className="pt-6 border-t border-neutral-200 space-y-4">
@@ -98,7 +98,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           </div>
 
           {/* Right Column: Geographic & Corporate Summary Box */}
-          <div className="lg:col-span-5 bg-[#0A0A0A] text-white p-8 sm:p-10 border border-neutral-800">
+          <div className="lg:col-span-5 bg-[#0A0A0A] text-white p-5 sm:p-10 border border-neutral-800">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-6">
               <MapPin className="w-4 h-4" />
               <span>Service Delivery &amp; Coverage</span>

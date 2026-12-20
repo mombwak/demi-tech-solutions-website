@@ -58,9 +58,18 @@ PRERENDER_ROUTES = [
         'service_type': 'Integrated Technology Infrastructure',
     },
     {
+        'slug': 'maintenance',
+        'title': 'Maintenance & Monitoring SLA Contracts | Demi Tech Solutions Kenya',
+        'description': 'Preventative maintenance, NVR & solar health checks, daily SQL/ERP backups, and priority SLA engineering retainers for SMEs and estates across Kenya.',
+        'h1': 'PREVENT SYSTEM FAILURES BEFORE THEY COST YOU SALES OR EVIDENCE.',
+        'eyebrow': 'Recurring Reliability · SLA Retainers Across Kenya',
+        'breadcrumb': 'Maintenance & Monitoring Contracts',
+        'service_type': 'Preventative Maintenance & Remote System Monitoring SLA',
+    },
+    {
         'slug': 'services/solar-energy-management',
-        'title': 'Intelligent Solar & Energy Management | Demi Tech Solutions Kenya',
-        'description': 'Engineered hybrid solar, LiFePO4 battery storage, and smart energy monitoring infrastructure for residential estates and commercial operations across Kenya.',
+        'title': 'Solar Backup Systems Kenya | Demi Tech Solutions',
+        'description': 'Engineered hybrid solar backup systems Kenya with LiFePO4 battery storage, surge protection & energy monitoring across Kisumu, Western Kenya & Nairobi.',
         'h1': 'INTELLIGENT SOLAR & ENERGY MANAGEMENT.',
         'eyebrow': 'Engineering Division 01 · Power Resilience',
         'breadcrumb': 'Solar & Energy Management',
@@ -68,8 +77,8 @@ PRERENDER_ROUTES = [
     },
     {
         'slug': 'services/smart-homes-automation',
-        'title': 'Smart Homes & Building Automation | Demi Tech Solutions Kenya',
-        'description': 'Centralised smart lighting, climate control, automated shading, keyless access, and building intelligence designed for residences and hospitality developments.',
+        'title': 'Smart Homes & Automation Kenya | Demi Tech Solutions',
+        'description': 'Centralised smart lighting, climate control, motorised shading, smart locks & building automation for residences and hospitality properties in Kenya.',
         'h1': 'SMART HOMES & BUILDING AUTOMATION.',
         'eyebrow': 'Engineering Division 02 · Environment Intelligence',
         'breadcrumb': 'Smart Homes & Automation',
@@ -77,17 +86,17 @@ PRERENDER_ROUTES = [
     },
     {
         'slug': 'services/advanced-security',
-        'title': 'Advanced Security & Surveillance | Demi Tech Solutions Kenya',
-        'description': 'Commercial IP CCTV, access control, perimeter protection, intruder alarms, and fleet monitoring integrated for resilient property security across Kenya.',
-        'h1': 'ADVANCED SECURITY & SURVEILLANCE.',
+        'title': 'CCTV Installation Kisumu & Security Systems | Demi Tech',
+        'description': 'CCTV installation Kisumu, biometric access control Kenya, electric fence installation Kisumu, intruder alarms & Hikvision/Dahua/ZKTeco systems.',
+        'h1': 'CCTV SURVEILLANCE & SECURITY INSTALLATIONS.',
         'eyebrow': 'Engineering Division 03 · Perimeter & Asset Integrity',
-        'breadcrumb': 'Advanced Security & Surveillance',
-        'service_type': 'Advanced Security & Surveillance Engineering',
+        'breadcrumb': 'CCTV Surveillance & Security Installations',
+        'service_type': 'CCTV Surveillance & Security Installations',
     },
     {
         'slug': 'services/enterprise-networking',
-        'title': 'Enterprise Networks & Digital Infrastructure | Demi Tech Solutions Kenya',
-        'description': 'Structured Cat6A cabling, fiber backbones, MikroTik routing, managed multi-zone Wi-Fi, Starlink failover, and resilient server infrastructure.',
+        'title': 'Network Installation Kisumu & Cabling | Demi Tech',
+        'description': 'Network installation Kisumu, structured cabling Kenya, fiber backbones, MikroTik dual-WAN failover & enterprise IT infrastructure services Kenya.',
         'h1': 'ENTERPRISE NETWORKS & DIGITAL INFRASTRUCTURE.',
         'eyebrow': 'Engineering Division 04 · Carrier-Grade Connectivity',
         'breadcrumb': 'Enterprise Networks & Infrastructure',
@@ -95,17 +104,17 @@ PRERENDER_ROUTES = [
     },
     {
         'slug': 'services/business-systems-automation',
-        'title': 'Business Systems & Automation (ERP, POS, eTIMS) | Demi Tech Solutions',
-        'description': 'Implementation, configuration, and integration of ERPNext, Dolibarr, commercial POS, hospital management systems, M-Pesa APIs, and KRA eTIMS compliance.',
-        'h1': 'BUSINESS SYSTEMS & AUTOMATION.',
+        'title': 'POS Systems Kisumu & Business Automation | Demi Tech',
+        'description': 'POS systems Kisumu, business automation Kenya, ERPNext & Dolibarr workflows, M-Pesa reconciliation & KRA eTIMS integration for growing SMEs.',
+        'h1': 'POS SYSTEMS & BUSINESS AUTOMATION.',
         'eyebrow': 'Engineering Division 05 · Commercial & Institutional Platforms',
-        'breadcrumb': 'Business Systems & Automation',
-        'service_type': 'Business Systems & Software Integration',
+        'breadcrumb': 'POS Systems & Business Automation',
+        'service_type': 'POS Systems & Business Automation',
     },
     {
         'slug': 'services/electrical-property-technology',
-        'title': 'Electrical & Property Technology | Demi Tech Solutions Kenya',
-        'description': 'Clean distribution boards, surge & lightning protection, automated gates, security lighting, generator/UPS integration, and pump control with licensed execution.',
+        'title': 'Electrical & Property Technology Kenya | Demi Tech',
+        'description': 'Clean distribution boards, surge & lightning protection, automated gates, security lighting & UPS/generator changeover with licensed execution.',
         'h1': 'ELECTRICAL & PROPERTY TECHNOLOGY.',
         'eyebrow': 'Engineering Division 06 · Foundational Site Power',
         'breadcrumb': 'Electrical & Property Technology',
@@ -113,8 +122,8 @@ PRERENDER_ROUTES = [
     },
     {
         'slug': 'services/technology-sourcing',
-        'title': 'Technology Sourcing & Procurement | Demi Tech Solutions Kenya',
-        'description': 'Engineered technology sourcing and verified hardware procurement across CCTV, solar inverters, LiFePO4 batteries, laptops, servers, networking and POS equipment in Kenya.',
+        'title': 'Technology Sourcing & Procurement Kenya | Demi Tech',
+        'description': 'Genuine CCTV, solar inverters, LiFePO4 batteries, laptops, servers, networking & POS hardware sourcing and procurement advisory across Kenya.',
         'h1': 'THE RIGHT TECHNOLOGY. WITHOUT THE GUESSWORK.',
         'eyebrow': 'Engineering Division 07 · Technology Sourcing & Procurement',
         'breadcrumb': 'Technology Sourcing & Procurement',
@@ -131,6 +140,52 @@ PRERENDER_ROUTES = [
             {
                 'q': 'What if I do not know which equipment model I need?',
                 'a': 'Use the "I am not sure what equipment I need" toggle on our procurement form or describe what you want to achieve, and an engineer will recommend compatible options.'
+            }
+        ],
+    },
+    {
+        'slug': 'services/erpnext-implementation',
+        'title': 'ERPNext Implementation Kenya | Demi Tech Solutions',
+        'description': 'Open-source ERPNext implementation Kenya: deployment, POS configuration, inventory, accounting, data migration & ongoing technical support.',
+        'h1': 'ERPNEXT CONFIGURATION, DEPLOYMENT & SUPPORT.',
+        'eyebrow': 'Engineering Division 08 · ERPNext Systems',
+        'breadcrumb': 'ERPNext Configuration & Support',
+        'service_type': 'ERPNext Configuration, Deployment & Support',
+        'faqs': [
+            {
+                'q': 'Does ERPNext require mandatory recurring per-user software license fees?',
+                'a': 'No. ERPNext is an open-source business management platform, so it does not require mandatory recurring platform license fees. With Demi Tech Solutions, you pay transparently for technical installation, business configuration, custom integrations, staff training, and ongoing support agreements where needed.'
+            },
+            {
+                'q': 'Can you migrate our current stock items and customer balances into ERPNext?',
+                'a': 'Yes. We structure and clean existing Excel spreadsheets or database exports—standardizing SKUs, barcodes, tax brackets, and opening stock valuations prior to launch.'
+            },
+            {
+                'q': 'Can ERPNext integrate with commercial POS hardware, M-Pesa, and existing networks?',
+                'a': 'Yes. We configure ERPNext POS profiles alongside barcode scanners, 80mm receipt printers, UPS-backed counter cabling, and local M-Pesa / KRA eTIMS workflows.'
+            }
+        ],
+    },
+    {
+        'slug': 'services/sql-metabase-bi',
+        'title': 'SQL & Metabase BI Dashboards Kenya | Demi Tech',
+        'description': 'Read-only SQL Server, MySQL & PostgreSQL integration with Metabase BI dashboards for real-time sales, stock & POS reporting across Kenya.',
+        'h1': 'SQL DATABASE INTEGRATION & METABASE BUSINESS INTELLIGENCE.',
+        'eyebrow': 'Engineering Division 09 · SQL & Metabase BI',
+        'breadcrumb': 'SQL & Metabase Business Intelligence',
+        'service_type': 'SQL Database Integration & Metabase Business Intelligence',
+        'faqs': [
+            {
+                'q': 'Do we have to replace our existing POS or accounting software to use Metabase?',
+                'a': 'No. As long as your current POS, ERP, or management software stores records in Microsoft SQL Server, MySQL, MariaDB, or PostgreSQL, we connect Metabase cleanly to visualise your existing operational data without replacing your software.'
+            },
+            {
+                'q': 'Could Metabase dashboards modify or delete records in our live database?',
+                'a': 'No. We configure dedicated read-only SQL reporting user accounts and secure network tunnels so Metabase can only read approved tables or summary views for dashboards.'
+            },
+            {
+                'q': 'Can we access our Metabase dashboards remotely while away from the shop or office?',
+                'a': 'Yes. We configure secure remote HTTPS/VPN access and automated scheduled executive summaries so owners can review daily revenue, stock alerts, and margins safely from anywhere.'
             }
         ],
     },
@@ -264,17 +319,17 @@ if os.path.exists(base_index_path):
 
         # Update initial SSR hero copy so crawlers see route-specific H1 & summary immediately
         page_html = page_html.replace(
-            'Kisumu · Western Kenya · Nationwide Infrastructure',
+            'ENGINEERING INTELLIGENT ENVIRONMENTS',
             safe_eyebrow,
             1,
         )
         page_html = page_html.replace(
-            'ENGINEERING INTELLIGENT ENVIRONMENTS.',
+            'Technology That Protects. Systems That Perform. Solutions That Grow With You.',
             safe_h1,
             1,
         )
         page_html = page_html.replace(
-            'Architectural solar energy management, smart automation, advanced security, enterprise networking, business systems, and property electrical infrastructure engineered to work together seamlessly.',
+            'Demi Tech Solutions designs, integrates and supports intelligent security, energy, networking and business automation systems for homes and businesses across Kenya.',
             safe_desc,
             1,
         )
@@ -302,6 +357,11 @@ if os.path.exists(base_index_path):
                 'provider': {'@id': f'{SITE_BASE}/#organization'},
                 'areaServed': [
                     {'@type': 'City', 'name': 'Kisumu'},
+                    {'@type': 'City', 'name': 'Siaya'},
+                    {'@type': 'City', 'name': 'Busia'},
+                    {'@type': 'City', 'name': 'Vihiga'},
+                    {'@type': 'City', 'name': 'Homa Bay'},
+                    {'@type': 'City', 'name': 'Oyugis'},
                     {'@type': 'State', 'name': 'Western Kenya'},
                     {'@type': 'City', 'name': 'Nairobi'},
                     {'@type': 'Country', 'name': 'Kenya'},

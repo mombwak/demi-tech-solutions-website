@@ -83,9 +83,9 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
       </section>
 
       {/* Main Workflow Form */}
-      <section className="py-16 sm:py-24 bg-neutral-50 border-b border-neutral-200">
+      <section className="py-14 sm:py-24 bg-neutral-50 border-b border-neutral-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white p-8 sm:p-12 border border-neutral-200 shadow-xl">
+          <div className="bg-white p-5 sm:p-12 border border-neutral-200 shadow-xl">
             {submitted ? (
               <div className="text-center py-10 space-y-4">
                 <CheckCircle2 className="w-16 h-16 text-[#0F766E] mx-auto" />
@@ -149,7 +149,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       placeholder="e.g. Imperial Hospitality Group / Mega Mart"
                       value={organisation}
                       onChange={(e) => setOrganisation(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
 
@@ -164,7 +164,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       placeholder="e.g. Eng. Denis Ochieng"
                       value={contactPerson}
                       onChange={(e) => setContactPerson(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
                 </div>
@@ -181,7 +181,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       placeholder="e.g. +254 700 000000"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
 
@@ -195,7 +195,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       placeholder="e.g. procurement@organization.co.ke"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
                 </div>
@@ -209,7 +209,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       id="prop-county"
                       value={county}
                       onChange={(e) => setCounty(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       {KENYA_COUNTIES.map((c) => (
                         <option key={c} value={c}>{c}</option>
@@ -227,7 +227,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       placeholder="e.g. Kisumu Central / Kakamega / Milimani"
                       value={town}
                       onChange={(e) => setTown(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     />
                   </div>
                 </div>
@@ -250,7 +250,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       id="prop-division"
                       value={division}
                       onChange={(e) => setDivision(e.target.value as EngineeringProposalRequest['division'])}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
                     >
                       <option value="Intelligent Solar & Energy Management">01 · Intelligent Solar &amp; Energy Management</option>
                       <option value="Smart Homes & Building Automation">02 · Smart Homes &amp; Building Automation</option>
@@ -259,6 +259,8 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       <option value="Business Systems & Automation">05 · Business Systems &amp; Automation</option>
                       <option value="Electrical & Property Technology">06 · Electrical &amp; Property Technology</option>
                       <option value="Technology Sourcing & Procurement">07 · Technology Sourcing &amp; Procurement</option>
+                      <option value="ERPNext Configuration, Deployment & Support">08 · ERPNext Configuration, Deployment &amp; Support</option>
+                      <option value="SQL Database Integration & Metabase Business Intelligence">09 · SQL Database Integration &amp; Metabase BI</option>
                       <option value="Multi-Division Integrated Infrastructure">Multi-Division Integrated Infrastructure</option>
                     </select>
                   </div>
@@ -271,7 +273,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       id="prop-scope"
                       value={estimatedScope}
                       onChange={(e) => setEstimatedScope(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       <option value="Single commercial unit / retail branch">Single commercial unit / retail branch</option>
                       <option value="Multi-story office building">Multi-story office building</option>
@@ -293,7 +295,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       id="prop-timeline"
                       value={expectedTimeline}
                       onChange={(e) => setExpectedTimeline(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       <option value="Immediate (Within 14 days)">Immediate (Within 14 days)</option>
                       <option value="Within 30–60 days">Within 30–60 days</option>
@@ -310,7 +312,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                       id="prop-budget"
                       value={budgetRange}
                       onChange={(e) => setBudgetRange(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                     >
                       <option value="Under KES 500,000">Under KES 500,000</option>
                       <option value="KES 500,000 – KES 1,000,000">KES 500,000 – KES 1,000,000</option>
@@ -332,7 +334,7 @@ export const ProposalRequestSection: React.FC<ProposalRequestSectionProps> = () 
                     placeholder="Provide details about the existing site infrastructure, number of camera drops, network drops, server room setup, power backup requirements, or software integration goals..."
                     value={projectDescription}
                     onChange={(e) => setProjectDescription(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-xs border border-neutral-300 bg-white focus:border-black focus:outline-none"
                   />
                 </div>
 

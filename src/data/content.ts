@@ -3,44 +3,86 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ProjectItem, InsightArticle } from '../types.ts';
+import { ProjectItem, InsightArticle, DigitalFieldGuide } from '../types.ts';
 
 export const COMPANY_INFO = {
   name: 'DEMI TECH SOLUTIONS',
-  tagline: 'ENGINEERING INTELLIGENT ENVIRONMENTS.',
-  subTagline: 'Security · Energy · Smart Automation · Enterprise Networks · Business Systems',
+  tagline: 'ENGINEERING INTELLIGENT ENVIRONMENTS',
+  primarySlogan:
+    'Technology That Protects. Systems That Perform. Solutions That Grow With You.',
+  subTagline:
+    'Security & Surveillance · Solar Energy · Smart Automation · Enterprise Networks · Business Systems · Electrical Tech',
   description:
-    'Demi Tech Solutions designs, integrates, deploys, and maintains intelligent technology infrastructure for residential, commercial, hospitality, and institutional environments across Kenya.',
+    'Demi Tech Solutions designs, integrates and supports intelligent security, energy, networking and business automation systems for homes and businesses across Kenya.',
   extendedDescription:
-    'Operating remotely with coordinated field engineering teams out of Kisumu, we serve Kisumu and Western Kenya alongside Nairobi and major commercial centres nationwide.',
+    'Operating remotely with coordinated field engineering teams out of Kisumu, we serve Kisumu, Siaya, Busia, Vihiga, Homa Bay, Oyugis, and Western Kenya alongside Nairobi and major commercial centres nationwide.',
   location: 'Kisumu, Kenya',
-  primaryMarket: 'Kisumu & Western Kenya (Kakamega, Bungoma, Busia, Siaya, Homa Bay, Vihiga, Migori)',
-  secondaryMarket: 'Nairobi & Major Kenyan Commercial Centres',
-  phone: '+254 703 293201',
+  primaryMarket: 'Kisumu, Siaya, Busia, Vihiga, Homa Bay, Oyugis & Western Kenya',
+  secondaryMarket: 'Nairobi & Major Commercial Centres Across Kenya',
+  phone: '+254 703 293 201',
   phoneRaw: '254703293201',
   email: 'info@demitechsolutions.com',
-  website: 'www.demitechsolutions.com',
+  website: 'https://demitechsolutions.com',
   whatsappPrefilledMessage:
-    'Hello Demi Tech Solutions, I would like to discuss a technology infrastructure project or engineering consultation.',
+    'Hello Demi Tech Solutions. I would like to discuss a technology solution for my home or business.',
   whatsappUrl:
-    'https://wa.me/254703293201?text=Hello%20Demi%20Tech%20Solutions%2C%20I%20would%20like%20to%20discuss%20a%20technology%20infrastructure%20project%20or%20engineering%20consultation.',
+    'https://wa.me/254703293201?text=Hello%20Demi%20Tech%20Solutions.%20I%20would%20like%20to%20discuss%20a%20technology%20solution%20for%20my%20home%20or%20business.',
   consultationFeeRemote: 2000,
   consultationFeeLocal: 5000,
   consultationFeeRegional: 5000,
   mpesaTillNumber: '5829259',
   operatingModel: 'Remote-First · Field-Dispatched · By Scheduled Appointment',
   operatingNotice:
-    'Demi Tech Solutions operates remotely and coordinates deployments via scheduled engineering consultations and field dispatches. We do not maintain a walk-in retail counter or public showroom.',
+    'Demi Tech Solutions operates remotely, coordinates consultations, and dispatches technical personnel for scheduled site assessments and installations. We do not operate a walk-in office or showroom.',
   serviceCoverageNotice:
-    'Serving Kisumu, Western Kenya, Nairobi, and major commercial centres across Kenya subject to project scope and scheduling.',
+    'Serving Kisumu, Siaya, Busia, Vihiga, Homa Bay, Oyugis, Western Kenya, Nairobi, and clients across Kenya.',
 };
+
+export const SERVICE_WHATSAPP_MESSAGES = {
+  cctv: 'Hello Demi Tech Solutions. I am interested in CCTV installation. Kindly assist me with a consultation and quotation.',
+  solar: 'Hello Demi Tech Solutions. I am interested in a solar installation. I would like to discuss my requirements.',
+  erp: 'Hello Demi Tech Solutions. I am interested in implementing a business management system for my company.',
+  networking: 'Hello Demi Tech Solutions. I need assistance with network infrastructure and connectivity.',
+  smartHomes: 'Hello Demi Tech Solutions. I am interested in smart home or building automation solutions. Kindly assist me with a consultation.',
+  electrical: 'Hello Demi Tech Solutions. I need assistance with electrical infrastructure, surge protection, or property technology integration.',
+  sourcing: 'Hello Demi Tech Solutions. I need help sourcing genuine technology equipment and comparing options.',
+};
+
+export function buildWhatsappUrl(message: string): string {
+  return `https://wa.me/${COMPANY_INFO.phoneRaw}?text=${encodeURIComponent(message)}`;
+}
+
+export function getDivisionWhatsappUrl(divisionId: string, fallbackTitle?: string): string {
+  switch (divisionId) {
+    case 'advanced-security':
+      return buildWhatsappUrl(SERVICE_WHATSAPP_MESSAGES.cctv);
+    case 'solar-energy-management':
+      return buildWhatsappUrl(SERVICE_WHATSAPP_MESSAGES.solar);
+    case 'business-systems-automation':
+    case 'erpnext-configuration-support':
+    case 'sql-database-metabase-bi':
+      return buildWhatsappUrl(SERVICE_WHATSAPP_MESSAGES.erp);
+    case 'enterprise-networking':
+      return buildWhatsappUrl(SERVICE_WHATSAPP_MESSAGES.networking);
+    case 'smart-homes-automation':
+      return buildWhatsappUrl(SERVICE_WHATSAPP_MESSAGES.smartHomes);
+    case 'electrical-property-technology':
+      return buildWhatsappUrl(SERVICE_WHATSAPP_MESSAGES.electrical);
+    case 'technology-sourcing':
+      return buildWhatsappUrl(SERVICE_WHATSAPP_MESSAGES.sourcing);
+    default:
+      return buildWhatsappUrl(
+        `Hello Demi Tech Solutions. I would like to discuss ${fallbackTitle || 'a technology project'}.`
+      );
+  }
+}
 
 export const COMPANY_MISSION_VISION = {
   mission: {
     code: '01 / OUR MISSION',
     title: 'Practical Engineering. Reliable Execution.',
     statement:
-      'To deliver reliable, well-engineered technology, energy, security, networks, equipment sourcing, and business automation solutions that help homes and organisations across Kenya operate securely, efficiently, and without unnecessary guesswork.',
+      'To deliver reliable, well-engineered POS systems, CCTV surveillance, security installations, solar energy, smart automation, enterprise networks, and equipment sourcing solutions that help homes and organisations across Kenya operate securely, efficiently, and without unnecessary guesswork.',
     detail:
       'From accurate technical consultations and authentic hardware specification to clean installation and responsive after-sales support, we make dependable infrastructure accessible for every client environment.',
   },
@@ -48,7 +90,7 @@ export const COMPANY_MISSION_VISION = {
     code: '02 / OUR VISION',
     title: 'Integrated Environments Built to Endure.',
     statement:
-      'To be a trusted benchmark across Kenya and East Africa for unified intelligent environments—where power, connectivity, security, automation, and operational software work together cleanly as one resilient system.',
+      'To be a trusted benchmark across Kenya and East Africa for unified intelligent environments—where POS business systems, CCTV surveillance, security installations, power, connectivity, and smart automation work together cleanly as one resilient system.',
     detail:
       'Growing sustainably from Kisumu and Western Kenya into Nairobi and regional commercial centres through engineering integrity, open standards, and lasting client partnerships.',
   },
@@ -60,7 +102,7 @@ export const DIRECTORS_STATEMENT = {
   leadQuote:
     '“Too many property owners and growing businesses invest heavily in technology only to be let down by fragmented contractors, mismatched components, unverified hardware, and installations with no long-term support.”',
   paragraphs: [
-    'Demi Tech Solutions was founded to replace guesswork and short-term fixes with disciplined systems engineering. Whether sizing a hybrid solar and lithium backup bank, deploying commercial CCTV and access control, architecting structured campus networks, advising on verified IT equipment sourcing, or integrating POS and ERP workflows with M-Pesa and KRA eTIMS, every recommendation begins with your operational reality.',
+    'Demi Tech Solutions was founded to replace guesswork and short-term fixes with disciplined systems engineering. Whether deploying retail and restaurant POS systems with M-Pesa and KRA eTIMS, installing commercial CCTV surveillance and complete security installations—from biometric access control and electric perimeter fencing to alarms and video intercoms—sizing hybrid solar backup banks, or architecting enterprise networks and hardware sourcing, every recommendation begins with your operational reality.',
     'Our commitment to every client is direct: honest engineering guidance before any spend, clear written quotations separated from hidden markups, neat installation standards aligned safely with licensed electrical execution where regulated works apply, and responsive support long after project handover.',
     'As homes, hospitality developments, medical clinics, schools, and enterprises across Kenya adopt smarter infrastructure, our focus remains clear—bringing together the right technology, the right engineering, and the right support so critical systems run smoothly day after day.',
   ],
@@ -86,39 +128,27 @@ export const DIRECTORS_STATEMENT = {
 export const WHY_US_REASONS = [
   {
     number: '01',
-    title: 'Engineering-Led Recommendations',
+    title: 'Integrated Technology',
     description:
-      'Every recommendation starts from electrical loads, cabling pathways, network topology, security sightlines, or operational workflows—never commission-driven box pushing.',
+      'We connect security, infrastructure, energy and business systems into practical solutions that operate cohesively instead of fragmented vendor silos.',
   },
   {
     number: '02',
-    title: 'Practical Technology Selection',
+    title: 'Engineering-Led Approach',
     description:
-      'We protect Kenyan buyers against counterfeit gear, mismatched components, and unclear warranties by specifying serviceable commercial hardware built for local conditions.',
+      'Our recommendations are based on operational requirements and technical suitability—starting from load profiles, network topology, and security sightlines.',
   },
   {
     number: '03',
-    title: 'Transparent Quotations',
+    title: 'Professional Implementation',
     description:
-      'Written proposals separate equipment brands, exact models, accessories, sourcing or shipping charges, and installation labour clearly—no hidden fees.',
+      'We coordinate assessment, supply, installation, configuration and handover with tidy conduit runs, labeled cabling, and transparent written quotations.',
   },
   {
     number: '04',
-    title: 'Professional Installation & Integration',
+    title: 'Ongoing Technical Support',
     description:
-      'Tidy conduit runs, combed server racks, labeled distribution circuits, and unified configuration ensure solar, security, networks, and software work together cleanly.',
-  },
-  {
-    number: '05',
-    title: 'Solutions Designed Around Actual Requirements',
-    description:
-      'Whether you need one verified office UPS, a home CCTV rollout, or multi-branch ERP/network integration, scope matches your real budget and expansion path.',
-  },
-  {
-    number: '06',
-    title: 'After-Sales Technical Support',
-    description:
-      'Engagement continues after handover through clear documentation, user training, warranty coordination, and responsive preventative maintenance.',
+      'We help maintain, troubleshoot and improve deployed systems through clear documentation, user training, and structured maintenance agreements.',
   },
 ];
 
@@ -167,10 +197,10 @@ export interface CustomerNeedScenario {
 export const TELL_US_WHAT_YOU_NEED: CustomerNeedScenario[] = [
   {
     id: 'need-cctv',
-    statement: '“I need CCTV but don’t know which cameras to buy.”',
-    context: 'We assess gate angles, night visibility, storage retention, and NVR compatibility before recommending hardware.',
+    statement: '“I need CCTV surveillance or security installations for my premises.”',
+    context: 'We assess gate angles, night visibility, access control, electric fencing, alarms, and NVR storage before recommending hardware.',
     targetPage: 'service-security',
-    actionLabel: 'Explore CCTV & Security',
+    actionLabel: 'Explore CCTV & Security Installations',
   },
   {
     id: 'need-backup-power',
@@ -188,10 +218,10 @@ export const TELL_US_WHAT_YOU_NEED: CustomerNeedScenario[] = [
   },
   {
     id: 'need-pos-erp',
-    statement: '“My business needs better stock and sales management.”',
-    context: 'Deploy practical POS, M-Pesa reconciliation, KRA eTIMS invoicing, and ERPNext/Dolibarr workflows.',
+    statement: '“My business needs a reliable POS system, stock control & M-Pesa.”',
+    context: 'Deploy retail & restaurant POS systems, thermal hardware, M-Pesa reconciliation, KRA eTIMS invoicing, and ERPNext/Dolibarr workflows.',
     targetPage: 'service-business-systems',
-    actionLabel: 'Explore Business Systems',
+    actionLabel: 'Explore POS & Business Systems',
   },
   {
     id: 'need-computers',
@@ -572,12 +602,106 @@ export const TECHNICIAN_SPECIALISATIONS = [
 export const COMMON_BRANDS = [
   'Hikvision',
   'Dahua',
+  'ZKTeco',
   'Nemtek',
-  'Deye / Sunsynk',
-  'Dyness / Pylontech',
   'MikroTik',
   'Ubiquiti UniFi',
-  'Centurion / BFT Gates',
+  'Deye / Sunsynk',
+  'Dyness / Pylontech',
   'ERPNext / Dolibarr',
   'APC / Schneider Electric',
+];
+
+export const KENYAN_OPERATING_CONDITIONS = [
+  {
+    code: '01 · POWER RESILIENCE',
+    title: 'Built for KPLC Surges & Blackouts',
+    detail:
+      'Every inverter, NVR recorder, POS till, and server rack ships with Type 1+2 surge arresters, copper earthing checks, and UPS/LiFePO4 autonomy so blackouts do not burn motherboards or drop checkout sales.',
+  },
+  {
+    code: '02 · PHYSICAL SECURITY',
+    title: 'Conduit-Protected & Tamper-Hardened',
+    detail:
+      'Exposed cables invite vandalism and tropical rain failure. Outdoor CCTV, gate feeds, and roof fiber drops are routed inside rigid weatherproof conduit with sealed junction boxes and isolated security VLANs.',
+  },
+  {
+    code: '03 · CONNECTIVITY UPTIME',
+    title: 'Dual-WAN Failover (Fiber + Starlink)',
+    detail:
+      'Concrete walls and single-ISP cuts kill M-Pesa callbacks and eTIMS syncing. We engineer MikroTik dual-WAN failover and ceiling AP roaming so checkout counters and clinics stay online automatically.',
+  },
+  {
+    code: '04 · REDEEMABLE SURVEY',
+    title: '100% Credited Toward Installation',
+    detail:
+      'Your site survey (KES 2,000 Remote / From KES 5,000 On-Site) funds physical measurements, blind-spot mapping, and a line-by-line BOQ—and is deducted 100% when you commission the project within 30 days.',
+  },
+];
+
+export const DIGITAL_FIELD_GUIDES: DigitalFieldGuide[] = [
+  {
+    id: 'guide-solar-sizing',
+    code: 'PLAYBOOK 01',
+    category: 'Solar & Energy',
+    format: 'PDF Guide + Excel Load Workbook',
+    title: 'Kenya Hybrid Solar & LiFePO4 Sizing Playbook',
+    summary:
+      'Stop buying undersized inverters. Includes our field load-profiling spreadsheet, pump/freezer surge multipliers, DC/AC breaker sizing table, and Type 1+2 SPD schematic checklist.',
+    priceKes: 2500,
+    audience: 'Homeowners, Clinic Directors & Site Electricians',
+    includedAssets: [
+      'Automated kW & kWh Battery Autonomy Excel Calculator',
+      'KPLC Critical-Load DB Partitioning Checklist',
+      'BMS & Hybrid Inverter Compatibility Verification Sheet',
+    ],
+  },
+  {
+    id: 'guide-pos-etims',
+    code: 'PLAYBOOK 02',
+    category: 'POS & ERPNext',
+    format: 'Implementation SOP + Cashier Templates',
+    title: 'Retail POS, M-Pesa & KRA eTIMS Rollout Blueprint',
+    summary:
+      'Step-by-step SOP used to launch error-free supermarket, pharmacy, and restaurant counters—covering SKU cleanup, Till reconciliation, offline failover, and shift cash-up forms.',
+    priceKes: 2000,
+    audience: 'Shop Owners, Pharmacists, Restaurant Managers & Accountants',
+    includedAssets: [
+      'Clean SKU / Barcode Import Spreadsheet Template',
+      'Cashier Shift Handover & M-Pesa Till Audit Sheet',
+      'Counter Hardware & UPS Sizing Specification Checklist',
+    ],
+  },
+  {
+    id: 'guide-cctv-hardening',
+    code: 'PLAYBOOK 03',
+    category: 'CCTV & Security',
+    format: 'Placement Blueprint + HDD Calculator',
+    title: 'Zero-Blind-Spot IP CCTV & Hardening Field Manual',
+    summary:
+      'Practical Kenyan site manual explaining camera heights, gate WDR glare angles, H.265+ storage day sizing, metal conduit standards, and locking down remote mobile viewing safely.',
+    priceKes: 1800,
+    audience: 'Property Owners, Warehouse Supervisors & Security Teams',
+    includedAssets: [
+      '30 / 60 / 90-Day NVR Storage & Bandwidth Calculator',
+      'Entry Gate, Perimeter & Cash-Till Angle Matrix',
+      'UPnP Removal & Camera VLAN Security Hardening Steps',
+    ],
+  },
+  {
+    id: 'guide-mikrotik-failover',
+    code: 'PLAYBOOK 04',
+    category: 'Networking & MikroTik',
+    format: 'RouterOS Config Kit + Video Walkthrough',
+    title: 'MikroTik Dual-WAN (Fiber + Starlink) & POS VLAN Kit',
+    summary:
+      'Production-tested MikroTik failover script and step-by-step guide separating Guest Wi-Fi, IP CCTV, and POS/eTIMS traffic so guest downloads never freeze your tills.',
+    priceKes: 3500,
+    audience: 'IT Officers, Hotel Managers, Cyber/Office Admins',
+    includedAssets: [
+      'Annotated MikroTik RouterOS Dual-WAN Failover Script',
+      '3-VLAN Isolation Template (Staff / POS / Guest Captive)',
+      'Firewall Drop Rules & Backup Automation Setup Guide',
+    ],
+  },
 ];

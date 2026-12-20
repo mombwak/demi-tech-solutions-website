@@ -22,9 +22,9 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     page: 'home',
     path: '/',
     hash: '#home',
-    title: 'Demi Tech Solutions | Engineering Intelligent Environments in Kenya',
+    title: 'Demi Tech Solutions | CCTV, Solar, Networks & ERP Kenya',
     description:
-      'Engineering-led solar energy systems, smart home automation, advanced security, enterprise networks, business systems, and electrical infrastructure across Kisumu and Kenya.',
+      'CCTV installation Kisumu, solar backup, smart homes, structured cabling, POS & ERPNext systems across Siaya, Busia, Vihiga, Homa Bay, Oyugis & Kenya.',
     breadcrumbName: 'Home',
   },
   solutions: {
@@ -37,13 +37,23 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     breadcrumbName: 'Integrated Solutions',
     serviceType: 'Integrated Technology Infrastructure',
   },
+  maintenance: {
+    page: 'maintenance',
+    path: '/maintenance/',
+    hash: '#maintenance',
+    title: 'Maintenance & Monitoring Contracts Kenya | Demi Tech Solutions',
+    description:
+      'Recurring engineering maintenance retainers for CCTV surveillance, solar inverters, POS systems, ERPNext servers, and MikroTik networks across Kisumu, Nairobi & East Africa.',
+    breadcrumbName: 'Maintenance & Monitoring Contracts',
+    serviceType: 'Preventative Maintenance & Remote Infrastructure Monitoring',
+  },
   'service-solar': {
     page: 'service-solar',
     path: '/services/solar-energy-management/',
     hash: '#solar-energy-management',
-    title: 'Intelligent Solar & Energy Management | Demi Tech Solutions Kenya',
+    title: 'Solar Backup Systems Kenya | Demi Tech Solutions',
     description:
-      'Engineered hybrid solar, LiFePO4 battery storage, and smart energy monitoring infrastructure for residential estates and commercial operations across Kenya.',
+      'Engineered hybrid solar backup systems Kenya with LiFePO4 battery storage, surge protection & energy monitoring across Kisumu, Western Kenya & Nairobi.',
     breadcrumbName: 'Solar & Energy Management',
     serviceType: 'Intelligent Solar & Energy Management',
   },
@@ -51,9 +61,9 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     page: 'service-smart-homes',
     path: '/services/smart-homes-automation/',
     hash: '#smart-homes-automation',
-    title: 'Smart Homes & Building Automation | Demi Tech Solutions Kenya',
+    title: 'Smart Homes & Automation Kenya | Demi Tech Solutions',
     description:
-      'Centralised smart lighting, climate control, automated shading, keyless access, and building intelligence designed for residences and hospitality developments.',
+      'Centralised smart lighting, climate control, motorised shading, smart locks & building automation for residences and hospitality properties in Kenya.',
     breadcrumbName: 'Smart Homes & Automation',
     serviceType: 'Smart Homes & Building Automation',
   },
@@ -61,19 +71,19 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     page: 'service-security',
     path: '/services/advanced-security/',
     hash: '#advanced-security',
-    title: 'Advanced Security & Surveillance | Demi Tech Solutions Kenya',
+    title: 'CCTV Installation Kisumu & Security Systems | Demi Tech',
     description:
-      'Commercial IP CCTV, access control, perimeter protection, intruder alarms, and fleet monitoring integrated for resilient property security across Kenya.',
-    breadcrumbName: 'Advanced Security & Surveillance',
-    serviceType: 'Advanced Security & Surveillance Engineering',
+      'CCTV installation Kisumu, biometric access control Kenya, electric fence installation Kisumu, intruder alarms & Hikvision/Dahua/ZKTeco systems.',
+    breadcrumbName: 'CCTV Surveillance & Security Installations',
+    serviceType: 'CCTV Surveillance & Security Installations',
   },
   'service-networking': {
     page: 'service-networking',
     path: '/services/enterprise-networking/',
     hash: '#enterprise-networking',
-    title: 'Enterprise Networks & Digital Infrastructure | Demi Tech Solutions Kenya',
+    title: 'Network Installation Kisumu & Cabling | Demi Tech',
     description:
-      'Structured Cat6A cabling, fiber backbones, MikroTik routing, managed multi-zone Wi-Fi, Starlink failover, and resilient server infrastructure.',
+      'Network installation Kisumu, structured cabling Kenya, fiber backbones, MikroTik dual-WAN failover & enterprise IT infrastructure services Kenya.',
     breadcrumbName: 'Enterprise Networks & Infrastructure',
     serviceType: 'Enterprise Networks & Digital Infrastructure',
   },
@@ -81,19 +91,19 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     page: 'service-business-systems',
     path: '/services/business-systems-automation/',
     hash: '#business-systems-automation',
-    title: 'Business Systems & Automation (ERP, POS, eTIMS) | Demi Tech Solutions',
+    title: 'POS Systems Kisumu & Business Automation | Demi Tech',
     description:
-      'Implementation, configuration, and integration of ERPNext, Dolibarr, commercial POS, hospital management systems, M-Pesa APIs, and KRA eTIMS compliance.',
-    breadcrumbName: 'Business Systems & Automation',
-    serviceType: 'Business Systems & Software Integration',
+      'POS systems Kisumu, business automation Kenya, ERPNext & Dolibarr workflows, M-Pesa reconciliation & KRA eTIMS integration for growing SMEs.',
+    breadcrumbName: 'POS Systems & Business Automation',
+    serviceType: 'POS Systems & Business Automation',
   },
   'service-electrical': {
     page: 'service-electrical',
     path: '/services/electrical-property-technology/',
     hash: '#electrical-property-technology',
-    title: 'Electrical & Property Technology | Demi Tech Solutions Kenya',
+    title: 'Electrical & Property Technology Kenya | Demi Tech',
     description:
-      'Clean distribution boards, surge & lightning protection, automated gates, security lighting, generator/UPS integration, and pump control with licensed execution.',
+      'Clean distribution boards, surge & lightning protection, automated gates, security lighting & UPS/generator changeover with licensed execution.',
     breadcrumbName: 'Electrical & Property Technology',
     serviceType: 'Electrical & Property Technology Engineering',
   },
@@ -101,11 +111,31 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     page: 'service-sourcing',
     path: '/services/technology-sourcing/',
     hash: '#technology-sourcing',
-    title: 'Technology Sourcing & Procurement in Kenya | Demi Tech Solutions',
+    title: 'Technology Sourcing & Procurement Kenya | Demi Tech',
     description:
-      'Need CCTV cameras, computers, solar inverters or networking equipment? Demi Tech Solutions helps you select and source suitable technology in Kenya.',
+      'Genuine CCTV, solar inverters, LiFePO4 batteries, laptops, servers, networking & POS hardware sourcing and procurement advisory across Kenya.',
     breadcrumbName: 'Technology Sourcing & Procurement',
-    serviceType: 'Technology Sourcing & Procurement Consulting',
+    serviceType: 'Technology Sourcing & Equipment Procurement Advisory',
+  },
+  'service-erpnext': {
+    page: 'service-erpnext',
+    path: '/services/erpnext-implementation/',
+    hash: '#erpnext-implementation',
+    title: 'ERPNext Implementation Kenya | Demi Tech Solutions',
+    description:
+      'Open-source ERPNext implementation Kenya: deployment, POS configuration, inventory, accounting, data migration & ongoing technical support.',
+    breadcrumbName: 'ERPNext Configuration & Support',
+    serviceType: 'ERPNext Configuration, Deployment & Support',
+  },
+  'service-sql-bi': {
+    page: 'service-sql-bi',
+    path: '/services/sql-metabase-bi/',
+    hash: '#sql-metabase-bi',
+    title: 'SQL & Metabase BI Dashboards Kenya | Demi Tech',
+    description:
+      'Read-only SQL Server, MySQL & PostgreSQL integration with Metabase BI dashboards for real-time sales, stock & POS reporting across Kenya.',
+    breadcrumbName: 'SQL & Metabase Business Intelligence',
+    serviceType: 'SQL Database Integration & Metabase Business Intelligence',
   },
   projects: {
     page: 'projects',
@@ -215,6 +245,24 @@ export function getPageFromLocation(): PageView {
   if (normalizedPath === '/sourcing' || normalizedPath === '/procurement' || normalizedPath === '/services/sourcing') {
     return 'service-sourcing';
   }
+  if (
+    normalizedPath === '/erpnext' ||
+    normalizedPath === '/services/erpnext' ||
+    normalizedPath === '/services/erpnext-support' ||
+    normalizedPath === '/services/erpnext-configuration-deployment-support'
+  ) {
+    return 'service-erpnext';
+  }
+  if (
+    normalizedPath === '/metabase' ||
+    normalizedPath === '/bi' ||
+    normalizedPath === '/services/metabase' ||
+    normalizedPath === '/services/sql-bi' ||
+    normalizedPath === '/services/business-intelligence'
+  ) {
+    return 'service-sql-bi';
+  }
+  if (normalizedPath === '/maintenance-contracts' || normalizedPath === '/sla') return 'maintenance';
   if (normalizedPath === '/knowledge-centre') return 'insights';
 
   if (hash && hash in ROUTES) {
@@ -298,6 +346,11 @@ function injectRouteStructuredData(page: PageView): void {
       },
       areaServed: [
         { '@type': 'City', name: 'Kisumu' },
+        { '@type': 'City', name: 'Siaya' },
+        { '@type': 'City', name: 'Busia' },
+        { '@type': 'City', name: 'Vihiga' },
+        { '@type': 'City', name: 'Homa Bay' },
+        { '@type': 'City', name: 'Oyugis' },
         { '@type': 'State', name: 'Western Kenya' },
         { '@type': 'City', name: 'Nairobi' },
         { '@type': 'Country', name: 'Kenya' },
