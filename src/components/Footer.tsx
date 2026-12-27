@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { PageView } from '../types.ts';
 import { COMPANY_INFO } from '../data/content.ts';
+import { getActiveSocialProfiles } from '../data/socialLinks.ts';
 import { ENGINEERING_DIVISIONS } from '../data/divisions.ts';
 import { ArrowUpRight, Phone, Mail, MapPin, Lock } from 'lucide-react';
 import { getPageUrl } from '../utils/navigation.ts';
@@ -59,7 +60,10 @@ export const Footer: React.FC<FooterProps> = ({
                 DEMI TECH SOLUTIONS
               </span>
             </a>
-            <div className="text-xs font-mono tracking-widest text-[#2DD4BF] uppercase mb-2">
+            <div className="text-xs font-mono tracking-widest text-[#2DD4BF] uppercase mb-1.5">
+              {COMPANY_INFO.divisionStatement}
+            </div>
+            <div className="text-[11px] font-mono tracking-widest text-neutral-400 uppercase mb-2">
               {COMPANY_INFO.tagline}
             </div>
             <p className="text-sm font-semibold text-white mb-2">
@@ -166,6 +170,7 @@ export const Footer: React.FC<FooterProps> = ({
                 { label: 'Metabase POS BI Reporting', page: 'service-metabase-pos-bi' as PageView },
                 { label: 'CCTV & Network Stabilization', page: 'service-cctv-stabilization' as PageView },
                 { label: 'Hikvision CCTV Prices (Kenya)', page: 'cctv-prices' as PageView },
+                { label: 'Quotation Calculators', page: 'calculators' as PageView },
                 { label: 'Solar Backup Resilience', page: 'service-solar-resilience' as PageView },
                 { label: 'Maintenance & Monitoring SLA', page: 'maintenance' as PageView },
                 { label: 'About Our Engineering', page: 'about' as PageView },
@@ -243,6 +248,27 @@ export const Footer: React.FC<FooterProps> = ({
                   {COMPANY_INFO.website}
                 </a>
               </div>
+              {getActiveSocialProfiles().length > 0 && (
+                <div className="pt-3 border-t border-neutral-800">
+                  <div className="text-[10px] text-neutral-500 uppercase tracking-widest mb-2">
+                    Verified Channels
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {getActiveSocialProfiles().map((profile) => (
+                      <a
+                        key={profile.id}
+                        href={profile.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-mono text-[#2DD4BF] hover:text-white inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>{profile.label}</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="mt-6 pt-4 border-t border-neutral-800">
@@ -261,7 +287,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Legal & Licensing Transparency */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 font-mono gap-4">
           <div>
-            © {new Date().getFullYear()} Demi Tech Solutions · Kenya. All third-party product trademarks belong to their respective owners.
+            © {new Date().getFullYear()} Demi Tech Solutions · {COMPANY_INFO.divisionStatement} · Kenya. All third-party product trademarks belong to their respective owners.
           </div>
 
           <div className="flex items-center gap-4">

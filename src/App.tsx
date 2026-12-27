@@ -30,6 +30,8 @@ import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
 import {
   HomeKenyanConditionsStrip,
+  HomeNeedCategoriesSection,
+  HomeCalculatorsPreviewSection,
   HomeDivisionsSection,
   HomeProblemMatcherSection,
   HomeFieldGuidesSection,
@@ -50,6 +52,7 @@ import { MaintenanceSection } from './components/MaintenanceSection.tsx';
 import { ProjectEnquiryForm } from './components/ProjectEnquiryForm.tsx';
 import { ServicePageLayout } from './components/ServicePageLayout.tsx';
 import { CctvPricingPage } from './components/CctvPricingPage.tsx';
+import { CalculatorsHub, CalculatorTabId } from './components/CalculatorsHub.tsx';
 import { TechnologySourcingPage } from './components/TechnologySourcingPage.tsx';
 import { IntegratedSolutionsPage } from './components/IntegratedSolutionsPage.tsx';
 import { CompanyIntro } from './components/CompanyIntro.tsx';
@@ -95,6 +98,7 @@ export default function App() {
     undefined
   );
   const [selectedFieldGuide, setSelectedFieldGuide] = useState<DigitalFieldGuide | null>(null);
+  const [selectedCalculatorTab, setSelectedCalculatorTab] = useState<CalculatorTabId>('cctv');
 
   // Live CMS state synced from localStorage and server /api/site-data
   const [cmsServices, setCmsServices] = useState<OutcomeServiceCard[]>(() => getStoredServices());
@@ -271,7 +275,14 @@ export default function App() {
                 }
               }}
             />
+            <HomeNeedCategoriesSection onNavigate={(p) => handleNavigate(p)} />
             <HomeKenyanConditionsStrip />
+            <HomeCalculatorsPreviewSection
+              onOpenCalculator={(tab) => {
+                setSelectedCalculatorTab(tab);
+                handleNavigate('calculators');
+              }}
+            />
             <OutcomeServicesSection
               services={cmsServices}
               onNavigate={(p) => handleNavigate(p)}
@@ -379,6 +390,16 @@ export default function App() {
         {/* Dedicated Hikvision CCTV Installation Prices in Kenya Page */}
         {currentPage === 'cctv-prices' && (
           <CctvPricingPage
+            onNavigate={(p) => handleNavigate(p)}
+            onOpenConsultation={(div) => openConsultation(div)}
+          />
+        )}
+
+        {/* Dedicated Interactive Quotation Calculators Hub (/calculators/) */}
+        {currentPage === 'calculators' && (
+          <CalculatorsHub
+            initialTab={selectedCalculatorTab}
+            standalonePage={true}
             onNavigate={(p) => handleNavigate(p)}
             onOpenConsultation={(div) => openConsultation(div)}
           />

@@ -44,8 +44,70 @@ app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('X-XSS-Protection', '0');
+  res.setHeader(
+    'Content-Security-Policy-Report-Only',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://wa.me https://api.safaricom.co.ke https://sandbox.safaricom.co.ke; frame-ancestors 'self';"
+  );
   next();
 });
+
+// Lightweight in-memory IP rate limiter for public mutation, auth, and payment endpoints
+interface RateLimitBucket {
+  count: number;
+  resetAt: number;
+}
+const rateLimitStore = new Map<string, RateLimitBucket>();
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of rateLimitStore.entries()) {
+    if (bucket.resetAt <= now) {
+      rateLimitStore.delete(key);
+    }
+  }
+}, 10 * 60 * 1000).unref?.();
+
+function createRateLimiter(bucketName: string, maxRequests: number, windowMs: number) {
+  return (req: Request, res: Response, next: () => void): void => {
+    const forwarded = req.headers['x-forwarded-for'];
+    const rawIp =
+      typeof forwarded === 'string' && forwarded.trim()
+        ? forwarded.split(',')[0].trim()
+        : req.ip || req.socket?.remoteAddress || 'unknown';
+    const key = `${bucketName}:${rawIp}`;
+    const now = Date.now();
+    const existing = rateLimitStore.get(key);
+
+    if (!existing || existing.resetAt <= now) {
+      rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
+      next();
+      return;
+    }
+
+    if (existing.count >= maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      res.status(429).json({
+        success: false,
+        error: 'Too many requests. Please wait a moment before trying again.',
+      });
+      return;
+    }
+
+    existing.count += 1;
+    next();
+  };
+}
+
+app.use('/api/admin/login', createRateLimiter('admin_login', 15, 15 * 60 * 1000));
+app.use('/api/admin/bootstrap-setup', createRateLimiter('admin_bootstrap', 10, 15 * 60 * 1000));
+app.use('/api/mpesa/stkpush', createRateLimiter('mpesa_stkpush', 10, 10 * 60 * 1000));
+app.use('/api/enquiry', createRateLimiter('enquiry', 20, 10 * 60 * 1000));
+app.use('/api/consultations', createRateLimiter('consultations', 20, 10 * 60 * 1000));
+app.use('/api/guide-orders', createRateLimiter('guide_orders', 20, 10 * 60 * 1000));
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 const ALLOW_SIM = !IS_PROD || process.env.ALLOW_SIMULATION === 'true';

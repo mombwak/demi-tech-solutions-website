@@ -34,6 +34,10 @@ export function buildOrganizationLocalBusinessSchema(
     name: settings.organizationName || 'Demi Tech Solutions',
     url: `${origin}/`,
     description: settings.canonicalEntityStatement,
+    parentOrganization: {
+      '@type': 'Organization',
+      name: 'Demi Tracking Enterprises',
+    },
     email: settings.email,
     telephone: settings.phone,
     logo: `${origin}/assets/aistudio/logo_eb6bbf41.png`,

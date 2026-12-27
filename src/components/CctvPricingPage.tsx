@@ -908,6 +908,18 @@ export const CctvPricingPage: React.FC<CctvPricingPageProps> = ({
                   <span>Book Redeemable Site Survey</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" />
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent('calculator_used', { calculator: 'cctv', source: 'cctv_pricing_page' });
+                    onNavigate('calculators');
+                  }}
+                  className="w-full py-3 px-4 min-h-[42px] text-[11px] font-mono text-[#2DD4BF] hover:text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer underline underline-offset-4"
+                >
+                  <span>Need camera types, storage &amp; cabling? Open 8-Step CCTV Wizard</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
               </div>
             </div>
           </div>

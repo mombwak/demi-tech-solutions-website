@@ -14,6 +14,7 @@ export type PageView =
   | 'service-smart-homes'
   | 'service-security'
   | 'cctv-prices'
+  | 'calculators'
   | 'service-networking'
   | 'service-business-systems'
   | 'service-electrical'

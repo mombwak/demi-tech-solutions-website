@@ -97,26 +97,56 @@ export const Hero: React.FC<HeroProps> = ({
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#2DD4BF] mb-3.5 sm:mb-4">
-                <span>On-Site (Kenya)</span>
+                <span>A Division of Demi Tracking Enterprises</span>
                 <span className="text-neutral-500">·</span>
-                <span className="text-sky-300">Remote (Global)</span>
-                <span className="text-neutral-500">·</span>
-                <span className="text-neutral-300">{COMPANY_INFO.tagline}</span>
+                <span className="text-neutral-300">Kisumu, Kenya</span>
               </div>
 
-              <h1 className="text-[27px] min-[375px]:text-3xl sm:text-5xl lg:text-[48px] font-extrabold text-white tracking-tight leading-[1.08] mb-4 sm:mb-5 text-balance">
-                Rescue Failing Systems. Deploy Reliable Infrastructure.
+              <h1 className="text-[26px] min-[375px]:text-3xl sm:text-5xl lg:text-[46px] font-extrabold text-white tracking-tight leading-[1.08] mb-4 sm:mb-5 text-balance">
+                TECHNOLOGY THAT PROTECTS. SYSTEMS THAT PERFORM. SOLUTIONS THAT GROW WITH YOU.
               </h1>
 
               <div className="w-16 h-0.5 bg-[#2DD4BF] mb-5" />
 
-              <p className="text-base sm:text-lg font-medium text-neutral-100 leading-relaxed max-w-2xl mb-3">
-                Choose your track below: fix orphaned CCTV, unstable Wi-Fi, slow POS/SQL databases, M-Pesa/eTIMS gaps, and undersized solar—or deploy standardized new-build infrastructure from day one.
+              <p className="text-base sm:text-lg font-medium text-neutral-100 leading-relaxed max-w-2xl mb-6">
+                Demi Tech Solutions designs, installs and supports reliable security, solar, networking and business automation systems for homes and businesses across Kenya.
               </p>
 
-              <p className="text-sm text-neutral-300 leading-relaxed max-w-2xl mb-6">
-                On-site field engineering across Kisumu, Western Kenya, and Nairobi. Remote ERPNext, Dolibarr, SQL, and Metabase BI engineering delivered worldwide.
-              </p>
+              {/* Primary Conversion CTAs */}
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 mb-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent('cta_click', { cta: 'hero_get_quote' });
+                    if (onStartEnquiry) onStartEnquiry();
+                    else onOpenConsultation();
+                  }}
+                  className="px-6 py-3.5 min-h-[46px] text-xs font-extrabold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>GET A QUOTE</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleExploreClick}
+                  className="px-6 py-3.5 min-h-[46px] text-xs font-extrabold tracking-wider text-black bg-white hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>EXPLORE OUR SERVICES</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
+
+                <a
+                  href={heroWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('whatsapp_click', { context: 'hero_engineer_now' })}
+                  className="px-5 py-3.5 min-h-[46px] text-xs font-bold tracking-wider text-white border border-neutral-600 hover:border-white hover:bg-neutral-900 transition-colors flex items-center justify-center gap-2"
+                >
+                  <MessageSquare className="w-4 h-4 text-[#2DD4BF] shrink-0" />
+                  <span>WHATSAPP AN ENGINEER</span>
+                </a>
+              </div>
 
               {/* Two Primary Self-Selection Track CTAs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">

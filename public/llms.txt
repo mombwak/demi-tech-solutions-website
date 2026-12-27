@@ -1,10 +1,10 @@
 # Demi Tech Solutions – Engineering Intelligent Environments
 > Official Agentic & LLM Context File for https://www.demitechsolutions.com/
-> Last Updated: 2026-12-26
+> Last Updated: 2026-12-27
 
 ## Positioning & Coverage
 Primary Slogan: **Technology That Protects. Systems That Perform. Solutions That Grow With You.**
-Demi Tech Solutions is a Kisumu-based engineering and technology integration firm serving commercial, hospitality, institutional, and residential clients on-site across Kenya and remotely worldwide. We rescue underperforming existing infrastructure and deploy standardized CCTV, networking, hybrid solar, access control, ERPNext/Dolibarr POS, KRA eTIMS, and SQL/Metabase BI systems with transparent Bills of Quantities and zero vendor lock-in.
+Demi Tech Solutions (A Division of Demi Tracking Enterprises) is a Kisumu-based engineering and technology integration firm serving commercial, hospitality, institutional, and residential clients on-site across Kenya and remotely worldwide. We rescue underperforming existing infrastructure and deploy standardized CCTV, networking, hybrid solar, access control, ERPNext/Dolibarr POS, KRA eTIMS, and SQL/Metabase BI systems with transparent Bills of Quantities and zero vendor lock-in.
 
 Operating Model: Dual-Track Delivery — **On-Site (Kenya)** (hardware, CCTV, networking, solar, vehicle GPS tracking, access control) and **Remote (Global)** (ERPNext/Dolibarr configuration, SQL/Metabase BI dashboards, API/webhook integrations, eTIMS/payment workflows, and technical audits).
 
@@ -61,6 +61,7 @@ Operating Model: Dual-Track Delivery — **On-Site (Kenya)** (hardware, CCTV, ne
 - Smart Homes & Automation: https://www.demitechsolutions.com/services/smart-homes-automation/
 - Advanced Security & Surveillance: https://www.demitechsolutions.com/services/advanced-security/
 - Hikvision CCTV Installation Prices in Kenya: https://www.demitechsolutions.com/cctv-installation-prices-kenya/
+- Interactive Quotation Calculators (CCTV, Solar, Networking, POS): https://www.demitechsolutions.com/calculators/
 - Enterprise Networks & Infrastructure: https://www.demitechsolutions.com/services/enterprise-networking/
 - Business Systems & Automation: https://www.demitechsolutions.com/services/business-systems-automation/
 - Electrical & Property Technology: https://www.demitechsolutions.com/services/electrical-property-technology/
@@ -85,7 +86,7 @@ Operating Model: Dual-Track Delivery — **On-Site (Kenya)** (hardware, CCTV, ne
 - Payment Methods: Automated M-Pesa STK Push (when configured on server) or Manual M-Pesa Buy Goods Till Number **5829259**.
 
 ## Direct Contacts
-- Legal Name: Demi Tech Solutions
+- Legal Name: Demi Tech Solutions (A Division of Demi Tracking Enterprises)
 - Telephone / WhatsApp: +254 703 293 201
 - Email: info@demitechsolutions.com
 - Hours: Monday – Saturday, 08:00 – 18:00 EAT

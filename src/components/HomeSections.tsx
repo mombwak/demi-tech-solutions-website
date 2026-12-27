@@ -12,6 +12,14 @@ import {
   BookOpen,
   ShieldCheck,
   CheckCircle2,
+  Calculator,
+  Camera,
+  Sun,
+  Wifi,
+  ShoppingCart,
+  Home,
+  Wrench,
+  Briefcase,
 } from 'lucide-react';
 import { ENGINEERING_DIVISIONS } from '../data/divisions.ts';
 import { INTEGRATED_SOLUTIONS } from '../data/solutions.ts';
@@ -50,6 +58,265 @@ export const HomeKenyanConditionsStrip: React.FC = () => {
                 <p className="text-xs text-neutral-600 leading-relaxed">{item.detail}</p>
               </div>
             </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+interface HomeNeedCategoriesSectionProps {
+  onNavigate: (page: PageView) => void;
+}
+
+export const HomeNeedCategoriesSection: React.FC<HomeNeedCategoriesSectionProps> = ({
+  onNavigate,
+}) => {
+  const categories: {
+    id: string;
+    label: string;
+    title: string;
+    description: string;
+    targetPage: PageView;
+    actionLabel: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: 'need-security',
+      label: '01 · Security & CCTV',
+      title: 'Secure my home or business',
+      description:
+        'Genuine Hikvision CCTV, biometric access control, electric perimeter fencing, alarms, and mobile remote viewing.',
+      targetPage: 'cctv-prices',
+      actionLabel: 'View CCTV Pricing & Security',
+      icon: <Camera className="w-5 h-5 text-[#0F766E]" />,
+    },
+    {
+      id: 'need-solar',
+      label: '02 · Solar & Backup',
+      title: 'Install solar or backup power',
+      description:
+        'Load-audited hybrid solar inverters, LiFePO4 battery storage, UPS continuity, and surge protection built for Kenya.',
+      targetPage: 'service-solar',
+      actionLabel: 'Explore Solar Solutions',
+      icon: <Sun className="w-5 h-5 text-[#0F766E]" />,
+    },
+    {
+      id: 'need-business',
+      label: '03 · POS, ERP & BI',
+      title: 'Improve my business operations',
+      description:
+        'POS systems, ERPNext & Dolibarr deployment, M-Pesa reconciliation, KRA eTIMS readiness, and Metabase dashboards.',
+      targetPage: 'service-business-systems',
+      actionLabel: 'Explore Business Systems',
+      icon: <Briefcase className="w-5 h-5 text-[#0F766E]" />,
+    },
+    {
+      id: 'need-network',
+      label: '04 · Networks & Wi-Fi',
+      title: 'Fix my internet or network',
+      description:
+        'Structured Cat6A cabling, MikroTik dual-WAN/Starlink failover, dead-zone-free Wi-Fi, and tidy server racks.',
+      targetPage: 'service-networking',
+      actionLabel: 'Fix My Network',
+      icon: <Wifi className="w-5 h-5 text-[#0F766E]" />,
+    },
+    {
+      id: 'need-smart',
+      label: '05 · Automation',
+      title: 'Automate my home or building',
+      description:
+        'Smart lighting scenes, access locks, video intercoms, climate schedules, and automated gate controls.',
+      targetPage: 'service-smart-homes',
+      actionLabel: 'Explore Automation',
+      icon: <Home className="w-5 h-5 text-[#0F766E]" />,
+    },
+    {
+      id: 'need-rescue',
+      label: '06 · Rescue & Support',
+      title: 'Repair, maintain or upgrade existing technology',
+      description:
+        'Recover orphaned DVR/NVR systems, stabilize slow POS/SQL databases, fix faulty cabling, or upgrade aging hardware.',
+      targetPage: 'solution-rescue',
+      actionLabel: 'Start a System Rescue',
+      icon: <Wrench className="w-5 h-5 text-[#0F766E]" />,
+    },
+  ];
+
+  return (
+    <section
+      id="what-do-you-need"
+      className="py-14 sm:py-20 bg-white border-b border-neutral-200"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mb-10 sm:mb-12">
+          <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] font-bold mb-2.5">
+            Start Where You Are
+          </div>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-black tracking-tight mb-3 text-balance">
+            WHAT DO YOU NEED HELP WITH?
+          </h2>
+          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+            Choose the outcome that matches your home, shop, office, or site. We route you directly to the right engineering team and transparent pricing guidance.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => {
+                trackEvent('need_selector_click', { need_id: cat.id, target: cat.targetPage });
+                onNavigate(cat.targetPage);
+              }}
+              className="p-6 bg-neutral-50 border border-neutral-200 hover:border-black hover:bg-white text-left flex flex-col justify-between transition-colors cursor-pointer group min-h-[180px]"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#0F766E] font-semibold">
+                    {cat.label}
+                  </span>
+                  <div className="w-9 h-9 border border-neutral-200 bg-white flex items-center justify-center shrink-0">
+                    {cat.icon}
+                  </div>
+                </div>
+                <h3 className="text-lg font-extrabold text-black mb-2 leading-snug group-hover:text-[#0F766E] transition-colors">
+                  {cat.title}
+                </h3>
+                <p className="text-xs text-neutral-600 leading-relaxed mb-5">
+                  {cat.description}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-neutral-200 text-xs font-bold text-black group-hover:text-[#0F766E] flex items-center justify-between gap-2">
+                <span>{cat.actionLabel}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+interface HomeCalculatorsPreviewSectionProps {
+  onOpenCalculator: (tab: 'cctv' | 'solar' | 'networking' | 'pos') => void;
+}
+
+export const HomeCalculatorsPreviewSection: React.FC<HomeCalculatorsPreviewSectionProps> = ({
+  onOpenCalculator,
+}) => {
+  const tools: {
+    id: 'cctv' | 'solar' | 'networking' | 'pos';
+    code: string;
+    title: string;
+    summary: string;
+    meta: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: 'cctv',
+      code: 'TOOL 01',
+      title: '8-Step CCTV Quotation Calculator',
+      summary:
+        'Compare Analogue HD vs IP NVR systems, recorder sizing, cabling scope, and transparent 25% installation labour.',
+      meta: 'Analogue from KES 20,000 · IP from KES 30,000',
+      icon: <Camera className="w-5 h-5 text-[#2DD4BF]" />,
+    },
+    {
+      id: 'solar',
+      code: 'TOOL 02',
+      title: 'Solar Backup Sizing Calculator',
+      summary:
+        'Add appliances, wattage, and runtime hours to estimate required inverter capacity, LiFePO4 battery bank, and PV array.',
+      meta: 'Instant load & autonomy estimate',
+      icon: <Sun className="w-5 h-5 text-[#2DD4BF]" />,
+    },
+    {
+      id: 'networking',
+      code: 'TOOL 03',
+      title: 'Networking & Wi-Fi Estimator',
+      summary:
+        'Size Ethernet drops, PoE switching, access points, and dual-WAN failover hardware for offices, hotels, or campuses.',
+      meta: 'Structured cabling & ISP scope',
+      icon: <Wifi className="w-5 h-5 text-[#2DD4BF]" />,
+    },
+    {
+      id: 'pos',
+      code: 'TOOL 04',
+      title: 'POS System Configurator',
+      summary:
+        'Configure terminals, receipt printers, barcode scanners, M-Pesa reconciliation, and KRA eTIMS workflow requirements.',
+      meta: 'ERPNext · Dolibarr · SambaPOS',
+      icon: <ShoppingCart className="w-5 h-5 text-[#2DD4BF]" />,
+    },
+  ];
+
+  return (
+    <section
+      id="quotation-calculators"
+      className="py-16 sm:py-20 bg-[#0A0A0A] text-white border-b border-neutral-800"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+          <div className="max-w-3xl">
+            <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-2.5 flex items-center gap-2">
+              <Calculator className="w-3.5 h-3.5" />
+              <span>Free Interactive Estimators · No Sign-Up Required</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-3 text-balance">
+              PLAN YOUR BUDGET BEFORE YOU CALL.
+            </h2>
+            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
+              Use our four engineering calculators to build a clear scope, print or save your summary, and send it straight to our Kisumu engineering desk via WhatsApp.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenCalculator('cctv')}
+            className="px-6 py-3.5 min-h-[44px] text-xs font-bold tracking-wider text-black bg-white hover:bg-[#2DD4BF] transition-colors flex items-center gap-2 shrink-0 self-start lg:self-auto cursor-pointer whitespace-nowrap"
+          >
+            <span>OPEN ALL CALCULATORS</span>
+            <ArrowUpRight className="w-4 h-4 shrink-0" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {tools.map((tool) => (
+            <button
+              key={tool.id}
+              type="button"
+              onClick={() => {
+                trackEvent('calculator_used', { calculator: tool.id, source: 'home_preview' });
+                onOpenCalculator(tool.id);
+              }}
+              className="p-5 sm:p-6 bg-neutral-950 border border-neutral-800 hover:border-[#2DD4BF] text-left flex flex-col justify-between transition-colors cursor-pointer group"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="text-[11px] font-mono text-[#2DD4BF] font-bold">
+                    {tool.code}
+                  </span>
+                  {tool.icon}
+                </div>
+                <h3 className="text-base font-extrabold text-white mb-2 leading-snug group-hover:text-[#2DD4BF] transition-colors">
+                  {tool.title}
+                </h3>
+                <p className="text-xs text-neutral-400 leading-relaxed mb-4">
+                  {tool.summary}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-neutral-800 space-y-2">
+                <div className="text-[11px] font-mono text-neutral-300 tabular-nums">
+                  {tool.meta}
+                </div>
+                <div className="text-xs font-bold text-[#2DD4BF] flex items-center justify-between">
+                  <span>Launch Calculator</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </div>
+            </button>
           ))}
         </div>
       </div>

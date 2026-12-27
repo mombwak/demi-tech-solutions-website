@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Allow: /llms.txt
 Allow: /sitemap.xml
+Disallow: /admin/
+Disallow: /api/
 
 # Explicitly welcome Search & Agentic AI crawlers
 User-agent: GPTBot

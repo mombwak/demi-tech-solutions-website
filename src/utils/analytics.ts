@@ -41,7 +41,9 @@ export type AnalyticsEventName =
   | 'field_guide_order_logged'
   | 'product_enquiry_click'
   | 'checkout_initiated'
-  | 'checkout_completed';
+  | 'checkout_completed'
+  | 'calculator_used'
+  | 'print_estimate';
 
 export function initAnalytics(): void {
   if (typeof window === 'undefined' || window.__demiGaInitialized) return;

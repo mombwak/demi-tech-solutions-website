@@ -122,6 +122,16 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     breadcrumbName: 'CCTV Installation Prices Kenya',
     serviceType: 'Hikvision CCTV Supply & Installation',
   },
+  calculators: {
+    page: 'calculators',
+    path: '/calculators/',
+    hash: '#calculators',
+    title: 'Interactive Quotation Calculators | Demi Tech Solutions Kenya',
+    description:
+      'Estimate Hikvision CCTV installations, solar backup sizing, office networking, and POS system scope with Demi Tech Solutions free interactive calculators for Kenya.',
+    breadcrumbName: 'Quotation Calculators',
+    serviceType: 'Technology Quotation & Sizing Estimators',
+  },
   'service-networking': {
     page: 'service-networking',
     path: '/services/enterprise-networking/',
@@ -375,6 +385,17 @@ export function getPageFromLocation(): PageView {
   ) {
     return 'cctv-prices';
   }
+  if (
+    normalizedPath === '/calculator' ||
+    normalizedPath === '/estimators' ||
+    normalizedPath === '/tools' ||
+    normalizedPath === '/cctv-calculator' ||
+    normalizedPath === '/solar-calculator' ||
+    normalizedPath === '/network-calculator' ||
+    normalizedPath === '/pos-calculator'
+  ) {
+    return 'calculators';
+  }
 
   if (hash && hash in ROUTES) {
     return hash as PageView;
@@ -471,6 +492,24 @@ function injectRouteStructuredData(page: PageView): void {
     });
     const faqNode = buildFaqSchema(CCTV_PRICING_FAQS);
     if (faqNode) graph.push(faqNode);
+  } else if (page === 'calculators') {
+    const canonical = getCanonicalUrl(page);
+    const origin = settings.canonicalDomain.replace(/\/+$/, '');
+    graph.push({
+      '@type': 'WebApplication',
+      '@id': `${canonical}#app`,
+      name: 'Demi Tech Solutions Interactive Quotation Calculators',
+      description: route.description,
+      url: canonical,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'All',
+      provider: { '@id': `${origin}/#organization` },
+      offers: {
+        '@type': 'Offer',
+        price: 0,
+        priceCurrency: 'KES',
+      },
+    });
   } else if (route.serviceType) {
     const canonical = getCanonicalUrl(page);
     graph.push({

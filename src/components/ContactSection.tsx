@@ -6,6 +6,7 @@
 import React from 'react';
 import { Phone, Mail, Globe, MapPin, MessageSquare, ArrowUpRight, Clock, ShieldAlert } from 'lucide-react';
 import { COMPANY_INFO } from '../data/content.ts';
+import { getActiveSocialProfiles } from '../data/socialLinks.ts';
 import { ProjectEnquiryForm } from './ProjectEnquiryForm.tsx';
 import { trackEvent } from '../utils/analytics.ts';
 
@@ -24,7 +25,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           <div className="lg:col-span-4 space-y-6">
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-[#2DD4BF] mb-3">
-                Direct Engineering Desk
+                {COMPANY_INFO.divisionStatement}
               </div>
               <h2 className="text-3xl font-extrabold text-white tracking-tight mb-4">
                 START A PROJECT CONVERSATION.
@@ -113,6 +114,28 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   </a>
                 </div>
               </div>
+
+              {getActiveSocialProfiles().length > 0 && (
+                <div className="pt-3 border-t border-neutral-800">
+                  <div className="text-[10px] text-neutral-500 uppercase mb-2">
+                    Verified Official Channels
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {getActiveSocialProfiles().map((profile) => (
+                      <a
+                        key={profile.id}
+                        href={profile.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-bold text-[#2DD4BF] hover:text-white inline-flex items-center gap-1"
+                      >
+                        <span>{profile.label}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="p-4 bg-neutral-950 border border-neutral-800 text-xs">

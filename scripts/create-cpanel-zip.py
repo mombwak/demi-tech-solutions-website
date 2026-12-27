@@ -366,6 +366,15 @@ PRERENDER_ROUTES = [
             },
         ],
     },
+    {
+        'slug': 'calculators',
+        'title': 'Interactive Quotation Calculators | Demi Tech Solutions Kenya',
+        'description': 'Estimate Hikvision CCTV installations, solar backup sizing, office networking, and POS system scope with Demi Tech Solutions free interactive calculators for Kenya.',
+        'h1': 'Estimate Your CCTV, Solar, Network & POS Project',
+        'eyebrow': 'Interactive Engineering Estimators · Free & No Sign-Up',
+        'breadcrumb': 'Quotation Calculators',
+        'service_type': 'Technology Quotation & Sizing Estimators',
+    },
 ]
 
 base_index_path = os.path.join(dist_dir, 'index.html')

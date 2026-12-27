@@ -48,7 +48,8 @@ export const Header: React.FC<HeaderProps> = ({
     currentPage === 'solution-new-deploy' ||
     currentPage === 'global-remote' ||
     currentPage === 'maintenance' ||
-    currentPage === 'cctv-prices';
+    currentPage === 'cctv-prices' ||
+    currentPage === 'calculators';
 
   const secondaryNavLinks: { label: string; page: PageView; desc: string }[] = [
     { label: 'MAINTENANCE & SLA CONTRACTS', page: 'maintenance', desc: 'Monthly preventative monitoring & emergency response' },
@@ -240,6 +241,17 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <div className="text-[10px] font-mono text-[#0F766E]">PRICING GUIDE · KENYA</div>
                       <div className="text-xs font-bold leading-snug">Hikvision CCTV Prices &amp; 25% Calculator</div>
+                    </a>
+                    <a
+                      href={getPageUrl('calculators')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick('calculators');
+                      }}
+                      className="px-3 py-2 text-left hover:bg-[#F0FDFA] text-black transition-colors"
+                    >
+                      <div className="text-[10px] font-mono text-[#0F766E]">INTERACTIVE TOOLS · FREE</div>
+                      <div className="text-xs font-bold leading-snug">Quotation Calculators (CCTV, Solar, Wi-Fi, POS)</div>
                     </a>
                   </div>
                   <div className="text-[10px] font-mono uppercase tracking-widest text-[#0F766E] font-bold px-3 py-1.5 border-b border-neutral-100">
@@ -511,6 +523,7 @@ export const Header: React.FC<HeaderProps> = ({
               { label: 'HOME', page: 'home' as PageView },
               { label: 'INTEGRATED SOLUTIONS', page: 'solutions' as PageView },
               { label: 'CCTV INSTALLATION PRICES (KENYA)', page: 'cctv-prices' as PageView },
+              { label: 'QUOTATION CALCULATORS (CCTV, SOLAR, WI-FI, POS)', page: 'calculators' as PageView },
               { label: 'MAINTENANCE & MONITORING', page: 'maintenance' as PageView },
               { label: 'PROJECTS', page: 'projects' as PageView },
               { label: 'KNOWLEDGE CENTRE & GUIDES', page: 'insights' as PageView },
