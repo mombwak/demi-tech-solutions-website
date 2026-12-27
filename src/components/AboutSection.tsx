@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { ArrowUpRight, CheckCircle2, MapPin } from 'lucide-react';
+import { COMPANY_INFO } from '../data/content.ts';
 
 interface AboutSectionProps {
   onOpenConsultation: () => void;
@@ -25,7 +26,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             ENGINEERING-FIRST SYSTEMS INTEGRATION.
           </h2>
           <p className="text-base sm:text-lg text-neutral-700 leading-relaxed">
-            Demi Tech Solutions is a technology engineering and systems integration company based in Kisumu, Kenya. We design, integrate, and maintain intelligent residential, commercial, and institutional infrastructure—led by our core dealings in POS systems, CCTV surveillance, security installations, solar energy, smart automation, enterprise networking, and hardware sourcing.
+            {COMPANY_INFO.canonicalEntityStatement}
           </p>
         </div>
 

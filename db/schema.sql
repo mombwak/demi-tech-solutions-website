@@ -249,5 +249,116 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- Default hash corresponds to standard production password structure.
 -- -----------------------------------------------------------------------------
 INSERT INTO `administrator_accounts` (`id`, `username`, `email`, `password_hash`, `role`, `is_active`)
-VALUES (1, 'admin_demitech', 'admin@demitechsolutions.com', '$2y$12$e7k11X10zZf9U3mG0L9nbeW7YyP1rL.QW3lX3M6u7O8p5K9Z1N2bC', 'SUPER_ADMIN', 1)
+VALUES (1, 'admin_demitech', 'admin@demitechsolutions.com', '$2y$12$REPLACE_WITH_BCRYPT_HASH_FROM_ENV_OR_FIRST_RUN_SETUP', 'SUPER_ADMIN', 1)
 ON DUPLICATE KEY UPDATE `email` = VALUES(`email`);
+
+-- =============================================================================
+-- ADDITIVE MIGRATION (2026-12-22): DUAL-TRACK FUNNEL, CMS & AI SEO/GEO HUB
+-- Safe to apply onto existing installations; preserves all prior columns/rows.
+-- =============================================================================
+
+-- Additive columns on consultation_bookings
+ALTER TABLE `consultation_bookings`
+  ADD COLUMN IF NOT EXISTS `track` ENUM('Rescue Existing', 'New Deploy') NOT NULL DEFAULT 'New Deploy',
+  ADD COLUMN IF NOT EXISTS `region` ENUM('Kenya On-Site', 'Global Remote') NOT NULL DEFAULT 'Kenya On-Site',
+  ADD COLUMN IF NOT EXISTS `payment_status` ENUM('Unpaid', 'Paid Consultation', 'Redeemed') NOT NULL DEFAULT 'Unpaid',
+  ADD COLUMN IF NOT EXISTS `stage` ENUM('New', 'Discovery Paid', 'Quoted', 'In Progress', 'Completed') NOT NULL DEFAULT 'New',
+  ADD COLUMN IF NOT EXISTS `follow_up_summary` TEXT DEFAULT NULL;
+
+-- Additive columns on customer_enquiries
+ALTER TABLE `customer_enquiries`
+  ADD COLUMN IF NOT EXISTS `track` ENUM('Rescue Existing', 'New Deploy') NOT NULL DEFAULT 'New Deploy',
+  ADD COLUMN IF NOT EXISTS `region` ENUM('Kenya On-Site', 'Global Remote') NOT NULL DEFAULT 'Kenya On-Site',
+  ADD COLUMN IF NOT EXISTS `payment_status` ENUM('Unpaid', 'Paid Consultation', 'Redeemed') NOT NULL DEFAULT 'Unpaid',
+  ADD COLUMN IF NOT EXISTS `stage` ENUM('New', 'Discovery Paid', 'Quoted', 'In Progress', 'Completed') NOT NULL DEFAULT 'New',
+  ADD COLUMN IF NOT EXISTS `mpesa_ref` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `internal_notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `follow_up_summary` TEXT DEFAULT NULL;
+
+-- Table: cms_services (Outcome-led service cards, delivery scope & linked FAQs)
+CREATE TABLE IF NOT EXISTS `cms_services` (
+  `id` VARCHAR(64) NOT NULL,
+  `title` VARCHAR(180) NOT NULL,
+  `track` VARCHAR(32) NOT NULL DEFAULT 'Both',
+  `delivery_scope` VARCHAR(48) NOT NULL DEFAULT 'On-Site (Kenya)',
+  `outcome_group` VARCHAR(120) NOT NULL,
+  `starting_price` VARCHAR(80) NOT NULL,
+  `ideal_for` VARCHAR(200) DEFAULT NULL,
+  `summary` TEXT NOT NULL,
+  `deliverables_json` LONGTEXT DEFAULT NULL,
+  `target_page` VARCHAR(80) NOT NULL,
+  `cta_label` VARCHAR(100) NOT NULL,
+  `linked_faqs_json` LONGTEXT DEFAULT NULL,
+  `active` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 1,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table: case_study_blocks (Before -> Bottleneck -> Fix -> Outcome proof blocks)
+CREATE TABLE IF NOT EXISTS `case_study_blocks` (
+  `id` VARCHAR(64) NOT NULL,
+  `title` VARCHAR(200) NOT NULL,
+  `sector` VARCHAR(120) NOT NULL,
+  `region` VARCHAR(40) NOT NULL DEFAULT 'Kenya On-Site',
+  `track` VARCHAR(32) NOT NULL DEFAULT 'Rescue Existing',
+  `is_placeholder` TINYINT(1) NOT NULL DEFAULT 0,
+  `visible` TINYINT(1) NOT NULL DEFAULT 1,
+  `before_state` TEXT NOT NULL,
+  `bottleneck` TEXT NOT NULL,
+  `fix_applied` TEXT NOT NULL,
+  `outcome` TEXT NOT NULL,
+  `stack_tags_json` TEXT DEFAULT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table: knowledge_items (Articles, Free Checklists & Paid Field Guides + AI SEO)
+CREATE TABLE IF NOT EXISTS `knowledge_items` (
+  `id` VARCHAR(64) NOT NULL,
+  `slug` VARCHAR(160) NOT NULL,
+  `item_type` ENUM('Article', 'Free Checklist', 'Paid Field Guide') NOT NULL DEFAULT 'Article',
+  `title` VARCHAR(200) NOT NULL,
+  `category` VARCHAR(80) NOT NULL,
+  `meta_title` VARCHAR(160) NOT NULL,
+  `meta_description` VARCHAR(260) NOT NULL,
+  `summary` TEXT NOT NULL,
+  `direct_answer` TEXT NOT NULL,
+  `price_kes` DECIMAL(10,2) DEFAULT NULL,
+  `format_label` VARCHAR(120) DEFAULT NULL,
+  `author` VARCHAR(120) NOT NULL,
+  `included_assets_json` LONGTEXT DEFAULT NULL,
+  `content_json` LONGTEXT DEFAULT NULL,
+  `faqs_json` LONGTEXT DEFAULT NULL,
+  `published` TINYINT(1) NOT NULL DEFAULT 1,
+  `date_published` DATE NOT NULL,
+  `date_modified` DATE NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_knowledge_slug` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table: seo_settings (Singleton dynamic JSON-LD & pricing configuration)
+CREATE TABLE IF NOT EXISTS `seo_settings` (
+  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `config_json` LONGTEXT NOT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table: field_guide_orders (Tracks M-Pesa revenue from paid digital guides)
+CREATE TABLE IF NOT EXISTS `field_guide_orders` (
+  `id` VARCHAR(64) NOT NULL,
+  `guide_id` VARCHAR(64) NOT NULL,
+  `guide_title` VARCHAR(200) NOT NULL,
+  `guide_code` VARCHAR(32) NOT NULL,
+  `price_kes` DECIMAL(10,2) NOT NULL,
+  `buyer_name` VARCHAR(150) NOT NULL,
+  `delivery_contact` VARCHAR(191) NOT NULL,
+  `mpesa_ref` VARCHAR(64) DEFAULT NULL,
+  `payment_status` ENUM('Pending', 'Paid', 'Fulfilled') NOT NULL DEFAULT 'Pending',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_guide_order_status` (`payment_status`),
+  KEY `idx_guide_order_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

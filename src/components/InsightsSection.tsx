@@ -23,8 +23,11 @@ import {
   MessageSquare,
   ShieldCheck,
 } from 'lucide-react';
-import { getAdminSettings } from '../utils/storage.ts';
+import { getAdminSettings, saveGuideOrder, getStoredSeoSettings } from '../utils/storage.ts';
 import { trackEvent } from '../utils/analytics.ts';
+import { buildTechArticleSchema, injectJsonLdScript } from '../utils/seoSchema.ts';
+import { DiagnosticChecklistsSection } from './DualTrackSections.tsx';
+import { ClientRegion, EngagementTrack, PageView } from '../types.ts';
 
 interface FieldGuideCheckoutModalProps {
   guide: DigitalFieldGuide | null;
@@ -85,17 +88,39 @@ export const FieldGuideCheckoutModal: React.FC<FieldGuideCheckoutModalProps> = (
       setErrorMsg('Please enter your name and WhatsApp/Email for digital delivery.');
       return;
     }
+    const cleanRef = mpesaRef.trim().toUpperCase();
+    const orderPayload = {
+      id: `DTS-GDE-${Date.now().toString().slice(-6)}`,
+      guideId: guide.id,
+      guideTitle: guide.title,
+      guideCode: guide.code,
+      priceKes: guide.priceKes,
+      buyerName: buyerName.trim(),
+      deliveryContact: deliveryContact.trim(),
+      mpesaRef: cleanRef || 'PENDING_WHATSAPP',
+      paymentStatus: cleanRef.length >= 6 ? ('Paid' as const) : ('Pending' as const),
+      createdAt: new Date().toISOString(),
+    };
+    saveGuideOrder(orderPayload);
+    if (cleanRef.length >= 6) {
+      fetch('/api/guide-orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderPayload),
+      }).catch(() => {});
+    }
+
     trackEvent('field_guide_order_logged', {
       guide_id: guide.id,
       price: guide.priceKes,
-      has_code: Boolean(mpesaRef.trim()),
+      has_code: Boolean(cleanRef),
     });
     trackEvent('checkout_completed', {
       item_type: 'field_guide',
       guide_id: guide.id,
       price: guide.priceKes,
       payment_mode: 'manual_till',
-      has_code: Boolean(mpesaRef.trim()),
+      has_code: Boolean(cleanRef),
     });
     setSubmitted(true);
   };
@@ -291,18 +316,53 @@ export const FieldGuideCheckoutModal: React.FC<FieldGuideCheckoutModalProps> = (
 };
 
 interface InsightsSectionProps {
-  onOpenConsultation: (defaultDivision?: string) => void;
+  onOpenConsultation: (defaultDivision?: string, track?: EngagementTrack, region?: ClientRegion) => void;
   onOrderGuide?: (guide: DigitalFieldGuide) => void;
+  onNavigate?: (page: PageView) => void;
 }
 
 export const InsightsSection: React.FC<InsightsSectionProps> = ({
   onOpenConsultation,
   onOrderGuide,
+  onNavigate,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeArticle, setActiveArticle] = useState<InsightArticle | null>(null);
   const [localOrderGuide, setLocalOrderGuide] = useState<DigitalFieldGuide | null>(null);
+
+  useEffect(() => {
+    if (!activeArticle) {
+      const existing = document.getElementById('dynamic-article-schema');
+      if (existing) existing.remove();
+      return;
+    }
+    const settings = getStoredSeoSettings();
+    const articleSchema = buildTechArticleSchema(
+      {
+        id: activeArticle.id,
+        slug: activeArticle.slug || activeArticle.id,
+        itemType: 'Article',
+        title: activeArticle.title,
+        category: activeArticle.category,
+        metaTitle: activeArticle.metaTitle || activeArticle.title,
+        metaDescription: activeArticle.metaDescription || activeArticle.summary,
+        summary: activeArticle.summary,
+        directAnswer: activeArticle.directAnswer || activeArticle.summary,
+        author: activeArticle.author,
+        content: activeArticle.content,
+        faqs: activeArticle.faqs || [],
+        published: true,
+        datePublished: activeArticle.datePublished || '2026-01-15',
+        dateModified: activeArticle.dateModified || '2026-12-22',
+      },
+      settings
+    );
+    injectJsonLdScript('dynamic-article-schema', {
+      '@context': 'https://schema.org',
+      ...articleSchema,
+    });
+  }, [activeArticle]);
 
   const categories = [
     'All',
@@ -414,6 +474,19 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
               </article>
             ))}
           </div>
+        </div>
+
+        {/* Free Diagnostic Checklists (DIY vs Escalate) */}
+        <div className="mb-16">
+          <DiagnosticChecklistsSection
+            compact={true}
+            onNavigate={(page) => (onNavigate ? onNavigate(page) : undefined)}
+            onOpenConsultation={(svc, trk, reg) => onOpenConsultation(svc, trk, reg)}
+            onSelectGuideId={(guideId) => {
+              const found = DIGITAL_FIELD_GUIDES.find((g) => g.id === guideId);
+              if (found) handleOrderClick(found);
+            }}
+          />
         </div>
 
         {/* Free Engineering Advisories Header */}

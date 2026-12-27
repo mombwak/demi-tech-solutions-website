@@ -3,10 +3,28 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { DigitalFieldGuide, PageView } from './types.ts';
+import React, { useState, useEffect, lazy, Suspense, useCallback } from 'react';
+import {
+  CaseStudyProofBlock,
+  ClientRegion,
+  DigitalFieldGuide,
+  EngagementTrack,
+  OutcomeServiceCard,
+  PageView,
+} from './types.ts';
 import { ENGINEERING_DIVISIONS } from './data/divisions.ts';
+import { DIGITAL_FIELD_GUIDES } from './data/content.ts';
+import { getSeoPageByView } from './data/seoPages.ts';
 import { getPageFromLocation, updateBrowserUrl } from './utils/navigation.ts';
+import {
+  getStoredCaseStudies,
+  getStoredSeoSettings,
+  getStoredServices,
+  saveStoredCaseStudies,
+  saveStoredKnowledgeItems,
+  saveStoredSeoSettings,
+  saveStoredServices,
+} from './utils/storage.ts';
 import { initAnalytics, trackEvent } from './utils/analytics.ts';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
@@ -18,6 +36,12 @@ import {
   HomeSolutionsPreviewSection,
   HomeFinalCtaSection,
 } from './components/HomeSections.tsx';
+import {
+  OutcomeServicesSection,
+  CaseStudyProofBlocksSection,
+  DiagnosticChecklistsSection,
+} from './components/DualTrackSections.tsx';
+import { SeoLandingPage } from './components/SeoLandingPage.tsx';
 import { WhyUs } from './components/WhyUs.tsx';
 import { LeadershipMissionSection } from './components/LeadershipMissionSection.tsx';
 import { ProjectsPortfolio } from './components/ProjectsPortfolio.tsx';
@@ -43,7 +67,9 @@ const ConsultationModal = lazy(() =>
   import('./components/ConsultationModal.tsx').then((m) => ({ default: m.ConsultationModal }))
 );
 const TechnicianApplicationModal = lazy(() =>
-  import('./components/TechnicianApplicationModal.tsx').then((m) => ({ default: m.TechnicianApplicationModal }))
+  import('./components/TechnicianApplicationModal.tsx').then((m) => ({
+    default: m.TechnicianApplicationModal,
+  }))
 );
 const AdminPortalModal = lazy(() =>
   import('./components/AdminPortalModal.tsx').then((m) => ({ default: m.AdminPortalModal }))
@@ -55,6 +81,12 @@ export default function App() {
   const [defaultConsultationDivision, setDefaultConsultationDivision] = useState<string | undefined>(
     undefined
   );
+  const [defaultConsultationTrack, setDefaultConsultationTrack] = useState<
+    EngagementTrack | undefined
+  >(undefined);
+  const [defaultConsultationRegion, setDefaultConsultationRegion] = useState<
+    ClientRegion | undefined
+  >(undefined);
   const [technicianModalOpen, setTechnicianModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(() => getPageFromLocation() === 'admin');
   const [preselectedHomeServices, setPreselectedHomeServices] = useState<string[]>([]);
@@ -63,8 +95,53 @@ export default function App() {
   );
   const [selectedFieldGuide, setSelectedFieldGuide] = useState<DigitalFieldGuide | null>(null);
 
-  const openConsultation = (defaultDivision?: string) => {
+  // Live CMS state synced from localStorage and server /api/site-data
+  const [cmsServices, setCmsServices] = useState<OutcomeServiceCard[]>(() => getStoredServices());
+  const [caseStudies, setCaseStudies] = useState<CaseStudyProofBlock[]>(() =>
+    getStoredCaseStudies()
+  );
+
+  const refreshCmsFromStorage = useCallback(() => {
+    setCmsServices(getStoredServices());
+    setCaseStudies(getStoredCaseStudies());
+    updateBrowserUrl(getPageFromLocation(), true);
+  }, []);
+
+  // Hydrate live CMS/SEO settings from server API if available
+  useEffect(() => {
+    fetch('/api/site-data', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !data.success) return;
+        if (Array.isArray(data.services) && data.services.length > 0) {
+          setCmsServices(data.services);
+          saveStoredServices(data.services);
+        }
+        if (Array.isArray(data.caseStudies) && data.caseStudies.length > 0) {
+          setCaseStudies(data.caseStudies);
+          saveStoredCaseStudies(data.caseStudies);
+        }
+        if (Array.isArray(data.knowledgeItems) && data.knowledgeItems.length > 0) {
+          saveStoredKnowledgeItems(data.knowledgeItems);
+        }
+        if (data.seoSettings && typeof data.seoSettings === 'object') {
+          saveStoredSeoSettings({ ...getStoredSeoSettings(), ...data.seoSettings });
+          updateBrowserUrl(getPageFromLocation(), true);
+        }
+      })
+      .catch(() => {
+        // Offline / static hosting fallback uses localStorage / defaults seamlessly
+      });
+  }, []);
+
+  const openConsultation = (
+    defaultDivision?: string,
+    track?: EngagementTrack,
+    region?: ClientRegion
+  ) => {
     setDefaultConsultationDivision(defaultDivision);
+    setDefaultConsultationTrack(track);
+    setDefaultConsultationRegion(region);
     setConsultationModalOpen(true);
   };
 
@@ -155,6 +232,8 @@ export default function App() {
       ? ENGINEERING_DIVISIONS.find((d) => d.page === currentPage)
       : undefined;
 
+  const activeSeoLandingPage = getSeoPageByView(currentPage);
+
   return (
     <div className="min-h-screen bg-white text-neutral-900 flex flex-col font-sans antialiased selection:bg-[#0F766E] selection:text-white">
       {/* Skip Link for Keyboard & Screen Reader Accessibility */}
@@ -181,8 +260,9 @@ export default function App() {
               onSourceEquipment={() => handleNavigate('service-sourcing')}
               onStartEnquiry={() => scrollToHomeEnquiry()}
               onJumpToMaintenance={scrollToMaintenance}
+              onNavigate={(p) => handleNavigate(p)}
               onExploreSolutions={() => {
-                const el = document.getElementById('divisions');
+                const el = document.getElementById('outcome-packages');
                 if (el) {
                   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 } else {
@@ -191,12 +271,33 @@ export default function App() {
               }}
             />
             <HomeKenyanConditionsStrip />
+            <OutcomeServicesSection
+              services={cmsServices}
+              onNavigate={(p) => handleNavigate(p)}
+              onOpenConsultation={(svc, trk, reg) => openConsultation(svc, trk, reg)}
+            />
+            <CaseStudyProofBlocksSection
+              blocks={caseStudies}
+              onBookSimilar={(trk, reg) =>
+                openConsultation('Integrated Multi-System Solution', trk, reg)
+              }
+            />
             <HomeDivisionsSection
               onNavigate={(p) => handleNavigate(p)}
               onEnquireDivision={(serviceName) => scrollToHomeEnquiry(serviceName)}
               onOpenConsultation={(div) => openConsultation(div)}
             />
-            <ConsultationSection onOpenConsultation={(div) => openConsultation(div)} />
+            <ConsultationSection
+              onOpenConsultation={(div, trk, reg) => openConsultation(div, trk, reg)}
+            />
+            <DiagnosticChecklistsSection
+              onNavigate={(p) => handleNavigate(p)}
+              onOpenConsultation={(svc, trk, reg) => openConsultation(svc, trk, reg)}
+              onSelectGuideId={(guideId) => {
+                const found = DIGITAL_FIELD_GUIDES.find((g) => g.id === guideId);
+                if (found) setSelectedFieldGuide(found);
+              }}
+            />
             <HomeProblemMatcherSection
               onSelectNeed={(targetPage, category) => handleNavigate(targetPage, category)}
             />
@@ -227,19 +328,32 @@ export default function App() {
               onSourceEquipment={() => handleNavigate('service-sourcing')}
               onOpenPaidConsultation={() => openConsultation()}
             />
-            <section id="home-project-enquiry" className="py-16 sm:py-24 bg-neutral-100 border-b border-neutral-200">
+            <section
+              id="home-project-enquiry"
+              className="py-16 sm:py-24 bg-neutral-100 border-b border-neutral-200"
+            >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <ProjectEnquiryForm
                   id="homepage-enquiry"
                   initialServices={preselectedHomeServices}
                   sourcePage="homepage"
                   heading="Request a Package Quote or Project Assessment"
-                  subheading="Share your facility location, selected divisions, and project stage. General package quotes are free of charge, or lock in a 100% redeemable site survey anytime."
+                  subheading="Share your facility location, selected divisions, and project stage. General package quotes are free of charge, or lock in a 100% redeemable diagnostic anytime."
                   onOpenPaidConsultation={() => openConsultation()}
                 />
               </div>
             </section>
           </>
+        )}
+
+        {/* Dedicated High-Intent SEO & AI SEO (GEO) Landing Pages */}
+        {activeSeoLandingPage && (
+          <SeoLandingPage
+            config={activeSeoLandingPage}
+            caseStudies={caseStudies}
+            onNavigate={(p) => handleNavigate(p)}
+            onOpenConsultation={(svc, trk, reg) => openConsultation(svc, trk, reg)}
+          />
         )}
 
         {/* Dedicated Maintenance & Monitoring Contracts Page (/maintenance/) */}
@@ -281,9 +395,7 @@ export default function App() {
         {currentPage === 'about' && (
           <>
             <AboutSection onOpenConsultation={() => openConsultation()} />
-            <LeadershipMissionSection
-              onOpenConsultation={() => openConsultation()}
-            />
+            <LeadershipMissionSection onOpenConsultation={() => openConsultation()} />
             <CompanyIntro
               onLearnMore={() => handleNavigate('solutions')}
               onOpenConsultation={() => openConsultation()}
@@ -305,8 +417,9 @@ export default function App() {
         {currentPage === 'insights' && (
           <>
             <InsightsSection
-              onOpenConsultation={(div) => openConsultation(div)}
+              onOpenConsultation={(div, trk, reg) => openConsultation(div, trk, reg)}
               onOrderGuide={(guide) => setSelectedFieldGuide(guide)}
+              onNavigate={(p) => handleNavigate(p)}
             />
             <ContactSection onOpenConsultation={() => openConsultation()} />
           </>
@@ -329,14 +442,14 @@ export default function App() {
         {currentPage === 'proposals' && (
           <>
             <ProposalRequestSection onOpenConsultation={() => openConsultation()} />
-            <ConsultationSection onOpenConsultation={(div) => openConsultation(div)} />
+            <ConsultationSection onOpenConsultation={(div, trk, reg) => openConsultation(div, trk, reg)} />
           </>
         )}
 
         {currentPage === 'contact' && (
           <>
             <ContactSection onOpenConsultation={() => openConsultation()} />
-            <ConsultationSection onOpenConsultation={(div) => openConsultation(div)} />
+            <ConsultationSection onOpenConsultation={(div, trk, reg) => openConsultation(div, trk, reg)} />
           </>
         )}
       </main>
@@ -361,6 +474,8 @@ export default function App() {
             isOpen={consultationModalOpen}
             onClose={() => setConsultationModalOpen(false)}
             defaultDivision={defaultConsultationDivision}
+            defaultTrack={defaultConsultationTrack}
+            defaultRegion={defaultConsultationRegion}
           />
         )}
         {technicianModalOpen && (
@@ -373,6 +488,7 @@ export default function App() {
           <AdminPortalModal
             isOpen={adminModalOpen}
             onClose={() => setAdminModalOpen(false)}
+            onCmsUpdated={refreshCmsFromStorage}
           />
         )}
       </Suspense>

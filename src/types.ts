@@ -7,6 +7,8 @@ export type PageView =
   | 'home'
   | 'about'
   | 'solutions'
+  | 'solution-rescue'
+  | 'solution-new-deploy'
   | 'maintenance'
   | 'service-solar'
   | 'service-smart-homes'
@@ -17,6 +19,11 @@ export type PageView =
   | 'service-sourcing'
   | 'service-erpnext'
   | 'service-sql-bi'
+  | 'service-erpnext-etims'
+  | 'service-metabase-pos-bi'
+  | 'service-cctv-stabilization'
+  | 'service-solar-resilience'
+  | 'global-remote'
   | 'projects'
   | 'insights'
   | 'investors'
@@ -24,6 +31,12 @@ export type PageView =
   | 'technician-network'
   | 'contact'
   | 'admin';
+
+export type DeliveryScope = 'On-Site (Kenya)' | 'Remote (Global)' | 'Hybrid (Kenya & Remote)';
+export type EngagementTrack = 'Rescue Existing' | 'New Deploy';
+export type ClientRegion = 'Kenya On-Site' | 'Global Remote';
+export type PaymentStatus = 'Unpaid' | 'Paid Consultation' | 'Redeemed';
+export type PipelineStage = 'New' | 'Discovery Paid' | 'Quoted' | 'In Progress' | 'Completed';
 
 export type EngineeringDivisionSlug =
   | 'service-solar'
@@ -60,6 +73,15 @@ export interface CustomerEnquiry {
   sourcePage?: string;
   submittedAt: string;
   status: 'New' | 'Contacted' | 'Closed';
+  // Additive pipeline fields
+  track?: EngagementTrack;
+  region?: ClientRegion;
+  paymentStatus?: PaymentStatus;
+  stage?: PipelineStage;
+  mpesaRef?: string;
+  internalNotes?: string;
+  followUpSummary?: string;
+  updatedAt?: string;
 }
 
 export interface InvestorEnquiry {
@@ -138,6 +160,7 @@ export interface EngineeringDivisionDetail {
   subheadline: string;
   summary: string;
   startingFrom?: string;
+  deliveryScope?: DeliveryScope;
   image: string;
   imageMobile: string;
   imageWebp: string;
@@ -165,6 +188,7 @@ export interface IntegratedSolutionPackage {
   audience: string;
   headline: string;
   description: string;
+  deliveryScope?: DeliveryScope;
   includedCapabilities: {
     divisionTitle: string;
     divisionPage: EngineeringDivisionSlug;
@@ -215,6 +239,13 @@ export interface InsightArticle {
   author: string;
   content: string[];
   keyTakeaways: string[];
+  slug?: string;
+  datePublished?: string;
+  dateModified?: string;
+  directAnswer?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  faqs?: { question: string; answer: string }[];
 }
 
 export interface ConsultationBooking {
@@ -231,6 +262,14 @@ export interface ConsultationBooking {
   consultationFee: number;
   mpesaCode?: string;
   status: 'Pending Review' | 'Confirmed' | 'Completed';
+  // Additive pipeline fields
+  track?: EngagementTrack;
+  region?: ClientRegion;
+  paymentStatus?: PaymentStatus;
+  stage?: PipelineStage;
+  internalNotes?: string;
+  followUpSummary?: string;
+  updatedAt?: string;
 }
 
 export interface TechnicianApplication {
@@ -267,6 +306,22 @@ export interface DigitalFieldGuide {
   priceKes: number;
   audience: string;
   includedAssets: string[];
+  isPublished?: boolean;
+  datePublished?: string;
+  dateModified?: string;
+}
+
+export interface FieldGuideOrder {
+  id: string;
+  guideId: string;
+  guideTitle: string;
+  guideCode: string;
+  priceKes: number;
+  buyerName: string;
+  deliveryContact: string;
+  mpesaRef: string;
+  paymentStatus: 'Pending' | 'Paid' | 'Fulfilled';
+  createdAt: string;
 }
 
 export interface MaintenanceTier {
@@ -279,4 +334,163 @@ export interface MaintenanceTier {
   description: string;
   deliverables: string[];
   suitableFor: string;
+}
+
+// ---------------------------------------------------------------------------
+// Dual-Track Positioning, CMS Services, Case Study Proof Blocks & SEO/GEO
+// ---------------------------------------------------------------------------
+
+export interface OutcomeServiceCard {
+  id: string;
+  title: string;
+  track: EngagementTrack | 'Both';
+  deliveryScope: DeliveryScope;
+  outcomeGroup:
+    | 'Hospitality & Retail Shrinkage Control'
+    | 'Compliance & Tax Readiness'
+    | 'Power & Uptime Resilience'
+    | 'Remote ERP & BI Engineering'
+    | 'New Build Turnkey Deployment';
+  startingPrice: string;
+  idealFor: string;
+  summary: string;
+  deliverables: string[];
+  targetPage: PageView;
+  ctaLabel: string;
+  linkedFaqs: { question: string; answer: string }[];
+  active: boolean;
+  sortOrder: number;
+}
+
+export interface CaseStudyProofBlock {
+  id: string;
+  title: string;
+  sector: string;
+  region: ClientRegion;
+  track: EngagementTrack;
+  isPlaceholder: boolean;
+  visible: boolean;
+  before: string;
+  bottleneck: string;
+  fix: string;
+  outcome: string;
+  stackTags: string[];
+  updatedAt: string;
+}
+
+export interface ManagedKnowledgeItem {
+  id: string;
+  slug: string;
+  itemType: 'Article' | 'Free Checklist' | 'Paid Field Guide';
+  title: string;
+  category: string;
+  metaTitle: string;
+  metaDescription: string;
+  summary: string;
+  directAnswer: string;
+  priceKes?: number;
+  format?: string;
+  readTime?: string;
+  author: string;
+  includedAssets?: string[];
+  content: string[];
+  faqs: { question: string; answer: string }[];
+  published: boolean;
+  datePublished: string;
+  dateModified: string;
+}
+
+export interface SeoLandingSection {
+  id: string;
+  heading: string;
+  directAnswer: string; // 40–60 words for clean AI extraction
+  bullets: string[];
+  note?: string;
+}
+
+export interface SeoComparisonRow {
+  criterion: string;
+  optionA: string;
+  optionB: string;
+}
+
+export interface SeoLandingPageConfig {
+  page: PageView;
+  slug: string;
+  eyebrow: string;
+  h1: string;
+  subtitle: string;
+  metaTitle: string;
+  metaDescription: string;
+  track: EngagementTrack | 'Both';
+  deliveryScope: DeliveryScope;
+  serviceType: string;
+  startingPriceLabel: string;
+  datePublished: string;
+  dateModified: string;
+  sections: SeoLandingSection[];
+  comparison: {
+    heading: string;
+    directAnswer: string;
+    columnA: string;
+    columnB: string;
+    rows: SeoComparisonRow[];
+  };
+  deliverables: string[];
+  faqs: { question: string; answer: string }[];
+  recommendedStackTags: string[];
+  consultationDefaultDivision: string;
+  primaryCtaLabel: string;
+  relatedPages: { label: string; page: PageView }[];
+}
+
+export interface SeoSiteSettings {
+  organizationName: string;
+  canonicalDomain: string;
+  canonicalEntityStatement: string;
+  email: string;
+  phone: string;
+  locality: string;
+  areaServedKenya: string[];
+  areaServedGlobal: string;
+  sameAs: string[];
+  consultationFeeRemote: number;
+  consultationFeeRemoteUsd: number;
+  consultationFeeLocal: number;
+  consultationFeeRegional: number;
+  mpesaTill: string;
+  updatedAt: string;
+}
+
+export interface DiagnosticChecklistMatrix {
+  id: string;
+  title: string;
+  scope: DeliveryScope;
+  summary: string;
+  diyItems: string[];
+  escalateItems: string[];
+  recommendedGuideId: string;
+  recommendedPage: PageView;
+}
+
+export interface UnifiedPipelineLead {
+  id: string;
+  kind: 'enquiry' | 'consultation';
+  name: string;
+  organization: string;
+  phone: string;
+  email: string;
+  location: string;
+  summary: string;
+  serviceLabel: string;
+  track: EngagementTrack;
+  region: ClientRegion;
+  paymentStatus: PaymentStatus;
+  stage: PipelineStage;
+  feeKes: number;
+  mpesaRef: string;
+  internalNotes: string;
+  followUpSummary: string;
+  createdAt: string;
+  updatedAt: string;
 }

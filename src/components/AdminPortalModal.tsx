@@ -3,369 +3,597 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   X,
-  Users,
-  CalendarCheck,
-  Settings,
-  Download,
-  CheckCircle,
-  RefreshCw,
-  MessageSquare,
-  Phone,
   Lock,
   LogOut,
-  FileText,
-  Briefcase,
-  ShieldCheck,
-  AlertTriangle,
+  Sun,
+  Moon,
+  LayoutDashboard,
+  Users,
   Layers,
-  Plus,
-  Trash2,
+  Briefcase,
+  BookOpen,
+  Inbox,
+  Settings,
+  RefreshCw,
+  Search,
+  Copy,
+  Check,
+  Download,
+  Menu,
+  ShieldCheck,
+  AlertCircle,
 } from 'lucide-react';
 import {
+  CaseStudyProofBlock,
+  ClientRegion,
+  ConsultationBooking,
+  CustomerEnquiry,
+  EngagementTrack,
+  FieldGuideOrder,
+  ManagedKnowledgeItem,
+  OutcomeServiceCard,
+  PaymentStatus,
+  PipelineStage,
+  SeoSiteSettings,
+  UnifiedPipelineLead,
+} from '../types.ts';
+import {
+  buildClientFollowUpSummary,
+  buildUnifiedPipelineLeads,
   getStoredApplications,
+  getStoredCaseStudies,
   getStoredConsultations,
-  getStoredProposalRequests,
-  getStoredInvestorEnquiries,
   getStoredCustomerEnquiries,
-  getStoredPortfolioItems,
-  savePortfolioItems,
-  updateApplicationStatus,
-  updateConsultationStatus,
-  getAdminSettings,
-  saveAdminSettings,
-  AdminSettings,
+  getStoredGuideOrders,
+  getStoredInvestorEnquiries,
+  getStoredKnowledgeItems,
+  getStoredProposalRequests,
+  getStoredSeoSettings,
+  getStoredServices,
+  saveStoredCaseStudies,
+  saveStoredGuideOrders,
+  saveStoredKnowledgeItems,
+  saveStoredSeoSettings,
+  saveStoredServices,
+  updateConsultationPipeline,
+  updateEnquiryPipeline,
 } from '../utils/storage.ts';
 import {
-  TechnicianApplication,
-  ConsultationBooking,
-  EngineeringProposalRequest,
-  InvestorEnquiry,
-  CustomerEnquiry,
-  ProjectItem,
-} from '../types.ts';
-import { KENYA_COUNTIES, SHOWCASE_PROJECTS } from '../data/content.ts';
+  CaseStudiesCmsView,
+  KnowledgeSeoView,
+  SeoSettingsView,
+  ServicesCmsView,
+} from './admin/AdminCmsViews.tsx';
 
 interface AdminPortalModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onCmsUpdated?: () => void;
 }
+
+type AdminTab =
+  | 'overview'
+  | 'pipeline'
+  | 'services'
+  | 'cases'
+  | 'knowledge'
+  | 'submissions'
+  | 'settings';
 
 export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
   isOpen,
   onClose,
+  onCmsUpdated,
 }) => {
-  const [activeTab, setActiveTab] = useState<
-    'applications' | 'consultations' | 'proposals' | 'investors' | 'enquiries' | 'portfolio' | 'settings'
-  >('enquiries');
-  const [applications, setApplications] = useState<TechnicianApplication[]>([]);
+  // Token kept strictly in React memory (never localStorage/sessionStorage)
+  const [authToken, setAuthToken] = useState<string>('');
+  const [adminUser, setAdminUser] = useState<string>('');
+  const [authChecked, setAuthChecked] = useState(false);
+  const [setupRequired, setSetupRequired] = useState(false);
+  const [envManaged, setEnvManaged] = useState(false);
+
+  const [usernameInput, setUsernameInput] = useState('admin_demitech');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [confirmPassInput, setConfirmPassInput] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [loadingData, setLoadingData] = useState(false);
+  const [toast, setToast] = useState<string>('');
+
+  // Operations State
+  const [enquiries, setEnquiries] = useState<CustomerEnquiry[]>([]);
   const [consultations, setConsultations] = useState<ConsultationBooking[]>([]);
-  const [proposals, setProposals] = useState<EngineeringProposalRequest[]>([]);
-  const [investorEnquiries, setInvestorEnquiries] = useState<InvestorEnquiry[]>([]);
-  const [customerEnquiries, setCustomerEnquiries] = useState<CustomerEnquiry[]>([]);
-  const [portfolioItems, setPortfolioItems] = useState<ProjectItem[]>([]);
-  const [settings, setSettings] = useState<AdminSettings>(getAdminSettings());
-  const [filterCounty, setFilterCounty] = useState<string>('All');
-  const [filterStatus, setFilterStatus] = useState<string>('All');
-  const [selectedApp, setSelectedApp] = useState<TechnicianApplication | null>(null);
-  const [settingsSavedNotice, setSettingsSavedNotice] = useState(false);
+  const [guideOrders, setGuideOrders] = useState<FieldGuideOrder[]>([]);
+  const [services, setServices] = useState<OutcomeServiceCard[]>(() => getStoredServices());
+  const [caseStudies, setCaseStudies] = useState<CaseStudyProofBlock[]>(() =>
+    getStoredCaseStudies()
+  );
+  const [knowledgeItems, setKnowledgeItems] = useState<ManagedKnowledgeItem[]>(() =>
+    getStoredKnowledgeItems()
+  );
+  const [seoSettings, setSeoSettings] = useState<SeoSiteSettings>(() => getStoredSeoSettings());
 
-  // Portfolio Item Creation Form
-  const [newProjTitle, setNewProjTitle] = useState('');
-  const [newProjCategory, setNewProjCategory] = useState<ProjectItem['category']>('Solar & Energy Management');
-  const [newProjRecordType, setNewProjRecordType] = useState<ProjectItem['recordType']>('Verified Completed Project');
-  const [newProjLocation, setNewProjLocation] = useState('Kisumu, Kenya');
-  const [newProjClientType, setNewProjClientType] = useState('');
-  const [newProjChallenge, setNewProjChallenge] = useState('');
-  const [newProjSolution, setNewProjSolution] = useState('');
-  const [newProjOutcome, setNewProjOutcome] = useState('');
-  const [newProjEquipment, setNewProjEquipment] = useState('');
-  const [portfolioNotice, setPortfolioNotice] = useState('');
+  // Legacy Submissions Tabs
+  const [submissionSubTab, setSubmissionSubTab] = useState<
+    'proposals' | 'partners' | 'technicians' | 'guides'
+  >('proposals');
 
-  // Server-backed Authentication State
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return Boolean(sessionStorage.getItem('demitech_admin_token'));
-  });
-  const [adminUser, setAdminUser] = useState<string>(() => {
-    return sessionStorage.getItem('demitech_admin_user') || 'admin_demitech';
-  });
-  const [authUsername, setAuthUsername] = useState<string>('admin_demitech');
-  const [authPassword, setAuthPassword] = useState<string>('');
-  const [authError, setAuthError] = useState<string>('');
-  const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
+  // Pipeline Filters & Selected Lead
+  const [searchQuery, setSearchQuery] = useState('');
+  const [trackFilter, setTrackFilter] = useState<'All' | EngagementTrack>('All');
+  const [regionFilter, setRegionFilter] = useState<'All' | ClientRegion>('All');
+  const [payFilter, setPayFilter] = useState<'All' | PaymentStatus>('All');
+  const [stageFilter, setStageFilter] = useState<'All' | PipelineStage>('All');
+  const [selectedLeadKey, setSelectedLeadKey] = useState<string>('');
+  const [copiedId, setCopiedId] = useState<string>('');
 
-  const refreshData = () => {
-    setApplications(getStoredApplications());
-    setConsultations(getStoredConsultations());
-    setProposals(getStoredProposalRequests());
-    setInvestorEnquiries(getStoredInvestorEnquiries());
-    setCustomerEnquiries(getStoredCustomerEnquiries());
-    setPortfolioItems(getStoredPortfolioItems());
-    setSettings(getAdminSettings());
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2800);
+  };
+
+  const toggleTheme = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    document.documentElement.classList.toggle('dark', next);
   };
 
   useEffect(() => {
-    if (isOpen) {
-      const token = sessionStorage.getItem('demitech_admin_token');
-      if (token) {
-        fetch('/api/admin/verify-session', {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-          .then((res) => res.json())
-          .then((data) => {
-            if (data.authenticated) {
-              setIsAuthenticated(true);
-              setAdminUser(data.username || 'admin_demitech');
-            } else {
-              sessionStorage.removeItem('demitech_admin_token');
-              setIsAuthenticated(false);
-            }
-          })
-          .catch(() => {
-            sessionStorage.removeItem('demitech_admin_token');
-            setIsAuthenticated(false);
-          });
-      }
-      refreshData();
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    document.documentElement.classList.toggle('dark', darkMode);
+    return () => {
+      document.documentElement.classList.remove('dark');
+    };
+  }, [isOpen, darkMode]);
 
-  const handleAdminLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    setIsAuthenticating(true);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen || authToken) return;
+    setAuthChecked(false);
+    fetch('/api/admin/auth-status', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setSetupRequired(Boolean(data.setupRequired));
+          setEnvManaged(Boolean(data.envManaged));
+          if (data.usernameHint) setUsernameInput(String(data.usernameHint));
+        }
+      })
+      .catch(() => {
+        setAuthError('Unable to reach server authentication status endpoint.');
+      })
+      .finally(() => setAuthChecked(true));
+  }, [isOpen, authToken]);
+
+  const loadAllData = async (tokenOverride?: string) => {
+    const activeToken = tokenOverride || authToken;
+    setLoadingData(true);
+    const localEnq = getStoredCustomerEnquiries();
+    const localCons = getStoredConsultations();
+    const localOrders = getStoredGuideOrders();
 
     try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ username: authUsername, password: authPassword }),
-      });
+      if (activeToken) {
+        const res = await fetch('/api/admin/ops-data', {
+          headers: { Authorization: `Bearer ${activeToken}` },
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success) {
+            const mergeById = <T extends { id: string }>(serverArr: T[], localArr: T[]): T[] => {
+              const map = new Map<string, T>();
+              localArr.forEach((x) => map.set(x.id, x));
+              serverArr.forEach((x) => map.set(x.id, x));
+              return Array.from(map.values());
+            };
+            setEnquiries(mergeById(data.enquiries || [], localEnq));
+            setConsultations(mergeById(data.consultations || [], localCons));
+            const mergedOrders = mergeById(data.guideOrders || [], localOrders);
+            setGuideOrders(mergedOrders);
+            saveStoredGuideOrders(mergedOrders);
 
-      const contentType = res.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        setAuthError('Authentication endpoint returned an invalid response. Check backend server configuration.');
-        return;
-      }
-
-      const data = await res.json();
-      if (res.ok && data.success && data.token) {
-        sessionStorage.setItem('demitech_admin_token', data.token);
-        sessionStorage.setItem('demitech_admin_user', data.username);
-        setIsAuthenticated(true);
-        setAdminUser(data.username);
-        setAuthPassword('');
-        refreshData();
-      } else {
-        setAuthError(data.error || 'Authentication failed. Verify your credentials.');
+            if (Array.isArray(data.services) && data.services.length > 0) {
+              setServices(data.services);
+              saveStoredServices(data.services);
+            }
+            if (Array.isArray(data.caseStudies) && data.caseStudies.length > 0) {
+              setCaseStudies(data.caseStudies);
+              saveStoredCaseStudies(data.caseStudies);
+            }
+            if (Array.isArray(data.knowledgeItems) && data.knowledgeItems.length > 0) {
+              setKnowledgeItems(data.knowledgeItems);
+              saveStoredKnowledgeItems(data.knowledgeItems);
+            }
+            if (data.seoSettings && typeof data.seoSettings === 'object') {
+              const mergedSettings = { ...getStoredSeoSettings(), ...data.seoSettings };
+              setSeoSettings(mergedSettings);
+              saveStoredSeoSettings(mergedSettings);
+            }
+            setLoadingData(false);
+            return;
+          }
+        }
       }
     } catch {
-      setAuthError('Unable to reach server authentication service. Administrative login requires an active backend server.');
-    } finally {
-      setIsAuthenticating(false);
+      // Fallback to local records seamlessly
     }
+
+    setEnquiries(localEnq);
+    setConsultations(localCons);
+    setGuideOrders(localOrders);
+    setLoadingData(false);
   };
 
-  const handleAdminLogout = async () => {
-    const token = sessionStorage.getItem('demitech_admin_token');
-    if (token) {
-      try {
-        await fetch('/api/admin/logout', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {
-        // Ignored
-      }
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    if (setupRequired && passwordInput !== confirmPassInput) {
+      setAuthError('Passwords do not match.');
+      return;
     }
-    sessionStorage.removeItem('demitech_admin_token');
-    sessionStorage.removeItem('demitech_admin_user');
-    setIsAuthenticated(false);
-    setAuthPassword('');
+    setAuthBusy(true);
+    try {
+      const endpoint = setupRequired ? '/api/admin/bootstrap-setup' : '/api/admin/login';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: usernameInput.trim(), password: passwordInput }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.token) {
+        if (data.setupRequired) setSetupRequired(true);
+        setAuthError(data.error || 'Authentication failed.');
+        setAuthBusy(false);
+        return;
+      }
+      setAuthToken(data.token);
+      setAdminUser(data.username || usernameInput.trim());
+      setPasswordInput('');
+      setConfirmPassInput('');
+      setSetupRequired(false);
+      await loadAllData(data.token);
+      showToast('Authenticated cleanly.');
+    } catch {
+      setAuthError('Network error while contacting server.');
+    }
+    setAuthBusy(false);
+  };
+
+  const handleLogout = async () => {
+    if (authToken) {
+      fetch('/api/admin/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` },
+      }).catch(() => {});
+    }
+    setAuthToken('');
+    setAdminUser('');
+    setPasswordInput('');
+  };
+
+  const unifiedLeads = useMemo(
+    () => buildUnifiedPipelineLeads(enquiries, consultations),
+    [enquiries, consultations]
+  );
+
+  const filteredLeads = useMemo(
+    () =>
+      unifiedLeads.filter((lead) => {
+        if (trackFilter !== 'All' && lead.track !== trackFilter) return false;
+        if (regionFilter !== 'All' && lead.region !== regionFilter) return false;
+        if (payFilter !== 'All' && lead.paymentStatus !== payFilter) return false;
+        if (stageFilter !== 'All' && lead.stage !== stageFilter) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          return (
+            lead.name.toLowerCase().includes(q) ||
+            lead.organization.toLowerCase().includes(q) ||
+            lead.phone.toLowerCase().includes(q) ||
+            lead.serviceLabel.toLowerCase().includes(q) ||
+            lead.mpesaRef.toLowerCase().includes(q)
+          );
+        }
+        return true;
+      }),
+    [unifiedLeads, trackFilter, regionFilter, payFilter, stageFilter, searchQuery]
+  );
+
+  const selectedLead =
+    unifiedLeads.find((l) => `${l.kind}:${l.id}` === selectedLeadKey) || filteredLeads[0] || null;
+
+  // Top KPI Strip calculations
+  const kpis = useMemo(() => {
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const paidConsultsThisMonth = consultations.filter((c) => {
+      const hasPaid =
+        c.paymentStatus === 'Paid Consultation' ||
+        c.paymentStatus === 'Redeemed' ||
+        Boolean(c.mpesaCode && c.mpesaCode.length >= 6 && c.mpesaCode !== 'PAYMENT_PENDING_CONFIRMATION');
+      const isThisMonth = (c.createdAt || '').startsWith(ym);
+      return hasPaid && isThisMonth;
+    }).length;
+    const openRescue = unifiedLeads.filter(
+      (l) => l.track === 'Rescue Existing' && l.stage !== 'Completed'
+    ).length;
+    const openDeploy = unifiedLeads.filter(
+      (l) => l.track === 'New Deploy' && l.stage !== 'Completed'
+    ).length;
+    const publishedGuides = knowledgeItems.filter((k) => k.published).length;
+
+    const consultRevenue = consultations
+      .filter(
+        (c) =>
+          c.paymentStatus === 'Paid Consultation' ||
+          c.paymentStatus === 'Redeemed' ||
+          Boolean(c.mpesaCode && c.mpesaCode.length >= 6 && c.mpesaCode !== 'PAYMENT_PENDING_CONFIRMATION')
+      )
+      .reduce((sum, c) => sum + (Number(c.consultationFee) || 0), 0);
+    const guideRevenue = guideOrders
+      .filter((o) => o.paymentStatus === 'Paid' || o.paymentStatus === 'Fulfilled')
+      .reduce((sum, o) => sum + (Number(o.priceKes) || 0), 0);
+
+    return {
+      paidConsultsThisMonth,
+      openRescue,
+      openDeploy,
+      publishedGuides,
+      totalRevenueKes: consultRevenue + guideRevenue,
+      consultRevenue,
+      guideRevenue,
+    };
+  }, [consultations, unifiedLeads, knowledgeItems, guideOrders]);
+
+  const handleUpdateLead = async (lead: UnifiedPipelineLead, patch: Record<string, unknown>) => {
+    if (lead.kind === 'enquiry') {
+      updateEnquiryPipeline(lead.id, patch as Partial<CustomerEnquiry>);
+      setEnquiries((prev) =>
+        prev.map((e) => (e.id === lead.id ? { ...e, ...(patch as Partial<CustomerEnquiry>) } : e))
+      );
+    } else {
+      updateConsultationPipeline(lead.id, patch as Partial<ConsultationBooking>);
+      setConsultations((prev) =>
+        prev.map((c) =>
+          c.id === lead.id ? { ...c, ...(patch as Partial<ConsultationBooking>) } : c
+        )
+      );
+    }
+
+    if (authToken) {
+      await fetch(`/api/admin/leads/${lead.kind}/${encodeURIComponent(lead.id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify(patch),
+      }).catch(() => {});
+    }
+    showToast(`Updated ${lead.name}`);
+  };
+
+  const handleCopyText = (text: string, label: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedId(label);
+    setTimeout(() => setCopiedId(''), 1800);
+    showToast(`${label} copied.`);
+  };
+
+  const handleSaveServices = async (next: OutcomeServiceCard[]) => {
+    setServices(next);
+    saveStoredServices(next);
+    onCmsUpdated?.();
+    if (authToken) {
+      await fetch('/api/admin/services', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ services: next }),
+      }).catch(() => {});
+    }
+    showToast('Services saved.');
+  };
+
+  const handleSaveCaseStudies = async (next: CaseStudyProofBlock[]) => {
+    setCaseStudies(next);
+    saveStoredCaseStudies(next);
+    onCmsUpdated?.();
+    if (authToken) {
+      await fetch('/api/admin/case-studies', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ caseStudies: next }),
+      }).catch(() => {});
+    }
+    showToast('Case study proof blocks saved.');
+  };
+
+  const handleSaveKnowledge = async (next: ManagedKnowledgeItem[]) => {
+    setKnowledgeItems(next);
+    saveStoredKnowledgeItems(next);
+    onCmsUpdated?.();
+    if (authToken) {
+      await fetch('/api/admin/knowledge', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ knowledgeItems: next }),
+      }).catch(() => {});
+    }
+    showToast('Knowledge & SEO records saved.');
+  };
+
+  const handleSaveSeoSettings = async (next: SeoSiteSettings) => {
+    setSeoSettings(next);
+    saveStoredSeoSettings(next);
+    onCmsUpdated?.();
+    if (authToken) {
+      await fetch('/api/admin/seo-settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ seoSettings: next }),
+      }).catch(() => {});
+    }
+    showToast('SEO & pricing settings synced.');
+  };
+
+  const exportCsv = (rows: Record<string, unknown>[], filename: string) => {
+    if (rows.length === 0) return;
+    const headers = Object.keys(rows[0]);
+    const csv = [
+      headers.join(','),
+      ...rows.map((r) =>
+        headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',')
+      ),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   if (!isOpen) return null;
 
-  const handleUpdateAppStatus = (id: string, status: TechnicianApplication['status']) => {
-    updateApplicationStatus(id, status);
-    refreshData();
-    if (selectedApp && selectedApp.id === id) {
-      setSelectedApp({ ...selectedApp, status });
-    }
-  };
+  const proposals = getStoredProposalRequests();
+  const partners = getStoredInvestorEnquiries();
+  const technicians = getStoredApplications();
 
-  const handleUpdateConsStatus = (id: string, status: ConsultationBooking['status']) => {
-    updateConsultationStatus(id, status);
-    refreshData();
-  };
+  const navItems: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'pipeline', label: 'Leads & Pipeline', icon: Users },
+    { id: 'services', label: 'Services CMS', icon: Layers },
+    { id: 'cases', label: 'Case Studies', icon: Briefcase },
+    { id: 'knowledge', label: 'Knowledge & AI SEO', icon: BookOpen },
+    { id: 'submissions', label: 'Submissions', icon: Inbox },
+    { id: 'settings', label: 'SEO & Pricing', icon: Settings },
+  ];
 
-  const handleSaveSettings = (e: React.FormEvent) => {
-    e.preventDefault();
-    saveAdminSettings(settings);
-    setSettingsSavedNotice(true);
-    setTimeout(() => setSettingsSavedNotice(false), 2500);
-  };
-
-  const handleAddPortfolioItem = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newProjTitle.trim() || !newProjChallenge.trim() || !newProjSolution.trim()) return;
-
-    const categoryImages: Record<ProjectItem['category'], string> = {
-      'Solar & Energy Management': '/assets/images/division_solar_energy_1794513113608.jpg',
-      'Smart Homes & Automation': '/assets/images/division_smart_home_1794513113218.jpg',
-      'Security & Surveillance': '/assets/images/security_cctv_deployment_1793582463628.jpg',
-      'Enterprise Networks': '/assets/images/network_datacenter_racks_1793582464826.jpg',
-      'Business Systems & Automation': '/assets/images/pos_retail_automation_1793582465220.jpg',
-      'Electrical & Property Tech': '/assets/images/division_electrical_tech_1794513114834.jpg',
-    };
-
-    const equipmentList = newProjEquipment
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const newItem: ProjectItem = {
-      id: `proj-${Date.now().toString().slice(-6)}`,
-      title: newProjTitle.trim(),
-      category: newProjCategory,
-      recordType: newProjRecordType,
-      location: newProjLocation.trim() || 'Kisumu, Kenya',
-      clientType: newProjClientType.trim() || 'Commercial Client',
-      challenge: newProjChallenge.trim(),
-      solution: newProjSolution.trim(),
-      specifications: ['Engineered to approved site specification', 'Tested & commissioned'],
-      equipmentUsed: equipmentList.length > 0 ? equipmentList : undefined,
-      outcome: newProjOutcome.trim() || 'Commissioned cleanly per agreed project scope.',
-      image: categoryImages[newProjCategory],
-      year: String(new Date().getFullYear()),
-    };
-
-    const updated = [newItem, ...portfolioItems];
-    savePortfolioItems(updated);
-    setPortfolioItems(updated);
-    setNewProjTitle('');
-    setNewProjClientType('');
-    setNewProjChallenge('');
-    setNewProjSolution('');
-    setNewProjOutcome('');
-    setNewProjEquipment('');
-    setPortfolioNotice('Portfolio entry published to live showcase.');
-    setTimeout(() => setPortfolioNotice(''), 3000);
-  };
-
-  const handleDeletePortfolioItem = (id: string) => {
-    const updated = portfolioItems.filter((item) => item.id !== id);
-    savePortfolioItems(updated);
-    setPortfolioItems(updated);
-  };
-
-  const handleResetPortfolio = () => {
-    savePortfolioItems(SHOWCASE_PROJECTS);
-    setPortfolioItems(SHOWCASE_PROJECTS);
-    setPortfolioNotice('Restored default reference showcase blueprints.');
-    setTimeout(() => setPortfolioNotice(''), 3000);
-  };
-
-  const filteredApplications = applications.filter((app) => {
-    const matchesCounty = filterCounty === 'All' || app.county === filterCounty;
-    const matchesStatus = filterStatus === 'All' || app.status === filterStatus;
-    return matchesCounty && matchesStatus;
-  });
-
-  const exportApplicationsCSV = () => {
-    const headers = ['ID', 'Date', 'Name', 'Phone', 'Email', 'County', 'Town', 'Experience', 'Specialisations', 'Status'];
-    const rows = applications.map((a) => [
-      a.id,
-      a.submittedAt,
-      `"${a.fullName}"`,
-      a.phoneNumber,
-      a.email,
-      a.county,
-      `"${a.town}"`,
-      a.yearsExperience,
-      `"${a.specialisations.join(';')}"`,
-      a.status,
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `DemiTech_Technicians_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  if (!isAuthenticated) {
+  // Unauthenticated Screen (Login or First-Run Setup Claim)
+  if (!authToken) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div className="bg-white max-w-md w-full border border-neutral-300 shadow-2xl overflow-hidden">
-          <div className="bg-[#0A0A0A] text-white px-6 py-5 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-[#2DD4BF]" />
+      <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-sm shadow-2xl overflow-hidden">
+          <div className="px-6 py-5 bg-[#07182E] text-white flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Lock className="w-4 h-4 text-[#34d399]" />
               <div>
-                <div className="text-[10px] font-mono tracking-widest uppercase text-neutral-400">Restricted Operations</div>
-                <h3 className="text-base font-extrabold text-white">Demi Tech Systems Console</h3>
+                <h2 className="text-sm font-bold tracking-wide uppercase">
+                  {setupRequired ? 'First-Run Admin Setup' : 'Admin Operations Console'}
+                </h2>
+                <p className="text-[11px] text-slate-300">
+                  Demi Tech Solutions · No Hardcoded Credentials
+                </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
-              aria-label="Close"
+              aria-label="Close admin portal"
+              className="p-1.5 text-slate-300 hover:text-white cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <form onSubmit={handleAdminLogin} className="p-6 sm:p-8 space-y-5 bg-white">
-            <div className="text-xs text-neutral-600 leading-relaxed">
-              Server-verified administrative credentials are required. All authentication attempts are rate-limited and logged.
-            </div>
+          <form onSubmit={handleAuthSubmit} className="p-6 space-y-4">
+            {!authChecked ? (
+              <div className="py-6 text-center text-xs text-slate-500">Checking auth status...</div>
+            ) : (
+              <>
+                {setupRequired ? (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 rounded-sm flex gap-2">
+                    <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#059669]" />
+                    <span>
+                      Create the initial administrator credentials (min. 10-char password). Stored as a salted <code className="font-mono">scrypt</code> hash and locked once claimed.
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Sign in with your claimed administrator credentials
+                    {envManaged ? ' (environment-managed).' : '.'}
+                  </p>
+                )}
 
-            {authError && (
-              <div className="p-3 bg-neutral-100 border border-black text-black text-xs flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-black mt-0.5" />
-                <span>{authError}</span>
-              </div>
+                {authError && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 text-xs text-rose-800 rounded-sm flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{authError}</span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                    Username
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={usernameInput}
+                    onChange={(e) => setUsernameInput(e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-sm focus:outline-none focus:border-[#059669]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={setupRequired ? 10 : 1}
+                    value={passwordInput}
+                    onChange={(e) => setPasswordInput(e.target.value)}
+                    placeholder={setupRequired ? 'Minimum 10 characters' : 'Enter password'}
+                    className="w-full px-3 py-2.5 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-sm focus:outline-none focus:border-[#059669]"
+                  />
+                </div>
+
+                {setupRequired && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                      Confirm Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={confirmPassInput}
+                      onChange={(e) => setConfirmPassInput(e.target.value)}
+                      className="w-full px-3 py-2.5 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-sm focus:outline-none focus:border-[#059669]"
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="w-full py-3 bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold uppercase tracking-wider rounded-sm cursor-pointer disabled:opacity-60"
+                >
+                  {authBusy
+                    ? 'Verifying...'
+                    : setupRequired
+                    ? 'Claim Admin Account & Enter'
+                    : 'Sign In to Console'}
+                </button>
+              </>
             )}
-
-            <div>
-              <label className="block text-xs font-bold text-neutral-800 mb-1">
-                Admin Username
-              </label>
-              <input
-                type="text"
-                required
-                value={authUsername}
-                onChange={(e) => setAuthUsername(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs font-mono border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-neutral-800 mb-1">
-                Admin Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••••••"
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs font-mono border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isAuthenticating}
-              className="w-full py-3 bg-black hover:bg-[#0F766E] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>{isAuthenticating ? 'Authenticating...' : 'Sign In to Operations Console'}</span>
-            </button>
           </form>
         </div>
       </div>
@@ -373,294 +601,492 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-white max-w-5xl w-full my-6 border border-neutral-300 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-        {/* Top Header */}
-        <div className="bg-[#0A0A0A] text-white px-6 py-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-mono bg-[#0F766E] px-2 py-0.5 text-white">ADMIN OPS</span>
-            <h3 className="text-base sm:text-lg font-extrabold tracking-tight">
-              Demi Tech Operations &amp; Portfolio Console
-            </h3>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-neutral-400 mr-2">
-              <span>USER:</span>
-              <span className="text-white font-bold">{adminUser}</span>
+    <div className="fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex overflow-hidden">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-[60] px-4 py-2.5 bg-slate-900 dark:bg-[#059669] text-white text-xs font-semibold rounded-sm shadow-lg">
+          {toast}
+        </div>
+      )}
+
+      {/* Left Sidebar (Desktop fixed, Mobile slide-over) */}
+      <aside
+        className={`${
+          mobileNavOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden lg:flex'
+        } w-60 flex-col bg-[#07182E] text-slate-200 border-r border-slate-800 shrink-0`}
+      >
+        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <div className="text-xs font-bold tracking-wider uppercase text-white">
+              Demi Tech Ops
             </div>
+            <div className="text-[11px] font-mono text-[#34d399] truncate">{adminUser}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            className="lg:hidden p-1 text-slate-300 hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileNavOpen(false);
+                }}
+                className={`w-full px-3 py-2.5 rounded-sm text-xs font-semibold flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#059669] text-white'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-white/10 space-y-1">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="w-full px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 rounded-sm flex items-center gap-2 cursor-pointer"
+          >
+            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <span>{darkMode ? 'Light Mode' : 'Dark Mode'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 rounded-sm flex items-center gap-2 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top Bar */}
+        <header className="h-14 px-4 sm:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             <button
-              onClick={handleAdminLogout}
-              className="px-2.5 py-1 text-xs font-bold text-neutral-300 hover:text-white bg-neutral-900 border border-neutral-700 flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="End Secure Session"
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden p-1.5 text-slate-600 dark:text-slate-300 cursor-pointer"
+              aria-label="Open admin menu"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Logout</span>
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="truncate">
+              <span className="text-xs font-mono text-slate-400">Operations / </span>
+              <span className="text-sm font-bold text-slate-900 dark:text-white">
+                {navItems.find((n) => n.id === activeTab)?.label}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadAllData()}
+              className="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 dark:border-slate-700 rounded-sm inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
-              onClick={refreshData}
-              className="p-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
-              title="Refresh Records"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-            <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
-              aria-label="Close Admin Modal"
+              className="px-3 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-slate-800 text-white rounded-sm inline-flex items-center gap-1 cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-3.5 h-3.5" />
+              <span>Close</span>
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* Tab Navigation */}
-        <div className="bg-neutral-100 border-b border-neutral-200 px-6 py-2 flex items-center justify-between shrink-0 overflow-x-auto">
-          <div className="flex items-center gap-1.5 min-w-max">
-            <button
-              onClick={() => setActiveTab('enquiries')}
-              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'enquiries'
-                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>Project Enquiries ({customerEnquiries.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('consultations')}
-              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'consultations'
-                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-            >
-              <CalendarCheck className="w-3.5 h-3.5" />
-              <span>Consultations ({consultations.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('proposals')}
-              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'proposals'
-                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Proposals ({proposals.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('applications')}
-              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'applications'
-                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Technicians ({applications.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('investors')}
-              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'investors'
-                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-            >
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Partners ({investorEnquiries.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('portfolio')}
-              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'portfolio'
-                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Portfolio Manager ({portfolioItems.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('settings')}
-              className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                activeTab === 'settings'
-                  ? 'bg-white text-black border border-neutral-300 shadow-sm'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-            >
-              <Settings className="w-3.5 h-3.5" />
-              <span>Fee Settings</span>
-            </button>
-          </div>
-
-          {activeTab === 'applications' && (
-            <button
-              onClick={exportApplicationsCSV}
-              className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-black px-3 py-1 bg-white border border-neutral-300 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
-            </button>
-          )}
-        </div>
-
-        {/* Tab Body */}
-        <div className="p-6 overflow-y-auto flex-1">
-          {/* TAB 1: APPLICATIONS */}
-          {activeTab === 'applications' && (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-4 p-3 bg-neutral-50 border border-neutral-200 text-xs">
-                <div>
-                  <span className="font-bold text-neutral-700 mr-2">County:</span>
-                  <select
-                    value={filterCounty}
-                    onChange={(e) => setFilterCounty(e.target.value)}
-                    className="px-2 py-1 bg-white border border-neutral-300 text-xs"
-                  >
-                    <option value="All">All Counties</option>
-                    {KENYA_COUNTIES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
+        {/* Scrollable Workspace */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          {/* Persistent Top KPI Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            {[
+              { label: 'Paid Consults (Month)', value: kpis.paidConsultsThisMonth },
+              { label: 'Open Rescue Leads', value: kpis.openRescue },
+              { label: 'Open Deployment Leads', value: kpis.openDeploy },
+              { label: 'Published Guides', value: kpis.publishedGuides },
+              {
+                label: 'M-Pesa Revenue (KES)',
+                value: `KES ${kpis.totalRevenueKes.toLocaleString()}`,
+              },
+            ].map((kpi) => (
+              <div
+                key={kpi.label}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-4"
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {kpi.label}
                 </div>
-
-                <div>
-                  <span className="font-bold text-neutral-700 mr-2">Status:</span>
-                  <select
-                    value={filterStatus}
-                    onChange={(e) => setFilterStatus(e.target.value)}
-                    className="px-2 py-1 bg-white border border-neutral-300 text-xs"
-                  >
-                    <option value="All">All Statuses</option>
-                    <option value="Received">Received</option>
-                    <option value="Under Verification">Under Verification</option>
-                    <option value="Shortlisted">Shortlisted</option>
-                    <option value="Onboarded">Onboarded</option>
-                  </select>
-                </div>
-
-                <div className="ml-auto text-neutral-500 font-mono text-[11px]">
-                  Showing {filteredApplications.length} of {applications.length} applications
+                <div className="mt-1.5 text-xl sm:text-2xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                  {loadingData ? '—' : kpi.value}
                 </div>
               </div>
+            ))}
+          </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 space-y-3">
-                  {filteredApplications.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-neutral-500 bg-neutral-50 border border-neutral-200">
-                      No technician applications recorded yet.
-                    </div>
-                  ) : (
-                    filteredApplications.map((app) => {
-                      const isSelected = selectedApp?.id === app.id;
-                      return (
-                        <div
-                          key={app.id}
-                          onClick={() => setSelectedApp(app)}
-                          className={`p-4 border transition-all cursor-pointer ${
-                            isSelected
-                              ? 'border-black bg-neutral-50 ring-1 ring-black'
-                              : 'border-neutral-200 bg-white hover:border-neutral-400'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="font-bold text-sm text-black">{app.fullName}</span>
-                            <span className="text-[10px] font-mono px-2 py-0.5 bg-neutral-200 text-neutral-800">
-                              {app.status}
-                            </span>
-                          </div>
-                          <div className="text-xs text-neutral-600 mb-2 font-mono">
-                            {app.town}, {app.county} · {app.yearsExperience} · {app.phoneNumber}
+          {/* Loading Skeleton */}
+          {loadingData && (
+            <div className="grid sm:grid-cols-3 gap-4 animate-pulse">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="h-24 bg-slate-200 dark:bg-slate-800 rounded-sm" />
+              ))}
+            </div>
+          )}
+
+          {/* OVERVIEW TAB */}
+          {!loadingData && activeTab === 'overview' && (
+            <div className="grid lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-5">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
+                  <h3 className="text-sm font-bold">Recent Pipeline Activity</h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('pipeline')}
+                    className="text-xs font-semibold text-[#059669] hover:underline cursor-pointer"
+                  >
+                    Open Pipeline
+                  </button>
+                </div>
+                {unifiedLeads.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-6 text-center">
+                    No enquiries or consultation bookings recorded yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {unifiedLeads.slice(0, 6).map((lead) => (
+                      <div
+                        key={`${lead.kind}:${lead.id}`}
+                        className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-bold truncate">{lead.name}</div>
+                          <div className="text-slate-500 truncate">
+                            {lead.track} · {lead.region} · {lead.serviceLabel}
                           </div>
                         </div>
-                      );
-                    })
+                        <span className="font-mono text-[11px] font-semibold text-[#059669] shrink-0">
+                          {lead.stage}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-5 space-y-4">
+                <h3 className="text-sm font-bold pb-3 border-b border-slate-200 dark:border-slate-800">
+                  Revenue &amp; Content Summary
+                </h3>
+                <div className="space-y-2.5 text-xs font-mono">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Diagnostics Revenue</span>
+                    <span className="font-bold tabular-nums">
+                      KES {kpis.consultRevenue.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Field Guide Orders</span>
+                    <span className="font-bold tabular-nums">
+                      KES {kpis.guideRevenue.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <span className="text-slate-500">Active Outcome Packages</span>
+                    <span className="font-bold tabular-nums">
+                      {services.filter((s) => s.active).length}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Visible Proof Blocks</span>
+                    <span className="font-bold tabular-nums">
+                      {caseStudies.filter((c) => c.visible).length}
+                    </span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('knowledge')}
+                    className="py-2 text-xs font-semibold border border-slate-300 dark:border-slate-700 rounded-sm cursor-pointer"
+                  >
+                    AI SEO Checklist
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('services')}
+                    className="py-2 text-xs font-semibold bg-[#059669] text-white rounded-sm cursor-pointer"
+                  >
+                    Manage Packages
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* PIPELINE TAB */}
+          {!loadingData && activeTab === 'pipeline' && (
+            <div className="space-y-4">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-4 flex flex-wrap gap-2.5 items-center">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search client, phone, M-Pesa ref..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                  />
+                </div>
+                <select
+                  value={trackFilter}
+                  onChange={(e) => setTrackFilter(e.target.value as 'All' | EngagementTrack)}
+                  className="px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                >
+                  <option value="All">All Tracks</option>
+                  <option value="Rescue Existing">Rescue Existing</option>
+                  <option value="New Deploy">New Deploy</option>
+                </select>
+                <select
+                  value={regionFilter}
+                  onChange={(e) => setRegionFilter(e.target.value as 'All' | ClientRegion)}
+                  className="px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                >
+                  <option value="All">All Regions</option>
+                  <option value="Kenya On-Site">Kenya On-Site</option>
+                  <option value="Global Remote">Global Remote</option>
+                </select>
+                <select
+                  value={payFilter}
+                  onChange={(e) => setPayFilter(e.target.value as 'All' | PaymentStatus)}
+                  className="px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                >
+                  <option value="All">All Payments</option>
+                  <option value="Unpaid">Unpaid</option>
+                  <option value="Paid Consultation">Paid Consultation</option>
+                  <option value="Redeemed">Redeemed</option>
+                </select>
+                <select
+                  value={stageFilter}
+                  onChange={(e) => setStageFilter(e.target.value as 'All' | PipelineStage)}
+                  className="px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                >
+                  <option value="All">All Stages</option>
+                  <option value="New">New</option>
+                  <option value="Discovery Paid">Discovery Paid</option>
+                  <option value="Quoted">Quoted</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsv(
+                      filteredLeads.map((l) => ({
+                        id: l.id,
+                        kind: l.kind,
+                        name: l.name,
+                        phone: l.phone,
+                        track: l.track,
+                        region: l.region,
+                        paymentStatus: l.paymentStatus,
+                        stage: l.stage,
+                        mpesaRef: l.mpesaRef,
+                      })),
+                      'demitech-pipeline.csv'
+                    )
+                  }
+                  className="px-3 py-2 text-xs font-semibold border border-slate-300 dark:border-slate-700 rounded-sm inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>CSV</span>
+                </button>
+              </div>
+
+              <div className="grid lg:grid-cols-12 gap-5">
+                <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm overflow-x-auto">
+                  {filteredLeads.length === 0 ? (
+                    <div className="p-10 text-center text-xs text-slate-500">
+                      No leads match your active filters.
+                    </div>
+                  ) : (
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-slate-50 dark:bg-slate-950 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                        <tr>
+                          <th className="py-2.5 px-3">Client</th>
+                          <th className="py-2.5 px-3">Track / Region</th>
+                          <th className="py-2.5 px-3">Payment</th>
+                          <th className="py-2.5 px-3">Stage</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {filteredLeads.map((lead) => {
+                          const key = `${lead.kind}:${lead.id}`;
+                          const isSelected = selectedLead && `${selectedLead.kind}:${selectedLead.id}` === key;
+                          return (
+                            <tr
+                              key={key}
+                              onClick={() => setSelectedLeadKey(key)}
+                              className={`cursor-pointer ${
+                                isSelected
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/30'
+                                  : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                              }`}
+                            >
+                              <td className="py-3 px-3">
+                                <div className="font-bold text-slate-900 dark:text-white">
+                                  {lead.name}
+                                </div>
+                                <div className="text-[11px] font-mono text-slate-500">
+                                  {lead.id}
+                                </div>
+                              </td>
+                              <td className="py-3 px-3">
+                                <div className="font-semibold">{lead.track}</div>
+                                <div className="text-[11px] text-slate-500">{lead.region}</div>
+                              </td>
+                              <td className="py-3 px-3 font-mono text-[11px]">
+                                {lead.paymentStatus}
+                              </td>
+                              <td className="py-3 px-3 font-semibold text-[#059669]">
+                                {lead.stage}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   )}
                 </div>
 
-                <div className="lg:col-span-5 bg-neutral-50 border border-neutral-300 p-5">
-                  {selectedApp ? (
-                    <div className="space-y-4 text-xs">
-                      <div className="border-b border-neutral-200 pb-3">
-                        <div className="text-[10px] font-mono text-neutral-400 uppercase">
-                          Candidate Details ({selectedApp.id})
+                <div className="lg:col-span-5">
+                  {!selectedLead ? (
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-8 text-center text-xs text-slate-500">
+                      Select a lead to manage stage, M-Pesa ref, notes &amp; follow-up summary.
+                    </div>
+                  ) : (
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-5 space-y-4">
+                      <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
+                        <div className="text-[10px] font-mono uppercase text-slate-500">
+                          {selectedLead.kind} · {selectedLead.id}
                         </div>
-                        <h4 className="text-base font-bold text-black">{selectedApp.fullName}</h4>
-                        <div className="text-neutral-600 font-mono mt-0.5">
-                          {selectedApp.town}, {selectedApp.county}
-                        </div>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <a
-                          href={`tel:${selectedApp.phoneNumber}`}
-                          className="px-2.5 py-1.5 bg-white border border-neutral-300 text-black font-semibold flex items-center gap-1.5 hover:bg-neutral-100"
-                        >
-                          <Phone className="w-3 h-3" />
-                          <span>{selectedApp.phoneNumber}</span>
-                        </a>
-                        <a
-                          href={`https://wa.me/${selectedApp.phoneNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                            `Hello ${selectedApp.fullName}, Demi Tech Solutions is reviewing your technician application.`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-2.5 py-1.5 bg-black text-white font-semibold flex items-center gap-1.5 hover:bg-neutral-800"
-                        >
-                          <MessageSquare className="w-3 h-3" />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-
-                      <div>
-                        <span className="font-bold text-neutral-800 block mb-1">Specialisations:</span>
-                        <div className="p-2 bg-white border border-neutral-200 text-neutral-700">
-                          {selectedApp.specialisations.join(', ')}
-                        </div>
-                      </div>
-
-                      <div>
-                        <span className="font-bold text-neutral-800 block mb-1">Previous Experience:</span>
-                        <p className="p-2 bg-white border border-neutral-200 text-neutral-700 leading-relaxed">
-                          {selectedApp.previousExperience}
+                        <h3 className="text-base font-bold mt-0.5">{selectedLead.name}</h3>
+                        <p className="text-xs text-slate-500">
+                          {selectedLead.phone} · {selectedLead.email || 'No email'} · {selectedLead.location}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-neutral-200">
-                        <span className="font-bold text-neutral-800 block mb-2">Update Status:</span>
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            onClick={() => handleUpdateAppStatus(selectedApp.id, 'Under Verification')}
-                            className="px-2 py-1.5 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-neutral-100 cursor-pointer"
+                      <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs rounded-sm">
+                        <span className="font-bold block mb-1">{selectedLead.serviceLabel}</span>
+                        <span className="text-slate-600 dark:text-slate-300">
+                          {selectedLead.summary || 'No description provided.'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                            Stage
+                          </label>
+                          <select
+                            className="w-full px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                            value={selectedLead.stage}
+                            onChange={(e) =>
+                              void handleUpdateLead(selectedLead, { stage: e.target.value })
+                            }
                           >
-                            Mark Verifying
-                          </button>
-                          <button
-                            onClick={() => handleUpdateAppStatus(selectedApp.id, 'Shortlisted')}
-                            className="px-2 py-1.5 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-neutral-100 cursor-pointer"
+                            <option value="New">New</option>
+                            <option value="Discovery Paid">Discovery Paid</option>
+                            <option value="Quoted">Quoted</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                            Payment Status
+                          </label>
+                          <select
+                            className="w-full px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                            value={selectedLead.paymentStatus}
+                            onChange={(e) =>
+                              void handleUpdateLead(selectedLead, { paymentStatus: e.target.value })
+                            }
                           >
-                            Mark Shortlisted
-                          </button>
-                          <button
-                            onClick={() => handleUpdateAppStatus(selectedApp.id, 'Onboarded')}
-                            className="px-2 py-1.5 text-[11px] font-bold bg-[#0F766E] text-white hover:bg-[#115E59] col-span-2 cursor-pointer"
-                          >
-                            Approve &amp; Onboard into Network
-                          </button>
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Paid Consultation">Paid Consultation</option>
+                            <option value="Redeemed">Redeemed</option>
+                          </select>
                         </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="py-16 text-center text-xs text-neutral-500">
-                      Select a technician profile on the left to review details.
+
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                          M-Pesa / Invoice Reference
+                        </label>
+                        <input
+                          className="w-full px-2.5 py-2 text-xs font-mono border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                          defaultValue={selectedLead.mpesaRef}
+                          onBlur={(e) => {
+                            const field =
+                              selectedLead.kind === 'consultation' ? 'mpesaCode' : 'mpesaRef';
+                            void handleUpdateLead(selectedLead, { [field]: e.target.value });
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                          Internal Engineering Notes
+                        </label>
+                        <textarea
+                          rows={2}
+                          className="w-full px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-sm"
+                          defaultValue={selectedLead.internalNotes}
+                          onBlur={(e) =>
+                            void handleUpdateLead(selectedLead, { internalNotes: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const msg = buildClientFollowUpSummary(selectedLead);
+                            void handleUpdateLead(selectedLead, { followUpSummary: msg });
+                            handleCopyText(msg, 'Follow-up summary');
+                          }}
+                          className="w-full py-2.5 text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white rounded-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          {copiedId === 'Follow-up summary' ? (
+                            <Check className="w-3.5 h-3.5" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          <span>Generate &amp; Copy Client Follow-Up</span>
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -668,513 +1094,136 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
             </div>
           )}
 
-          {/* TAB 2: CONSULTATIONS */}
-          {activeTab === 'consultations' && (
+          {/* SERVICES CMS TAB */}
+          {!loadingData && activeTab === 'services' && (
+            <ServicesCmsView services={services} onSaveAll={handleSaveServices} />
+          )}
+
+          {/* CASE STUDIES TAB */}
+          {!loadingData && activeTab === 'cases' && (
+            <CaseStudiesCmsView blocks={caseStudies} onSaveAll={handleSaveCaseStudies} />
+          )}
+
+          {/* KNOWLEDGE & AI SEO TAB */}
+          {!loadingData && activeTab === 'knowledge' && (
+            <KnowledgeSeoView
+              items={knowledgeItems}
+              settings={seoSettings}
+              onSaveAll={handleSaveKnowledge}
+              onCopy={handleCopyText}
+            />
+          )}
+
+          {/* LEGACY SUBMISSIONS TAB */}
+          {!loadingData && activeTab === 'submissions' && (
             <div className="space-y-4">
-              <div className="divide-y divide-neutral-200 border border-neutral-200">
-                {consultations.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-neutral-500">
-                    No consultation bookings recorded yet.
-                  </div>
-                ) : (
-                  consultations.map((item) => (
-                    <div key={item.id} className="p-5 bg-white space-y-3">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[11px] font-mono text-neutral-400">
-                            {item.id} · {item.createdAt}
-                          </div>
-                          <h4 className="text-base font-bold text-black">
-                            {item.fullName} · {item.organization}
-                          </h4>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-bold bg-neutral-100 px-2.5 py-1 border border-neutral-300 text-black">
-                            KES {item.consultationFee.toLocaleString()}
-                          </span>
-                          <span className={`text-[11px] font-bold px-2 py-0.5 ${
-                            item.status === 'Confirmed' ? 'bg-[#0F766E] text-white' : 'bg-neutral-200 text-neutral-800'
-                          }`}>
-                            {item.status}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-neutral-600">
-                        <div><strong>Phone:</strong> {item.phoneNumber}</div>
-                        <div><strong>Location:</strong> {item.location}</div>
-                        <div><strong>M-Pesa Code:</strong> {item.mpesaCode}</div>
-                      </div>
-
-                      <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
-                        <strong>Division ({item.solutionType}):</strong> {item.projectDescription}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2">
-                        <div className="text-xs text-neutral-500">
-                          Method: <strong>{item.consultationMethod}</strong>
-                        </div>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleUpdateConsStatus(item.id, 'Confirmed')}
-                            className="px-3 py-1 text-xs font-semibold bg-black text-white hover:bg-neutral-800 cursor-pointer"
-                          >
-                            Mark Confirmed
-                          </button>
-                          <button
-                            onClick={() => handleUpdateConsStatus(item.id, 'Completed')}
-                            className="px-3 py-1 text-xs font-semibold bg-neutral-200 text-black hover:bg-neutral-300 cursor-pointer"
-                          >
-                            Mark Completed
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: PROPOSALS */}
-          {activeTab === 'proposals' && (
-            <div className="divide-y divide-neutral-200 border border-neutral-200">
-              {proposals.length === 0 ? (
-                <div className="p-8 text-center text-xs text-neutral-500">
-                  No engineering proposal requests submitted yet.
-                </div>
-              ) : (
-                proposals.map((item) => (
-                  <div key={item.id} className="p-4 sm:p-5 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] font-mono text-neutral-500">
-                          {item.id} · {new Date(item.submittedAt).toLocaleDateString()}
-                        </div>
-                        <h4 className="text-base font-bold text-black">{item.organisation}</h4>
-                        <div className="text-xs text-neutral-600">
-                          {item.contactPerson} · {item.location}
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-bold px-2 py-0.5 bg-black text-white">
-                        {item.status}
-                      </span>
-                    </div>
-                    <div className="text-xs text-neutral-700 bg-neutral-50 p-3 border border-neutral-200">
-                      <div><strong>Division:</strong> {item.division}</div>
-                      <div><strong>Scope:</strong> {item.estimatedScope} · <strong>Timeline:</strong> {item.expectedTimeline}</div>
-                      <div className="mt-1">{item.projectDescription}</div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* TAB 4: PARTNERS / INVESTORS */}
-          {activeTab === 'investors' && (
-            <div className="divide-y divide-neutral-200 border border-neutral-200">
-              {investorEnquiries.length === 0 ? (
-                <div className="p-8 text-center text-xs text-neutral-500">
-                  No strategic partner enquiries logged yet.
-                </div>
-              ) : (
-                investorEnquiries.map((item) => (
-                  <div key={item.id} className="p-4 sm:p-5 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] font-mono text-neutral-500">
-                          {item.id} · {item.partnershipCategory}
-                        </div>
-                        <h4 className="text-base font-bold text-black">
-                          {item.organisation} ({item.country})
-                        </h4>
-                        <div className="text-xs text-neutral-600">
-                          {item.contactPerson} · {item.email}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
-                      {item.message}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* TAB 5: PROJECT ENQUIRIES */}
-          {activeTab === 'enquiries' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="text-xs text-neutral-600">
-                  Structured enquiries captured across homepage, division pages, and contact desk.
-                </div>
-                <div className="text-xs font-mono text-neutral-500 font-bold">
-                  Total Enquiries: {customerEnquiries.length}
-                </div>
-              </div>
-
-              <div className="divide-y divide-neutral-200 border border-neutral-200">
-                {customerEnquiries.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-neutral-500">
-                    No project enquiries captured yet in this browser session.
-                  </div>
-                ) : (
-                  customerEnquiries.map((item) => (
-                    <div key={item.id} className="p-4 sm:p-5 hover:bg-neutral-50 transition-colors space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[11px] font-mono text-neutral-500">
-                            REF: {item.id} · {item.submittedAt} {item.sourcePage ? `· Source: ${item.sourcePage}` : ''}
-                          </div>
-                          <h4 className="text-base font-bold text-black">
-                            {item.name} {item.company ? `— ${item.company}` : ''}
-                          </h4>
-                          <div className="text-xs text-neutral-600">
-                            {item.projectLocation || item.county} · Phone:{' '}
-                            <a href={`tel:${item.phone}`} className="font-bold underline text-black">
-                              {item.phone}
-                            </a>
-                            {item.email && ` · ${item.email}`}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {item.projectType && (
-                            <span className="text-[11px] font-mono px-2 py-0.5 bg-neutral-100 border border-neutral-300 text-black">
-                              {item.projectType}
-                            </span>
-                          )}
-                          <span className="text-[11px] font-bold px-2 py-0.5 bg-[#0F766E] text-white">
-                            {item.status}
-                          </span>
-                        </div>
-                      </div>
-
-                      {item.enquiryTypes && item.enquiryTypes.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {item.enquiryTypes.map((etype, idx) => (
-                            <span key={idx} className="text-[10px] font-mono px-2 py-0.5 bg-[#F0FDFA] border border-[#0F766E] text-[#0F766E]">
-                              {etype}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {item.procurementMeta && (
-                        <div className="p-3 bg-white border border-neutral-300 text-xs font-mono text-neutral-700 space-y-1">
-                          <div><strong>Sourcing Category:</strong> {item.procurementMeta.category}</div>
-                          {item.procurementMeta.quantity && <div><strong>Quantity / Scale:</strong> {item.procurementMeta.quantity}</div>}
-                          {item.procurementMeta.intendedApplication && <div><strong>Application:</strong> {item.procurementMeta.intendedApplication}</div>}
-                          {item.procurementMeta.unsureGuidance && <div><strong>Guidance Flag:</strong> Client requested advisor hardware selection</div>}
-                          {item.procurementMeta.attachmentNote && <div><strong>Reference Spec / Attachment Note:</strong> {item.procurementMeta.attachmentNote}</div>}
-                        </div>
-                      )}
-
-                      {item.servicesRequired && item.servicesRequired.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {item.servicesRequired.map((srv, idx) => (
-                            <span key={idx} className="text-[10px] font-mono px-2 py-0.5 bg-neutral-200 text-black">
-                              {srv}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {(item.estimatedBudget || item.projectTimeline) && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-neutral-600">
-                          {item.estimatedBudget && <div><strong>Budget:</strong> {item.estimatedBudget}</div>}
-                          {item.projectTimeline && <div><strong>Timeline:</strong> {item.projectTimeline}</div>}
-                        </div>
-                      )}
-
-                      <div className="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-700">
-                        <strong>Project Details:</strong>
-                        <p className="mt-1 leading-relaxed">{item.message}</p>
-                      </div>
-
-                      <div className="flex items-center gap-3 pt-1">
-                        <a
-                          href={`https://wa.me/${item.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                            `Hello ${item.name}, thank you for contacting Demi Tech Solutions regarding your enquiry (${item.id}).`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-bold text-[#0F766E] underline flex items-center gap-1"
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                          <span>Respond on WhatsApp</span>
-                        </a>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 6: PORTFOLIO SHOWCASE MANAGER */}
-          {activeTab === 'portfolio' && (
-            <div className="space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-200 pb-4">
-                <div>
-                  <h4 className="text-sm font-bold text-black">
-                    Manage Project Showcase &amp; Verified Case Studies
-                  </h4>
-                  <p className="text-xs text-neutral-600 mt-0.5">
-                    Publish real verified installations alongside Demonstration Architecture blueprints without unverified statistics.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleResetPortfolio}
-                  className="px-3 py-1.5 text-xs font-semibold border border-neutral-300 bg-white hover:bg-neutral-100 text-black cursor-pointer self-start"
-                >
-                  Reset to Default Blueprints
-                </button>
-              </div>
-
-              {portfolioNotice && (
-                <div className="p-3 bg-neutral-900 text-white text-xs font-mono flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#2DD4BF]" />
-                  <span>{portfolioNotice}</span>
-                </div>
-              )}
-
-              {/* Add Portfolio Entry Form */}
-              <form onSubmit={handleAddPortfolioItem} className="p-5 bg-neutral-50 border border-neutral-200 space-y-4">
-                <div className="text-xs font-mono uppercase tracking-wider text-[#0F766E] font-bold flex items-center gap-1.5">
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Verified Project or Reference Architecture</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-black mb-1">Project Title *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 15kW Hybrid Solar & LiFePO4 Bank — Milimani"
-                      value={newProjTitle}
-                      onChange={(e) => setNewProjTitle(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-black mb-1">Record Type *</label>
-                    <select
-                      value={newProjRecordType}
-                      onChange={(e) => setNewProjRecordType(e.target.value as ProjectItem['recordType'])}
-                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                    >
-                      <option value="Verified Completed Project">Verified Completed Project</option>
-                      <option value="Demonstration Architecture">Demonstration Architecture</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-black mb-1">Engineering Division *</label>
-                    <select
-                      value={newProjCategory}
-                      onChange={(e) => setNewProjCategory(e.target.value as ProjectItem['category'])}
-                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                    >
-                      <option value="Solar & Energy Management">Solar &amp; Energy Management</option>
-                      <option value="Smart Homes & Automation">Smart Homes &amp; Automation</option>
-                      <option value="Security & Surveillance">Security &amp; Surveillance</option>
-                      <option value="Enterprise Networks">Enterprise Networks</option>
-                      <option value="Business Systems & Automation">Business Systems &amp; Automation</option>
-                      <option value="Electrical & Property Tech">Electrical &amp; Property Tech</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-black mb-1">Location</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Kisumu, Kenya"
-                      value={newProjLocation}
-                      onChange={(e) => setNewProjLocation(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-black mb-1">Client / Sector</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Private Residence / Medical Clinic"
-                      value={newProjClientType}
-                      onChange={(e) => setNewProjClientType(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-black mb-1">Site Challenge *</label>
-                    <textarea
-                      required
-                      rows={2}
-                      value={newProjChallenge}
-                      onChange={(e) => setNewProjChallenge(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-black mb-1">Delivered Architecture / Solution *</label>
-                    <textarea
-                      required
-                      rows={2}
-                      value={newProjSolution}
-                      onChange={(e) => setNewProjSolution(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-black mb-1">Verified Outcome Summary</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Commissioned with isolated backup circuits and remote monitoring handover."
-                    value={newProjOutcome}
-                    onChange={(e) => setNewProjOutcome(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-black mb-1">Verified Equipment Used (Optional, comma-separated)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Hybrid Inverter, LiFePO4 Battery Bank, Surge Protection Device"
-                    value={newProjEquipment}
-                    onChange={(e) => setNewProjEquipment(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-neutral-300 bg-white focus:border-[#0F766E] focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-black hover:bg-[#0F766E] text-white cursor-pointer"
-                >
-                  Publish to Portfolio Showcase
-                </button>
-              </form>
-
-              {/* Current Showcase List */}
-              <div className="space-y-3">
-                {portfolioItems.map((proj) => (
-                  <div
-                    key={proj.id}
-                    className="p-4 bg-white border border-neutral-200 flex items-start justify-between gap-4"
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ['proposals', `Proposals (${proposals.length})`],
+                    ['partners', `Partners (${partners.length})`],
+                    ['technicians', `Technicians (${technicians.length})`],
+                    ['guides', `Guide Orders (${guideOrders.length})`],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setSubmissionSubTab(id)}
+                    className={`px-3 py-1.5 text-xs font-semibold border rounded-sm cursor-pointer ${
+                      submissionSubTab === id
+                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-[#059669]'
+                        : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
+                    }`}
                   >
-                    <div>
-                      <div className="flex items-center gap-2 text-[10px] font-mono mb-1">
-                        <span className={proj.recordType === 'Verified Completed Project' ? 'text-[#0F766E] font-bold' : 'text-neutral-500'}>
-                          {proj.recordType}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-neutral-500">{proj.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-neutral-400">{proj.location}</span>
-                      </div>
-                      <div className="text-sm font-bold text-black">{proj.title}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePortfolioItem(proj.id)}
-                      className="p-1.5 text-neutral-400 hover:text-black cursor-pointer shrink-0"
-                      title="Remove item"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                    {label}
+                  </button>
                 ))}
               </div>
+
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-4 overflow-x-auto text-xs">
+                {submissionSubTab === 'proposals' &&
+                  (proposals.length === 0 ? (
+                    <p className="text-slate-500 py-6 text-center">No proposal requests yet.</p>
+                  ) : (
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {proposals.map((p) => (
+                        <div key={p.id} className="py-3">
+                          <div className="font-bold">
+                            {p.organisation} — {p.contactPerson} ({p.division})
+                          </div>
+                          <div className="text-slate-500">
+                            {p.phone} · {p.email} · {p.location}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                {submissionSubTab === 'partners' &&
+                  (partners.length === 0 ? (
+                    <p className="text-slate-500 py-6 text-center">No partner enquiries yet.</p>
+                  ) : (
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {partners.map((p) => (
+                        <div key={p.id} className="py-3">
+                          <div className="font-bold">
+                            {p.organisation} — {p.partnershipCategory}
+                          </div>
+                          <div className="text-slate-500">
+                            {p.contactPerson} · {p.email} · {p.country}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                {submissionSubTab === 'technicians' &&
+                  (technicians.length === 0 ? (
+                    <p className="text-slate-500 py-6 text-center">No technician applications yet.</p>
+                  ) : (
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {technicians.map((t) => (
+                        <div key={t.id} className="py-3">
+                          <div className="font-bold">
+                            {t.fullName} — {t.county} ({t.town})
+                          </div>
+                          <div className="text-slate-500">
+                            {t.phoneNumber} · {t.specialisations.join(', ')}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                {submissionSubTab === 'guides' &&
+                  (guideOrders.length === 0 ? (
+                    <p className="text-slate-500 py-6 text-center">No field guide orders yet.</p>
+                  ) : (
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {guideOrders.map((g) => (
+                        <div key={g.id} className="py-3 flex justify-between gap-4">
+                          <div>
+                            <div className="font-bold">
+                              {g.guideTitle} ({g.guideCode})
+                            </div>
+                            <div className="text-slate-500">
+                              {g.buyerName} · {g.deliveryContact} · Ref: {g.mpesaRef}
+                            </div>
+                          </div>
+                          <div className="font-mono font-bold tabular-nums">
+                            KES {g.priceKes.toLocaleString()}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+              </div>
             </div>
           )}
 
-          {/* TAB 7: FEE SETTINGS */}
-          {activeTab === 'settings' && (
-            <form onSubmit={handleSaveSettings} className="max-w-xl space-y-6">
-              <div>
-                <h4 className="text-sm font-bold text-black mb-1">
-                  Configurable Indicative Consultation Fees (KES)
-                </h4>
-                <p className="text-xs text-neutral-500 mb-4">
-                  Adjust displayed remote and scheduled assessment rates. M-Pesa Daraja API keys are configured securely in server environment variables (.env / cPanel).
-                </p>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-neutral-700 mb-1">
-                      Remote Technical Consultation Fee (KES):
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.consultationFeeRemote}
-                      onChange={(e) => setSettings({ ...settings, consultationFeeRemote: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-neutral-700 mb-1">
-                      On-Site Assessment Fee – Kisumu &amp; Environs (KES):
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.consultationFeeLocal}
-                      onChange={(e) => setSettings({ ...settings, consultationFeeLocal: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-neutral-700 mb-1">
-                      Regional On-Site Assessment Fee – Western Kenya / Regional (KES):
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.consultationFeeRegional}
-                      onChange={(e) => setSettings({ ...settings, consultationFeeRegional: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-neutral-700 mb-1">
-                      M-Pesa Buy Goods Till Number:
-                    </label>
-                    <input
-                      type="text"
-                      value={settings.mpesaTill}
-                      onChange={(e) => setSettings({ ...settings, mpesaTill: e.target.value })}
-                      className="w-full px-3 py-2 text-xs font-mono border border-neutral-300 focus:border-[#0F766E] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {settingsSavedNotice && (
-                <div className="p-3 bg-neutral-900 text-white text-xs font-mono flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#2DD4BF]" />
-                  <span>Consultation settings updated successfully.</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="px-6 py-3 text-xs font-bold tracking-wider text-white bg-black hover:bg-[#0F766E] transition-colors cursor-pointer"
-              >
-                SAVE CONFIGURATION
-              </button>
-            </form>
+          {/* SEO & PRICING SETTINGS TAB */}
+          {!loadingData && activeTab === 'settings' && (
+            <SeoSettingsView settings={seoSettings} onSave={handleSaveSeoSettings} />
           )}
-        </div>
+        </main>
       </div>
     </div>
   );

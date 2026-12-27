@@ -44,6 +44,9 @@ export const Header: React.FC<HeaderProps> = ({
   const isServicesActive =
     (currentPage.startsWith('service-') && currentPage !== 'service-sourcing') ||
     currentPage === 'solutions' ||
+    currentPage === 'solution-rescue' ||
+    currentPage === 'solution-new-deploy' ||
+    currentPage === 'global-remote' ||
     currentPage === 'maintenance';
 
   const secondaryNavLinks: { label: string; page: PageView; desc: string }[] = [
@@ -139,8 +142,8 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <CompanyLogo
               priority={true}
-              className="w-7 h-7 min-[375px]:w-8 min-[375px]:h-8 sm:w-9 sm:h-9"
-              size={36}
+              className="w-8 h-8 min-[375px]:w-9 min-[375px]:h-9 sm:w-10 sm:h-10"
+              size={40}
             />
             <span className="text-[13px] min-[375px]:text-sm sm:text-base font-extrabold tracking-tight text-black leading-none whitespace-nowrap">
               DEMI TECH SOLUTIONS
@@ -188,7 +191,45 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
 
               {divisionsMenuOpen && (
-                <div className="absolute top-full left-0 mt-1 w-[340px] bg-white border border-neutral-300 shadow-2xl p-2 z-50 max-h-[82vh] overflow-y-auto">
+                <div className="absolute top-full left-0 mt-1 w-[350px] bg-white border border-neutral-300 shadow-2xl p-2 z-50 max-h-[82vh] overflow-y-auto">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-[#0F766E] font-bold px-3 py-1.5 border-b border-neutral-100">
+                    Choose Your Track
+                  </div>
+                  <div className="flex flex-col py-1 mb-1 border-b border-neutral-200">
+                    <a
+                      href={getPageUrl('solution-rescue')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick('solution-rescue');
+                      }}
+                      className="px-3 py-2 text-left hover:bg-[#F0FDFA] text-black transition-colors"
+                    >
+                      <div className="text-[10px] font-mono text-[#0F766E]">TRACK 01 · EXISTING TECH</div>
+                      <div className="text-xs font-bold leading-snug">Rescue &amp; Optimize Failing Systems</div>
+                    </a>
+                    <a
+                      href={getPageUrl('solution-new-deploy')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick('solution-new-deploy');
+                      }}
+                      className="px-3 py-2 text-left hover:bg-[#F0FDFA] text-black transition-colors"
+                    >
+                      <div className="text-[10px] font-mono text-[#0F766E]">TRACK 02 · NEW BUILDS</div>
+                      <div className="text-xs font-bold leading-snug">Deploy &amp; Standardize New Builds</div>
+                    </a>
+                    <a
+                      href={getPageUrl('global-remote')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick('global-remote');
+                      }}
+                      className="px-3 py-2 text-left hover:bg-sky-50 text-black transition-colors"
+                    >
+                      <div className="text-[10px] font-mono text-sky-700">REMOTE (GLOBAL)</div>
+                      <div className="text-xs font-bold leading-snug">ERPNext, Dolibarr, SQL &amp; Metabase BI</div>
+                    </a>
+                  </div>
                   <div className="text-[10px] font-mono uppercase tracking-widest text-[#0F766E] font-bold px-3 py-1.5 border-b border-neutral-100">
                     Engineering, Software &amp; Data Divisions
                   </div>

@@ -22,16 +22,9 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
 }) => {
   const [srcIndex, setSrcIndex] = useState(0);
 
-  // Cascading fallbacks:
-  // 1. /assets/logo.png
-  // 2. /logo.png
-  // 3. /assets/logo.svg
-  // 4. Base64 data URI (100% immune to network/CDN/iframe route rewrites)
-  // 5. Stylized inline SVG badge
+  // Primary brand asset with inline fallbacks in case static assets fail to load
   const sources = [
-    '/assets/logo.png',
-    '/logo.png',
-    '/assets/logo.svg',
+    '/assets/aistudio/logo_eb6bbf41.png',
     LOGO_FALLBACK_DATA_URI,
   ];
 
@@ -52,28 +45,34 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
         viewBox="0 0 256 256"
         width={size}
         height={size}
-        className={`${className} object-contain rounded border border-neutral-800 bg-black shadow-sm shrink-0`}
+        className={`${className} object-contain rounded-md border border-neutral-800/70 bg-[#1A1A1A] shadow-sm shrink-0`}
         aria-label="Demi Tech Solutions Mark"
       >
-        <rect width="256" height="256" fill="#000000" rx="16"/>
-        <path d="M48 24H24v24M208 24h24v24M48 232H24v-24M208 232h24v-24" stroke="#ffffff" strokeWidth="14" strokeLinecap="square"/>
-        <path d="M80 64h44c38 0 68 28 68 64s-30 64-68 64H80V64z" stroke="#ffffff" strokeWidth="16" fill="none" strokeLinejoin="round"/>
-        <path d="M80 128h54" stroke="#ffffff" strokeWidth="16" strokeLinecap="square"/>
-        <circle cx="152" cy="128" r="14" fill="#ffffff"/>
+        <rect width="256" height="256" fill="#1A1A1A" rx="16" />
+        <path d="M48 24H24v24M208 24h24v24M48 232H24v-24M208 232h24v-24" stroke="#ffffff" strokeWidth="14" strokeLinecap="square" />
+        <path d="M80 64h44c38 0 68 28 68 64s-30 64-68 64H80V64z" stroke="#ffffff" strokeWidth="16" fill="none" strokeLinejoin="round" />
+        <path d="M80 128h54" stroke="#ffffff" strokeWidth="16" strokeLinecap="square" />
+        <circle cx="152" cy="128" r="14" fill="#ffffff" />
       </svg>
     );
   }
 
+  const isPrimaryLogo = srcIndex === 0;
+
   return (
-    <img
-      src={sources[srcIndex]}
-      alt="Demi Tech Solutions Logo"
-      width={size}
-      height={size}
-      loading={priority ? 'eager' : 'lazy'}
-      decoding={priority ? 'sync' : 'async'}
-      onError={handleImgError}
-      className={`${className} object-contain rounded border border-neutral-800 bg-neutral-950 shadow-sm shrink-0`}
-    />
+    <span
+      className={`${className} inline-flex items-center justify-center overflow-hidden rounded-md border border-neutral-700/60 bg-[#1A1A1A] shadow-sm shrink-0`}
+    >
+      <img
+        src={sources[srcIndex]}
+        alt="Demi Tech Solutions Logo"
+        width={size}
+        height={size}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        onError={handleImgError}
+        className={`w-full h-full object-contain ${isPrimaryLogo ? 'scale-[1.45]' : ''}`}
+      />
+    </span>
   );
 };

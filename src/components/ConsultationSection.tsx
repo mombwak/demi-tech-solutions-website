@@ -5,39 +5,41 @@
 
 import React from 'react';
 import { ArrowUpRight, ShieldCheck, CreditCard, CheckCircle2, MessageSquare } from 'lucide-react';
-import { getAdminSettings } from '../utils/storage.ts';
+import { getStoredSeoSettings } from '../utils/storage.ts';
 import { COMPANY_INFO } from '../data/content.ts';
+import { PAID_DISCOVERY_DELIVERABLES } from '../data/dualTrackContent.ts';
+import { ClientRegion, EngagementTrack } from '../types.ts';
 
 interface ConsultationSectionProps {
-  onOpenConsultation: (defaultDivision?: string) => void;
+  onOpenConsultation: (defaultDivision?: string, track?: EngagementTrack, region?: ClientRegion) => void;
 }
 
 export const ConsultationSection: React.FC<ConsultationSectionProps> = ({
   onOpenConsultation,
 }) => {
-  const settings = getAdminSettings();
+  const settings = getStoredSeoSettings();
 
   const consultationOptions = [
     {
-      title: 'Remote Engineering Consultation & System Review',
-      fee: `KES ${(settings.consultationFeeRemote ?? 2000).toLocaleString()}`,
-      note: '100% Redeemable · Credited Toward Project Commissioning',
+      title: 'Remote Engineering Diagnostic (Kenya & Global)',
+      fee: `KES ${(settings.consultationFeeRemote ?? 2000).toLocaleString()} / USD ${settings.consultationFeeRemoteUsd ?? 25}`,
+      note: '100% Redeemable · Remote (Global) · Video + Written Memo',
       description:
-        'Structured video or phone engineering briefing reviewing architectural plans, load estimates, CCTV camera placement, ERPNext scope, or SQL/Metabase feasibility.',
+        'Structured remote review of ERPNext/Dolibarr workflows, SQL/Metabase BI bottlenecks, CCTV/NVR recovery options, architectural plans, or solar sizing budgets.',
     },
     {
-      title: 'On-Site Engineering Survey & BOQ Assessment',
+      title: 'On-Site Engineering Survey & Risk Audit',
       fee: `From KES ${(settings.consultationFeeLocal ?? 5000).toLocaleString()}`,
-      note: '100% Redeemable · Kisumu, Western Kenya, Nairobi & Region',
+      note: '100% Redeemable · On-Site (Kenya) · Kisumu & Western Kenya',
       description:
-        'Scheduled site walk-through measuring inductive loads, testing Wi-Fi/masonry signal loss, checking DB earthing, mapping camera blind spots, and issuing a written Bill of Quantities.',
+        'Physical site walk-through measuring inductive loads, testing Wi-Fi/masonry dead zones, inspecting DB earthing, mapping camera blind spots, and auditing existing hardware.',
     },
     {
-      title: 'Multi-Division Tender & Infrastructure Design',
-      fee: 'Custom BOQ Scope',
-      note: 'Commercial Plazas, Hotels, Clinics & Estates',
+      title: 'Multi-Site / Regional Tender & Architecture Scope',
+      fee: `From KES ${(settings.consultationFeeRegional ?? 10000).toLocaleString()}`,
+      note: '100% Redeemable · Nairobi, Regional Kenya & Enterprise Builds',
       description:
-        'Full engineering schematics, sub-circuit segregation schedules, structured cable maps, and phase-by-phase tender documentation.',
+        'Full multi-division schematics, sub-circuit segregation schedules, structured cable maps, and phased rollout documentation for plazas, hotels, clinics, and estates.',
     },
   ];
 
@@ -45,51 +47,47 @@ export const ConsultationSection: React.FC<ConsultationSectionProps> = ({
     <section id="site-survey" className="py-16 sm:py-24 bg-white border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Redeemable Fee Guarantee */}
+          {/* Left Redeemable Fee Guarantee & Exact Deliverables */}
           <div className="lg:col-span-6 space-y-6">
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] mb-3">
-                Zero-Guesswork Site Survey · Credited Upon Commissioning
+                Paid Discovery Funnel · 100% Fee Credit Toward Build
               </div>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-black tracking-tight mb-4 text-balance">
-                BOOK A SITE SURVEY (100% REDEEMABLE FEE).
+                EXACT DELIVERABLES BEFORE YOU COMMIT TO HARDWARE.
               </h2>
               <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
-                Free guesswork quotes miss hidden breaker hazards, masonry Wi-Fi dead zones, and camera glare. Our engineers visit your site, perform real measurements, and hand you a written BOQ—and <strong className="text-black">100% of your survey fee is deducted from your installation invoice</strong> when commissioned within 30 days.
+                Free guesswork quotes miss hidden breaker hazards, masonry Wi-Fi dead zones, orphaned DVRs, and database locks. Our Paid Discovery produces written engineering evidence—and <strong className="text-black">100% of the fee is credited toward implementation</strong> when commissioned.
               </p>
             </div>
 
-            <div className="p-5 bg-neutral-50 border border-neutral-200 space-y-2.5">
+            <div className="p-5 bg-neutral-50 border border-neutral-200 space-y-3">
               <div className="flex items-center gap-2 text-xs font-mono text-[#0F766E] font-bold uppercase">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>What You Receive From Every Site Survey</span>
+                <span>Included In Every Paid Diagnostic</span>
               </div>
-              <ul className="space-y-2 text-xs text-neutral-700">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
-                  <span>Measured electrical load, blind-spot camera layout, or DB / SQL database audit</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
-                  <span>Transparent itemised Bill of Quantities comparing hardware tiers cleanly</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
-                  <span>100% of the survey fee credited directly toward installation when approved</span>
-                </li>
-              </ul>
+              <div className="space-y-2.5">
+                {PAID_DISCOVERY_DELIVERABLES.map((item) => (
+                  <div key={item.title} className="flex items-start gap-2 text-xs text-neutral-700">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="text-neutral-900">{item.title}:</strong> {item.detail}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="p-5 sm:p-6 bg-neutral-950 text-white border border-neutral-800 space-y-3">
               <div className="flex items-center gap-2 text-xs font-mono text-[#2DD4BF] uppercase">
                 <CreditCard className="w-4 h-4" />
-                <span>Instant M-Pesa STK Push or Buy Goods Till</span>
+                <span>Kenya M-Pesa STK Push · Global Remote Invoice</span>
               </div>
               <div className="text-base sm:text-lg font-mono font-extrabold tracking-wide">
                 M-Pesa Buy Goods Till: {settings.mpesaTill || COMPANY_INFO.mpesaTillNumber}
               </div>
               <p className="text-xs text-neutral-300 leading-relaxed">
-                Lock in your survey slot 24/7 via M-Pesa STK Push or Lipa na M-Pesa Buy Goods Till <strong className="text-white">{settings.mpesaTill || COMPANY_INFO.mpesaTillNumber}</strong>. General project enquiries via form or WhatsApp remain free of charge.
+                Kenya clients can lock a slot 24/7 via M-Pesa STK Push or Buy Goods Till <strong className="text-white">{settings.mpesaTill || COMPANY_INFO.mpesaTillNumber}</strong>. Global remote clients receive a direct invoice reference after booking or via WhatsApp.
               </p>
             </div>
           </div>

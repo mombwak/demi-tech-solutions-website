@@ -6,7 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowUpRight, CheckCircle2, MessageSquare, AlertCircle, CalendarCheck } from 'lucide-react';
 import { KENYA_COUNTIES, COMPANY_INFO } from '../data/content.ts';
-import { saveCustomerEnquiry } from '../utils/storage.ts';
+import { saveCustomerEnquiry, inferTrackFromText } from '../utils/storage.ts';
 import { trackEvent } from '../utils/analytics.ts';
 import { isValidKenyanPhone } from '../utils/validation.ts';
 import { CustomerEnquiry } from '../types.ts';
@@ -175,6 +175,11 @@ export const ProjectEnquiryForm: React.FC<ProjectEnquiryFormProps> = ({
       sourcePage,
       submittedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       status: 'New',
+      track: inferTrackFromText(`${selectedList.join(' ')} ${projectDescription}`),
+      region: 'Kenya On-Site',
+      paymentStatus: 'Unpaid',
+      stage: 'New',
+      updatedAt: new Date().toISOString(),
     };
 
     try {

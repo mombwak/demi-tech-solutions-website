@@ -4,6 +4,15 @@
  */
 
 import { PageView } from '../types.ts';
+import { getSeoPageByView } from '../data/seoPages.ts';
+import { getStoredSeoSettings, getStoredServices } from './storage.ts';
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationLocalBusinessSchema,
+  buildSeoLandingPageSchemaGraph,
+  buildServicesSchema,
+  injectJsonLdScript,
+} from './seoSchema.ts';
 
 export interface RouteConfig {
   page: PageView;
@@ -36,6 +45,26 @@ export const ROUTES: Record<PageView, RouteConfig> = {
       'Configurable multi-system technology architectures for smart residences, hotels, commercial facilities, institutions, and energy-independent businesses in Kenya.',
     breadcrumbName: 'Integrated Solutions',
     serviceType: 'Integrated Technology Infrastructure',
+  },
+  'solution-rescue': {
+    page: 'solution-rescue',
+    path: '/solutions/rescue-existing-tech/',
+    hash: '#rescue-existing-tech',
+    title: 'Rescue & Optimize Existing Tech Systems | Demi Tech Solutions',
+    description:
+      'Fix orphaned Hikvision/Dahua DVRs, unstable Wi-Fi, slow POS/SQL databases, M-Pesa/eTIMS gaps, and undersized solar backup systems across Kenya and globally remote.',
+    breadcrumbName: 'Rescue & Optimize Existing Tech',
+    serviceType: 'Technology Recovery, Audit & Stabilization',
+  },
+  'solution-new-deploy': {
+    page: 'solution-new-deploy',
+    path: '/solutions/new-deployments/',
+    hash: '#new-deployments',
+    title: 'Turnkey New Build Tech Deployments Kenya | Demi Tech Solutions',
+    description:
+      'Standardized CCTV, structured cabling, smart locks, hybrid solar + backup, and self-hosted ERPNext/Dolibarr/SambaPOS deployments for new sites in Kenya.',
+    breadcrumbName: 'Deploy & Standardize New Builds',
+    serviceType: 'Turnkey New Build Infrastructure Deployment',
   },
   maintenance: {
     page: 'maintenance',
@@ -136,6 +165,56 @@ export const ROUTES: Record<PageView, RouteConfig> = {
       'Read-only SQL Server, MySQL & PostgreSQL integration with Metabase BI dashboards for real-time sales, stock & POS reporting across Kenya.',
     breadcrumbName: 'SQL & Metabase Business Intelligence',
     serviceType: 'SQL Database Integration & Metabase Business Intelligence',
+  },
+  'service-erpnext-etims': {
+    page: 'service-erpnext-etims',
+    path: '/services/erpnext-dolibarr-etims/',
+    hash: '#erpnext-dolibarr-etims',
+    title: 'ERPNext, Dolibarr & KRA eTIMS Integration | Demi Tech Solutions',
+    description:
+      'Deploy or rescue ERPNext and Dolibarr with KRA eTIMS invoicing readiness, M-Pesa Till/Paybill reconciliation, and multi-branch POS automation. Kenya & Global Remote.',
+    breadcrumbName: 'ERPNext, Dolibarr & eTIMS',
+    serviceType: 'ERPNext, Dolibarr & KRA eTIMS Workflow Engineering',
+  },
+  'service-metabase-pos-bi': {
+    page: 'service-metabase-pos-bi',
+    path: '/services/metabase-pos-bi-reporting/',
+    hash: '#metabase-pos-bi-reporting',
+    title: 'Metabase BI & POS SQL Reporting Dashboards | Demi Tech Solutions',
+    description:
+      'Connect SambaPOS, ERPNext, SQL Server, MySQL or PostgreSQL to real-time Metabase dashboards for margin, void, shrinkage and multi-branch reporting worldwide.',
+    breadcrumbName: 'Metabase POS BI Reporting',
+    serviceType: 'Metabase BI & Read-Only POS SQL Reporting',
+  },
+  'service-cctv-stabilization': {
+    page: 'service-cctv-stabilization',
+    path: '/services/cctv-network-stabilization/',
+    hash: '#cctv-network-stabilization',
+    title: 'CCTV & Network Stabilization Kenya | Demi Tech Solutions',
+    description:
+      'Recover orphaned Hikvision/Dahua DVRs, eliminate Wi-Fi dead zones, fix MikroTik failover, and map blind-spot cameras over tills and stores across Kenya.',
+    breadcrumbName: 'CCTV & Network Stabilization',
+    serviceType: 'CCTV Recovery & Network Stabilization',
+  },
+  'service-solar-resilience': {
+    page: 'service-solar-resilience',
+    path: '/services/solar-backup-resilience/',
+    hash: '#solar-backup-resilience',
+    title: 'Solar Backup Sizing & Power Resilience Kenya | Demi Tech',
+    description:
+      'Fix undersized solar inverters and frequent power drops. Load-audited hybrid solar, LiFePO4 battery storage, surge protection & UPS backup in Kenya.',
+    breadcrumbName: 'Solar & Backup Resilience',
+    serviceType: 'Solar Backup Sizing & Power Resilience Engineering',
+  },
+  'global-remote': {
+    page: 'global-remote',
+    path: '/global-remote-engineering/',
+    hash: '#global-remote-engineering',
+    title: 'Global Remote ERP, SQL & BI Engineering | Demi Tech Solutions',
+    description:
+      'Remote technical engineering worldwide: ERPNext/Dolibarr configuration, Metabase SQL BI dashboards, API/webhook workflows, payment reconciliation & technical audits.',
+    breadcrumbName: 'Global Remote Engineering',
+    serviceType: 'Remote ERP, SQL BI & Workflow Engineering',
   },
   projects: {
     page: 'projects',
@@ -264,6 +343,13 @@ export function getPageFromLocation(): PageView {
   }
   if (normalizedPath === '/maintenance-contracts' || normalizedPath === '/sla') return 'maintenance';
   if (normalizedPath === '/knowledge-centre') return 'insights';
+  if (normalizedPath === '/rescue' || normalizedPath === '/rescue-existing-tech') return 'solution-rescue';
+  if (normalizedPath === '/new-deployments' || normalizedPath === '/new-builds') return 'solution-new-deploy';
+  if (normalizedPath === '/remote' || normalizedPath === '/global-remote') return 'global-remote';
+  if (normalizedPath === '/services/erpnext-etims') return 'service-erpnext-etims';
+  if (normalizedPath === '/services/metabase-pos-bi') return 'service-metabase-pos-bi';
+  if (normalizedPath === '/services/cctv-stabilization') return 'service-cctv-stabilization';
+  if (normalizedPath === '/services/solar-resilience') return 'service-solar-resilience';
 
   if (hash && hash in ROUTES) {
     return hash as PageView;
@@ -296,77 +382,46 @@ function injectRouteStructuredData(page: PageView): void {
   const route = ROUTES[page];
   if (!route) return;
 
-  const canonical = getCanonicalUrl(page);
-  const existing = document.getElementById('dynamic-route-schema');
-  if (existing) existing.remove();
+  const settings = getStoredSeoSettings();
+  const seoLanding = getSeoPageByView(page);
 
-  const breadcrumbList = {
-    '@type': 'BreadcrumbList',
-    itemListElement:
-      page === 'home'
-        ? [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` }]
-        : [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
-            ...(page.startsWith('service-')
-              ? [
-                  {
-                    '@type': 'ListItem',
-                    position: 2,
-                    name: 'Solutions',
-                    item: `${SITE_BASE_URL}/solutions/`,
-                  },
-                  {
-                    '@type': 'ListItem',
-                    position: 3,
-                    name: route.breadcrumbName,
-                    item: canonical,
-                  },
-                ]
-              : [
-                  {
-                    '@type': 'ListItem',
-                    position: 2,
-                    name: route.breadcrumbName,
-                    item: canonical,
-                  },
-                ]),
-          ],
-  };
+  if (seoLanding) {
+    injectJsonLdScript(
+      'dynamic-route-schema',
+      buildSeoLandingPageSchemaGraph(seoLanding, settings, route.path)
+    );
+    return;
+  }
 
-  const graph: Record<string, unknown>[] = [breadcrumbList];
+  const graph: Record<string, unknown>[] = [
+    buildOrganizationLocalBusinessSchema(settings),
+    buildBreadcrumbSchema(page, route.path, route.breadcrumbName, settings),
+  ];
 
-  if (route.serviceType) {
+  if (page === 'home' || page === 'solutions') {
+    graph.push(...buildServicesSchema(getStoredServices(), settings));
+  } else if (route.serviceType) {
+    const canonical = getCanonicalUrl(page);
     graph.push({
       '@type': 'Service',
       serviceType: route.serviceType,
       name: route.breadcrumbName,
       description: route.description,
       provider: {
-        '@id': `${SITE_BASE_URL}/#organization`,
+        '@id': `${settings.canonicalDomain.replace(/\/+$/, '')}/#organization`,
       },
-      areaServed: [
-        { '@type': 'City', name: 'Kisumu' },
-        { '@type': 'City', name: 'Siaya' },
-        { '@type': 'City', name: 'Busia' },
-        { '@type': 'City', name: 'Vihiga' },
-        { '@type': 'City', name: 'Homa Bay' },
-        { '@type': 'City', name: 'Oyugis' },
-        { '@type': 'State', name: 'Western Kenya' },
-        { '@type': 'City', name: 'Nairobi' },
-        { '@type': 'Country', name: 'Kenya' },
-      ],
+      areaServed: settings.areaServedKenya.map((name) => ({
+        '@type': name === 'Kenya' ? 'Country' : 'City',
+        name,
+      })),
       url: canonical,
     });
   }
 
-  const script = document.createElement('script');
-  script.id = 'dynamic-route-schema';
-  script.type = 'application/ld+json';
-  script.textContent = JSON.stringify({
+  injectJsonLdScript('dynamic-route-schema', {
     '@context': 'https://schema.org',
     '@graph': graph,
   });
-  document.head.appendChild(script);
 }
 
 /**

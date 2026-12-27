@@ -54,7 +54,7 @@ export const Footer: React.FC<FooterProps> = ({
               aria-label="Demi Tech Solutions Home"
               className="flex items-center gap-3 mb-3 hover:opacity-90 transition-opacity"
             >
-              <CompanyLogo className="w-10 h-10" size={40} />
+              <CompanyLogo className="w-12 h-12" size={48} />
               <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-white block">
                 DEMI TECH SOLUTIONS
               </span>
@@ -66,7 +66,7 @@ export const Footer: React.FC<FooterProps> = ({
               {COMPANY_INFO.primarySlogan}
             </p>
             <p className="text-xs text-neutral-400 leading-relaxed max-w-lg">
-              {COMPANY_INFO.description} {COMPANY_INFO.extendedDescription}
+              {COMPANY_INFO.canonicalEntityStatement}
             </p>
           </div>
 
@@ -159,14 +159,16 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
             <ul className="space-y-2.5 text-neutral-300">
               {[
-                { label: 'Home Overview', page: 'home' as PageView },
+                { label: 'Rescue Existing Tech', page: 'solution-rescue' as PageView },
+                { label: 'New Build Deployments', page: 'solution-new-deploy' as PageView },
+                { label: 'Global Remote Engineering', page: 'global-remote' as PageView },
+                { label: 'ERPNext, Dolibarr & eTIMS', page: 'service-erpnext-etims' as PageView },
+                { label: 'Metabase POS BI Reporting', page: 'service-metabase-pos-bi' as PageView },
+                { label: 'CCTV & Network Stabilization', page: 'service-cctv-stabilization' as PageView },
+                { label: 'Solar Backup Resilience', page: 'service-solar-resilience' as PageView },
                 { label: 'Maintenance & Monitoring SLA', page: 'maintenance' as PageView },
                 { label: 'About Our Engineering', page: 'about' as PageView },
-                { label: 'Project Experience & Showcase', page: 'projects' as PageView },
                 { label: 'Knowledge Centre & Field Guides', page: 'insights' as PageView },
-                { label: 'Request Engineering Proposal', page: 'proposals' as PageView },
-                { label: 'OEM & Strategic Partners', page: 'investors' as PageView },
-                { label: 'Join Technician Network', page: 'technician-network' as PageView },
                 { label: 'Contact & Project Enquiry', page: 'contact' as PageView },
               ].map((item) => (
                 <li key={item.page}>

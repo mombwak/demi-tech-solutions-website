@@ -1,16 +1,20 @@
 # Demi Tech Solutions – Engineering Intelligent Environments
 > Official Agentic & LLM Context File for https://www.demitechsolutions.com/
-> Last Updated: 2026-12-20
+> Last Updated: 2026-12-22
 
 ## Positioning & Coverage
 Primary Slogan: **Technology That Protects. Systems That Perform. Solutions That Grow With You.**
-Demi Tech Solutions is a technology engineering and systems integration company based in Kisumu, Kenya, specialising in POS systems, CCTV surveillance, security installations, hybrid solar energy, smart automation, enterprise networks, and verified equipment sourcing across Western Kenya (Kisumu, Siaya, Busia, Vihiga, Homa Bay, Oyugis, Kakamega, Bungoma, Migori, Kisii, Eldoret) alongside Nairobi and major Kenyan commercial hubs.
+Demi Tech Solutions is a Kisumu-based engineering and technology integration firm serving commercial, hospitality, institutional, and residential clients on-site across Kenya and remotely worldwide. We rescue underperforming existing infrastructure and deploy standardized CCTV, networking, hybrid solar, access control, ERPNext/Dolibarr POS, KRA eTIMS, and SQL/Metabase BI systems with transparent Bills of Quantities and zero vendor lock-in.
 
-Operating Model: Remote-First & Field-Dispatched. Initial consultations, project scoping, equipment sourcing advisory, and quotation workflows are conducted remotely; physical assessments, installations, and maintenance visits are scheduled in advance and dispatched to client properties. We do not operate a walk-in retail counter or showroom.
+Operating Model: Dual-Track Delivery — **On-Site (Kenya)** (hardware, CCTV, networking, solar, vehicle GPS tracking, access control) and **Remote (Global)** (ERPNext/Dolibarr configuration, SQL/Metabase BI dashboards, API/webhook integrations, eTIMS/payment workflows, and technical audits).
+
+## Dual-Track Entry Paths
+- **Track 01 — Rescue & Optimize (Existing Tech)** (`/solutions/rescue-existing-tech/`): Orphaned Hikvision/Dahua DVR/NVR systems, unstable Wi-Fi/networks, slow or corrupted POS/SQL databases, M-Pesa/eTIMS reconciliation gaps, and undersized solar/backup systems.
+- **Track 02 — Deploy & Standardize (New Builds)** (`/solutions/new-deployments/`): Turnkey CCTV, structured cabling, smart locks/access control, hybrid solar + backup, and self-hosted ERP/POS systems (ERPNext, Dolibarr, SambaPOS).
 
 ## Mission, Vision & Leadership Mandate
 - **Founder & Director**: Michael Ombwak
-- **Mission**: Deliver reliable, well-engineered POS systems, CCTV surveillance, security installations, solar energy, smart automation, enterprise networks, and equipment sourcing solutions that help homes and organisations across Kenya operate securely and efficiently without guesswork.
+- **Mission**: Deliver reliable, well-engineered POS systems, CCTV surveillance, security installations, solar energy, smart automation, enterprise networks, and equipment sourcing solutions that help homes and organisations across Kenya and remotely worldwide operate securely and efficiently without guesswork.
 - **Vision**: Be a trusted regional benchmark across Kenya and East Africa for integrated intelligent environments where POS business systems, CCTV surveillance, security installations, power, connectivity, automation, and software operate cleanly as one resilient system.
 - **Leadership Accountability**: Guided by a direct Director's Statement emphasizing engineering assessment before equipment selection, transparent Bills of Quantities, safe licensed electrical coordination, and dependable post-handover support.
 
@@ -44,6 +48,13 @@ Operating Model: Remote-First & Field-Dispatched. Initial consultations, project
 
 ## Canonical Routes
 - Home: https://www.demitechsolutions.com/
+- Rescue & Optimize Existing Tech: https://www.demitechsolutions.com/solutions/rescue-existing-tech/
+- Deploy & Standardize New Builds: https://www.demitechsolutions.com/solutions/new-deployments/
+- Global Remote Engineering: https://www.demitechsolutions.com/global-remote-engineering/
+- ERPNext, Dolibarr & eTIMS: https://www.demitechsolutions.com/services/erpnext-dolibarr-etims/
+- Metabase POS BI Reporting: https://www.demitechsolutions.com/services/metabase-pos-bi-reporting/
+- CCTV & Network Stabilization: https://www.demitechsolutions.com/services/cctv-network-stabilization/
+- Solar Backup Resilience: https://www.demitechsolutions.com/services/solar-backup-resilience/
 - Integrated Solutions Hub: https://www.demitechsolutions.com/solutions/
 - Maintenance & Monitoring Contracts (SLA): https://www.demitechsolutions.com/maintenance/
 - Solar & Energy Management: https://www.demitechsolutions.com/services/solar-energy-management/

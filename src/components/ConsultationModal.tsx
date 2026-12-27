@@ -16,7 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { getAdminSettings, saveConsultation } from '../utils/storage.ts';
-import { ConsultationBooking } from '../types.ts';
+import { ConsultationBooking, ClientRegion, EngagementTrack } from '../types.ts';
 import { KENYA_COUNTIES, COMPANY_INFO } from '../data/content.ts';
 import { SafaricomStkPromptModal } from './SafaricomStkPromptModal.tsx';
 import { trackEvent } from '../utils/analytics.ts';
@@ -25,6 +25,8 @@ interface ConsultationModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultDivision?: string;
+  defaultTrack?: EngagementTrack;
+  defaultRegion?: ClientRegion;
 }
 
 type PaymentMode = 'stk' | 'manual';
@@ -44,6 +46,8 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   isOpen,
   onClose,
   defaultDivision,
+  defaultTrack,
+  defaultRegion,
 }) => {
   const settings = getAdminSettings();
 
@@ -53,11 +57,13 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   const [email, setEmail] = useState('');
   const [county, setCounty] = useState('Kisumu');
   const [town, setTown] = useState('');
+  const [track, setTrack] = useState<EngagementTrack>(defaultTrack || 'Rescue Existing');
+  const [region, setRegion] = useState<ClientRegion>(defaultRegion || 'Kenya On-Site');
   const [solutionType, setSolutionType] = useState('Intelligent Solar & Energy Management');
   const [projectDescription, setProjectDescription] = useState('');
   const [consultationMethod, setConsultationMethod] = useState<
     'Remote Consultation' | 'On-site Consultation (Kisumu & Western Kenya)'
-  >('Remote Consultation');
+  >(defaultRegion === 'Global Remote' ? 'Remote Consultation' : 'Remote Consultation');
 
   const [gatewayStatus, setGatewayStatus] = useState<GatewayStatus>({
     checked: false,
@@ -91,12 +97,18 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     stkStatusRef.current = stkStatus;
   }, [stkStatus]);
 
-  // Sync optional pre-selected engineering division when opened from a specific service page
+  // Sync optional pre-selected engineering division, track & region when opened
   useEffect(() => {
-    if (isOpen && defaultDivision) {
-      setSolutionType(defaultDivision);
+    if (!isOpen) return;
+    if (defaultDivision) setSolutionType(defaultDivision);
+    if (defaultTrack) setTrack(defaultTrack);
+    if (defaultRegion) {
+      setRegion(defaultRegion);
+      if (defaultRegion === 'Global Remote') {
+        setConsultationMethod('Remote Consultation');
+      }
     }
-  }, [isOpen, defaultDivision]);
+  }, [isOpen, defaultDivision, defaultTrack, defaultRegion]);
 
   // Fetch gateway readiness when modal opens
   useEffect(() => {
@@ -208,8 +220,13 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   };
 
   const validateFormFields = (): boolean => {
-    if (!fullName.trim() || !phoneNumber.trim() || !email.trim() || !town.trim() || !projectDescription.trim()) {
-      setErrorMsg('Please complete all required fields (Name, Phone, Email, Town, Project Scope).');
+    const needsTown = region === 'Kenya On-Site';
+    if (!fullName.trim() || !phoneNumber.trim() || !email.trim() || (needsTown && !town.trim()) || !projectDescription.trim()) {
+      setErrorMsg(
+        needsTown
+          ? 'Please complete all required fields (Name, Phone, Email, Town, Project Scope).'
+          : 'Please complete all required fields (Name, Phone/WhatsApp, Email, Project Scope).'
+      );
       return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -401,6 +418,11 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       now.getDate()
     ).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
+    const isPaid = Boolean(
+      paymentInfo.receiptCode &&
+        paymentInfo.receiptCode !== 'PAYMENT_PENDING_CONFIRMATION' &&
+        paymentInfo.receiptCode.length >= 6
+    );
     const newBooking: ConsultationBooking = {
       id: bookingId,
       createdAt: formattedDate,
@@ -408,18 +430,33 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       organization: organization.trim() || 'Private Client / Property Owner',
       phoneNumber: phoneNumber.trim(),
       email: email.trim(),
-      location: `${town.trim()}, ${county}`,
+      location:
+        region === 'Global Remote'
+          ? `${town.trim() ? `${town.trim()}, ` : ''}Global Remote`
+          : `${town.trim()}, ${county}`,
       solutionType,
       projectDescription: projectDescription.trim(),
-      consultationMethod,
+      consultationMethod: region === 'Global Remote' ? 'Remote Consultation' : consultationMethod,
       consultationFee: currentFee,
       mpesaCode: paymentInfo.receiptCode,
       status: paymentInfo.status,
+      track,
+      region,
+      paymentStatus: isPaid ? 'Paid Consultation' : 'Unpaid',
+      stage: isPaid ? 'Discovery Paid' : 'New',
+      updatedAt: new Date().toISOString(),
     };
 
     saveConsultation(newBooking);
+    // Best-effort server persistence for unified Admin Console operations hub
+    fetch('/api/consultations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newBooking),
+    }).catch(() => {});
+
     setConfirmedBooking(newBooking);
-    trackEvent('consultation_booked', { division: solutionType, fee: currentFee });
+    trackEvent('consultation_booked', { division: solutionType, fee: currentFee, track, region });
     trackEvent('checkout_completed', {
       item_type: 'site_survey',
       division: solutionType,
@@ -529,6 +566,57 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <span>{errorMsg}</span>
               </div>
             )}
+
+            {/* Track & Region Selectors */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-neutral-50 border border-neutral-200">
+              <div>
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
+                  Engagement Track
+                </span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(['Rescue Existing', 'New Deploy'] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setTrack(opt)}
+                      className={`py-2 px-2 text-xs font-semibold border cursor-pointer transition-colors ${
+                        track === opt
+                          ? 'bg-[#07182E] border-[#07182E] text-white'
+                          : 'bg-white border-neutral-300 text-neutral-700 hover:border-black'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
+                  Delivery Region
+                </span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(['Kenya On-Site', 'Global Remote'] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => {
+                        setRegion(opt);
+                        if (opt === 'Global Remote') {
+                          setConsultationMethod('Remote Consultation');
+                        }
+                      }}
+                      className={`py-2 px-2 text-xs font-semibold border cursor-pointer transition-colors ${
+                        region === opt
+                          ? 'bg-[#0F766E] border-[#0F766E] text-white'
+                          : 'bg-white border-neutral-300 text-neutral-700 hover:border-black'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
 
             {/* Basic Information */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

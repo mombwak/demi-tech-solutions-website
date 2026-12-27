@@ -8,34 +8,37 @@ import { ArrowUpRight, ArrowRight, MessageSquare, ShieldCheck, CheckCircle2 } fr
 import { COMPANY_INFO } from '../data/content.ts';
 import { trackEvent } from '../utils/analytics.ts';
 
+import { PageView } from '../types.ts';
+
 interface HeroProps {
   onOpenConsultation: (defaultDivision?: string) => void;
   onSourceEquipment: () => void;
   onStartEnquiry?: () => void;
   onJumpToMaintenance?: () => void;
   onExploreSolutions?: () => void;
+  onNavigate?: (page: PageView) => void;
 }
 
 const POPULAR_STARTING_TIERS = [
   {
-    division: 'CCTV & Security Installations',
+    division: 'CCTV & Security Stabilization / Installs',
     price: 'From KES 45,000',
-    scope: '4-Cam to 32-Cam PoE + Conduit + UPS',
+    scope: 'On-Site (Kenya) · Recovery, Blind-Spot & PoE',
   },
   {
-    division: 'Retail & Restaurant POS Systems',
-    price: 'From KES 55,000',
-    scope: 'POS + M-Pesa + KRA eTIMS + Training',
+    division: 'POS, ERPNext, Dolibarr & eTIMS',
+    price: 'From KES 35,000',
+    scope: 'Hybrid · M-Pesa, Tax & Branch Sync',
+  },
+  {
+    division: 'SQL & Metabase BI Dashboards',
+    price: 'From USD 350',
+    scope: 'Remote (Global) · Live Margin & Void Views',
   },
   {
     division: 'Hybrid Solar & Battery Backup',
-    price: 'From KES 145,000',
-    scope: 'Inverter + LiFePO4 + Surge Protection',
-  },
-  {
-    division: 'Maintenance & Monitoring SLA',
-    price: 'From KES 7,500/mo',
-    scope: 'Preventative Care + Remote Alerting',
+    price: 'From KES 85,000',
+    scope: 'On-Site (Kenya) · Load-Audited LiFePO4 + UPS',
   },
 ];
 
@@ -44,6 +47,7 @@ export const Hero: React.FC<HeroProps> = ({
   onStartEnquiry,
   onJumpToMaintenance,
   onExploreSolutions,
+  onNavigate,
 }) => {
   const heroWhatsappUrl = `https://wa.me/${COMPANY_INFO.phoneRaw}?text=${encodeURIComponent(
     COMPANY_INFO.whatsappPrefilledMessage
@@ -92,54 +96,101 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Left Conversion Column */}
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
-              <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#2DD4BF] mb-3.5 sm:mb-4">
-                {COMPANY_INFO.tagline}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#2DD4BF] mb-3.5 sm:mb-4">
+                <span>On-Site (Kenya)</span>
+                <span className="text-neutral-500">·</span>
+                <span className="text-sky-300">Remote (Global)</span>
+                <span className="text-neutral-500">·</span>
+                <span className="text-neutral-300">{COMPANY_INFO.tagline}</span>
               </div>
 
-              <h1 className="text-[27px] min-[375px]:text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-white tracking-tight leading-[1.08] mb-4 sm:mb-5 text-balance">
-                Technology That Protects. Systems That Perform. Solutions That Grow With You.
+              <h1 className="text-[27px] min-[375px]:text-3xl sm:text-5xl lg:text-[48px] font-extrabold text-white tracking-tight leading-[1.08] mb-4 sm:mb-5 text-balance">
+                Rescue Failing Systems. Deploy Reliable Infrastructure.
               </h1>
 
               <div className="w-16 h-0.5 bg-[#2DD4BF] mb-5" />
 
               <p className="text-base sm:text-lg font-medium text-neutral-100 leading-relaxed max-w-2xl mb-3">
-                Demi Tech Solutions designs, integrates and supports intelligent security, energy, networking and business automation systems for homes and businesses across Kenya.
+                Choose your track below: fix orphaned CCTV, unstable Wi-Fi, slow POS/SQL databases, M-Pesa/eTIMS gaps, and undersized solar—or deploy standardized new-build infrastructure from day one.
               </p>
 
-              <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mb-7">
-                From advanced surveillance and smart infrastructure to solar energy and enterprise business systems, we bring technology together to make your operations more secure, efficient and reliable.
+              <p className="text-sm text-neutral-300 leading-relaxed max-w-2xl mb-6">
+                On-site field engineering across Kisumu, Western Kenya, and Nairobi. Remote ERPNext, Dolibarr, SQL, and Metabase BI engineering delivered worldwide.
               </p>
 
-              {/* Primary & Secondary Approved CTAs */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 mb-5">
+              {/* Two Primary Self-Selection Track CTAs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
                 <button
                   type="button"
                   onClick={() => {
-                    trackEvent('cta_click', { cta: 'hero_free_consultation' });
-                    if (onStartEnquiry) {
-                      onStartEnquiry();
+                    trackEvent('cta_click', { cta: 'hero_track_rescue' });
+                    if (onNavigate) {
+                      onNavigate('solution-rescue');
                     } else {
-                      onOpenConsultation();
+                      onOpenConsultation('Existing Tech Rescue & Audit');
                     }
                   }}
-                  className="px-6 py-4 min-h-[46px] text-xs font-extrabold tracking-wider text-white bg-[#0F766E] hover:bg-[#115E59] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg sm:whitespace-nowrap text-center uppercase"
+                  className="p-4 text-left bg-[#0F766E] hover:bg-[#115E59] border border-[#2DD4BF]/40 transition-colors cursor-pointer group"
                 >
-                  <span>Get a Free Consultation</span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-teal-100 font-bold">
+                      Track 01 · Existing Tech
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-white shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                  <div className="text-sm sm:text-base font-extrabold text-white">
+                    Rescue & Optimize
+                  </div>
+                  <div className="text-xs text-teal-50/90 mt-1 leading-snug">
+                    Fix Hikvision/Dahua DVRs, Wi-Fi drops, slow POS/SQL, eTIMS gaps & solar.
+                  </div>
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleExploreClick}
-                  className="px-6 py-4 min-h-[46px] text-xs font-extrabold tracking-wider text-black bg-white hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer sm:whitespace-nowrap text-center uppercase"
+                  onClick={() => {
+                    trackEvent('cta_click', { cta: 'hero_track_new_deploy' });
+                    if (onNavigate) {
+                      onNavigate('solution-new-deploy');
+                    } else {
+                      handleExploreClick();
+                    }
+                  }}
+                  className="p-4 text-left bg-white hover:bg-neutral-100 text-slate-900 border border-white transition-colors cursor-pointer group"
                 >
-                  <span>Explore Our Solutions</span>
-                  <ArrowRight className="w-4 h-4 text-[#0F766E] shrink-0" />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0F766E] font-bold">
+                      Track 02 · New Builds
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-[#0F766E] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                  <div className="text-sm sm:text-base font-extrabold text-slate-900">
+                    Deploy & Standardize
+                  </div>
+                  <div className="text-xs text-slate-600 mt-1 leading-snug">
+                    Turnkey CCTV, cabling, smart locks, solar + ERPNext / SambaPOS.
+                  </div>
                 </button>
               </div>
 
-              {/* Direct Engineer, Survey & Maintenance Links */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-7 text-xs font-semibold">
+              {/* Direct Engineer, Survey & Remote Engineering Links */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-7 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent('cta_click', { cta: 'hero_global_remote' });
+                    if (onNavigate) {
+                      onNavigate('global-remote');
+                    } else if (onStartEnquiry) {
+                      onStartEnquiry();
+                    }
+                  }}
+                  className="text-sky-300 hover:text-sky-200 inline-flex items-center gap-1.5 underline underline-offset-4 cursor-pointer min-h-[36px]"
+                >
+                  <span>Global Remote ERP & BI</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -148,7 +199,7 @@ export const Hero: React.FC<HeroProps> = ({
                   }}
                   className="text-neutral-200 hover:text-[#2DD4BF] inline-flex items-center gap-1.5 underline underline-offset-4 cursor-pointer min-h-[36px]"
                 >
-                  <span>Book Redeemable Site Survey</span>
+                  <span>Book Paid Discovery (100% Credit)</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
 
@@ -171,18 +222,17 @@ export const Hero: React.FC<HeroProps> = ({
                   }}
                   className="text-neutral-200 hover:text-[#2DD4BF] inline-flex items-center gap-1.5 underline underline-offset-4 cursor-pointer min-h-[36px]"
                 >
-                  <span>Maintenance Contracts</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Maintenance SLAs</span>
                 </button>
               </div>
             </div>
 
             <div className="pt-4 border-t border-white/15 text-[11px] sm:text-xs text-neutral-300 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono">
-              <span className="text-white font-semibold">Serving Kisumu, Western Kenya and clients across Kenya.</span>
+              <span className="text-white font-semibold">Kisumu, Kenya (On-Site) · Worldwide (Remote)</span>
               <span aria-hidden="true">·</span>
               <span>M-Pesa Till {COMPANY_INFO.mpesaTillNumber}</span>
               <span aria-hidden="true">·</span>
-              <span>Remote-First · Field Dispatched</span>
+              <span>No Lock-In · Full Ownership</span>
             </div>
           </div>
 

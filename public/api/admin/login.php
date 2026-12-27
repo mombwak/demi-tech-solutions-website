@@ -5,14 +5,8 @@
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -45,13 +39,25 @@ if (!empty($attemptData['lockedUntil']) && $attemptData['lockedUntil'] > $now) {
     exit;
 }
 
-// Default production administrative credentials (can be overridden via environment variable)
+// Require explicit server environment configuration (no hardcoded credentials)
 $expectedUser = getenv('ADMIN_USERNAME') ?: 'admin_demitech';
-$expectedPassHash = getenv('ADMIN_PASSWORD_HASH') ?: hash('sha256', 'DemiTech@2026!Sec');
+$expectedPassHash = trim((string)(getenv('ADMIN_PASSWORD_HASH') ?: ''));
 
-$inputHash = hash('sha256', $password);
+if ($expectedPassHash === '') {
+    http_response_code(503);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Administrator authentication is not configured. Set ADMIN_PASSWORD_HASH (SHA-256 hex or PHP password_hash value) in server environment variables.'
+    ]);
+    exit;
+}
 
-if ($username !== $expectedUser || $inputHash !== $expectedPassHash) {
+$isBcrypt = str_starts_with($expectedPassHash, '$2y$') || str_starts_with($expectedPassHash, '$argon2');
+$passwordValid = $isBcrypt
+    ? password_verify($password, $expectedPassHash)
+    : hash_equals(strtolower($expectedPassHash), hash('sha256', $password));
+
+if (!hash_equals($expectedUser, $username) || !$passwordValid) {
     $newCount = ($attemptData['count'] ?? 0) + 1;
     $lockedUntil = 0;
     if ($newCount >= 5) {

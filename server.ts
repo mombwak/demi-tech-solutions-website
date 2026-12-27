@@ -188,7 +188,38 @@ function generateMpesaReceiptCode(): string {
 }
 
 // -----------------------------------------------------------------------------
-// Administrator Authentication, Brute-Force Rate Limiting & Audit Logging
+// Runtime Data Persistence Helpers (Atomic Writes in ./data/)
+// -----------------------------------------------------------------------------
+
+const DATA_DIR = path.resolve(__dirname, 'data');
+const ADMIN_STATE_FILE = path.join(DATA_DIR, 'admin_state.json');
+const OPS_STORE_FILE = path.join(DATA_DIR, 'ops_store.json');
+
+function ensureDataDir(): void {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
+  }
+}
+
+function readJsonFile<T>(filePath: string, fallback: T): T {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonAtomic(filePath: string, data: unknown): void {
+  ensureDataDir();
+  const tmpFile = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), { encoding: 'utf-8', mode: 0o600 });
+  fs.renameSync(tmpFile, filePath);
+}
+
+// -----------------------------------------------------------------------------
+// Administrator Authentication, First-Run Setup, Brute-Force Lockout & Sessions
 // -----------------------------------------------------------------------------
 
 interface AdminSession {
@@ -199,16 +230,76 @@ interface AdminSession {
   createdAt: number;
 }
 
+interface AdminCredentialState {
+  username: string;
+  passwordHash: string; // format: scrypt:<salt_hex>:<derived_hex>
+  claimedAt: string;
+}
+
 const adminSessions = new Map<string, AdminSession>();
 const adminLoginAttempts = new Map<string, { count: number; lockedUntil: number }>();
 
-const DEFAULT_ADMIN_USER = process.env.ADMIN_USERNAME || 'admin_demitech';
-// Pre-calculated SHA-256 hash for 'DemiTech@2026!Sec'
-const DEFAULT_PASS_HASH = crypto.createHash('sha256').update('DemiTech@2026!Sec').digest('hex');
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || DEFAULT_PASS_HASH;
+const ENV_ADMIN_USER = (process.env.ADMIN_USERNAME || 'admin_demitech').trim();
+const ENV_ADMIN_PASSWORD_HASH = (process.env.ADMIN_PASSWORD_HASH || '').trim();
 
-function hashAdminPassword(pass: string): string {
-  return crypto.createHash('sha256').update(pass).digest('hex');
+function hashPasswordScrypt(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+function timingSafeHexEqual(a: string, b: string): boolean {
+  if (a.length !== b.length || a.length === 0) return false;
+  const bufA = Buffer.from(a, 'utf-8');
+  const bufB = Buffer.from(b, 'utf-8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function verifyPasswordAgainstHash(password: string, storedHash: string): boolean {
+  if (!password || !storedHash) return false;
+  if (storedHash.startsWith('scrypt:')) {
+    const parts = storedHash.split(':');
+    if (parts.length !== 3) return false;
+    const [, salt, expectedHex] = parts;
+    if (!salt || !expectedHex) return false;
+    const derivedHex = crypto.scryptSync(password, salt, expectedHex.length / 2).toString('hex');
+    return timingSafeHexEqual(derivedHex, expectedHex);
+  }
+  // Support legacy SHA-256 hex env var if explicitly supplied by operator
+  const shaHex = crypto.createHash('sha256').update(password).digest('hex');
+  return timingSafeHexEqual(shaHex, storedHash.toLowerCase());
+}
+
+function getActiveAdminCredentials(): {
+  configured: boolean;
+  envManaged: boolean;
+  username: string;
+  passwordHash: string;
+} {
+  if (ENV_ADMIN_PASSWORD_HASH) {
+    return {
+      configured: true,
+      envManaged: true,
+      username: ENV_ADMIN_USER,
+      passwordHash: ENV_ADMIN_PASSWORD_HASH,
+    };
+  }
+  const saved = readJsonFile<AdminCredentialState | null>(ADMIN_STATE_FILE, null);
+  if (saved && saved.username && saved.passwordHash) {
+    return {
+      configured: true,
+      envManaged: false,
+      username: saved.username,
+      passwordHash: saved.passwordHash,
+    };
+  }
+  return {
+    configured: false,
+    envManaged: false,
+    username: ENV_ADMIN_USER,
+    passwordHash: '',
+  };
 }
 
 // Clean up expired sessions periodically
@@ -243,8 +334,97 @@ function requireAdminAuth(req: Request, res: Response, next: () => void) {
   next();
 }
 
+// Check whether admin credentials are configured or awaiting first-run claim
+app.get('/api/admin/auth-status', (_req: Request, res: Response): void => {
+  const creds = getActiveAdminCredentials();
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    configured: creds.configured,
+    setupRequired: !creds.configured,
+    envManaged: creds.envManaged,
+    usernameHint: creds.envManaged ? creds.username : undefined,
+  });
+});
+
+// One-time first-run administrator claim endpoint (locked once claimed or if env var is set)
+app.post('/api/admin/bootstrap-setup', (req: Request, res: Response): void => {
+  const creds = getActiveAdminCredentials();
+  if (creds.configured) {
+    res.status(403).json({
+      success: false,
+      error: creds.envManaged
+        ? 'Administrator account is managed by server environment variables.'
+        : 'First-run administrator setup has already been completed.',
+    });
+    return;
+  }
+
+  const { username, password } = req.body || {};
+  const cleanUser = String(username || '').trim();
+  const cleanPass = String(password || '');
+
+  if (cleanUser.length < 3 || cleanUser.length > 64 || !/^[A-Za-z0-9._@-]+$/.test(cleanUser)) {
+    res.status(400).json({
+      success: false,
+      error: 'Username must be 3–64 characters using letters, numbers, dots, underscores, @, or hyphens.',
+    });
+    return;
+  }
+
+  if (cleanPass.length < 10 || cleanPass.length > 128) {
+    res.status(400).json({
+      success: false,
+      error: 'Administrator password must be at least 10 characters long.',
+    });
+    return;
+  }
+
+  const state: AdminCredentialState = {
+    username: cleanUser,
+    passwordHash: hashPasswordScrypt(cleanPass),
+    claimedAt: new Date().toISOString(),
+  };
+
+  writeJsonAtomic(ADMIN_STATE_FILE, state);
+
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const token = crypto.randomBytes(32).toString('hex');
+  const expiresAt = now + 2 * 60 * 60 * 1000;
+
+  adminSessions.set(token, {
+    token,
+    username: cleanUser,
+    expiresAt,
+    ip,
+    createdAt: now,
+  });
+
+  console.log(`[Admin Security] First-run administrator '${cleanUser}' claimed from ${ip}`);
+
+  res.status(201).json({
+    success: true,
+    message: 'Administrator account created and locked.',
+    token,
+    username: cleanUser,
+    role: 'SUPER_ADMIN',
+    expiresAt,
+  });
+});
+
 // Admin Login Endpoint with Rate Limiting (5 failed attempts = 15m lockout)
 app.post('/api/admin/login', (req: Request, res: Response): void => {
+  res.setHeader('Cache-Control', 'no-store');
+  const creds = getActiveAdminCredentials();
+  if (!creds.configured) {
+    res.status(503).json({
+      success: false,
+      setupRequired: true,
+      error: 'Admin account is not yet configured. Complete first-run setup or set ADMIN_PASSWORD_HASH.',
+    });
+    return;
+  }
+
   const ip = req.ip || req.socket.remoteAddress || 'unknown';
   const now = Date.now();
 
@@ -265,15 +445,14 @@ app.post('/api/admin/login', (req: Request, res: Response): void => {
     return;
   }
 
-  const inputHash = hashAdminPassword(String(password).trim());
-  const validUser = String(username).trim() === DEFAULT_ADMIN_USER;
-  const validPass = inputHash === ADMIN_PASSWORD_HASH;
+  const validUser = timingSafeHexEqual(String(username).trim(), creds.username);
+  const validPass = verifyPasswordAgainstHash(String(password), creds.passwordHash);
 
   if (!validUser || !validPass) {
     const currentCount = (attemptData?.count || 0) + 1;
     let lockedUntil = 0;
     if (currentCount >= 5) {
-      lockedUntil = now + 15 * 60 * 1000; // 15 minutes lockout
+      lockedUntil = now + 15 * 60 * 1000;
       console.warn(`[Security Alert] IP ${ip} locked out after 5 consecutive failed admin login attempts.`);
     }
     adminLoginAttempts.set(ip, { count: currentCount, lockedUntil });
@@ -286,28 +465,26 @@ app.post('/api/admin/login', (req: Request, res: Response): void => {
     return;
   }
 
-  // Clear failed attempts on success
   adminLoginAttempts.delete(ip);
 
-  // Generate high-entropy 256-bit cryptographically secure session token
   const token = crypto.randomBytes(32).toString('hex');
-  const expiresAt = now + 2 * 60 * 60 * 1000; // 2 hours
+  const expiresAt = now + 2 * 60 * 60 * 1000;
 
   adminSessions.set(token, {
     token,
-    username: DEFAULT_ADMIN_USER,
+    username: creds.username,
     expiresAt,
     ip,
     createdAt: now,
   });
 
-  console.log(`[Admin Security] Administrator '${DEFAULT_ADMIN_USER}' authenticated successfully from ${ip}`);
+  console.log(`[Admin Security] Administrator '${creds.username}' authenticated successfully from ${ip}`);
 
   res.json({
     success: true,
     message: 'Authentication successful',
     token,
-    username: DEFAULT_ADMIN_USER,
+    username: creds.username,
     role: 'SUPER_ADMIN',
     expiresAt,
   });
@@ -836,11 +1013,12 @@ app.get('/api/mpesa/status/:checkoutRequestId', async (req: Request, res: Respon
 });
 
 // -----------------------------------------------------------------------------
-// Customer General & Project Enquiries API (With Honeypot & IP Rate Limiting)
+// Operations Store (Leads, Consultations, Guide Orders, CMS & SEO Settings)
 // -----------------------------------------------------------------------------
 interface ServerCustomerEnquiry {
   id: string;
   createdAt: string;
+  submittedAt?: string;
   name: string;
   company?: string;
   phone: string;
@@ -862,13 +1040,118 @@ interface ServerCustomerEnquiry {
   sourcePage?: string;
   message: string;
   status: 'NEW' | 'CONTACTED' | 'CONVERTED' | 'ARCHIVED';
+  track?: 'Rescue Existing' | 'New Deploy';
+  region?: 'Kenya On-Site' | 'Global Remote';
+  paymentStatus?: 'Unpaid' | 'Paid Consultation' | 'Redeemed';
+  stage?: 'New' | 'Discovery Paid' | 'Quoted' | 'In Progress' | 'Completed';
+  mpesaRef?: string;
+  internalNotes?: string;
+  followUpSummary?: string;
+  updatedAt?: string;
 }
 
-const customerEnquiriesStore = new Map<string, ServerCustomerEnquiry>();
+interface ServerConsultationBooking {
+  id: string;
+  createdAt: string;
+  fullName: string;
+  organization: string;
+  phoneNumber: string;
+  email: string;
+  location: string;
+  solutionType: string;
+  projectDescription: string;
+  consultationMethod: string;
+  consultationFee: number;
+  mpesaCode?: string;
+  status: 'Pending Review' | 'Confirmed' | 'Completed';
+  track?: 'Rescue Existing' | 'New Deploy';
+  region?: 'Kenya On-Site' | 'Global Remote';
+  paymentStatus?: 'Unpaid' | 'Paid Consultation' | 'Redeemed';
+  stage?: 'New' | 'Discovery Paid' | 'Quoted' | 'In Progress' | 'Completed';
+  internalNotes?: string;
+  followUpSummary?: string;
+  updatedAt?: string;
+}
+
+interface ServerFieldGuideOrder {
+  id: string;
+  guideId: string;
+  guideTitle: string;
+  guideCode: string;
+  priceKes: number;
+  buyerName: string;
+  deliveryContact: string;
+  mpesaRef: string;
+  paymentStatus: 'Pending' | 'Paid' | 'Fulfilled';
+  createdAt: string;
+}
+
+interface ServerOpsStore {
+  enquiries: ServerCustomerEnquiry[];
+  consultations: ServerConsultationBooking[];
+  guideOrders: ServerFieldGuideOrder[];
+  services: Record<string, unknown>[] | null;
+  caseStudies: Record<string, unknown>[] | null;
+  knowledgeItems: Record<string, unknown>[] | null;
+  seoSettings: Record<string, unknown> | null;
+}
+
+const DEFAULT_OPS_STORE: ServerOpsStore = {
+  enquiries: [],
+  consultations: [],
+  guideOrders: [],
+  services: null,
+  caseStudies: null,
+  knowledgeItems: null,
+  seoSettings: null,
+};
+
+const opsStore: ServerOpsStore = readJsonFile<ServerOpsStore>(OPS_STORE_FILE, {
+  ...DEFAULT_OPS_STORE,
+});
+if (!Array.isArray(opsStore.enquiries)) opsStore.enquiries = [];
+if (!Array.isArray(opsStore.consultations)) opsStore.consultations = [];
+if (!Array.isArray(opsStore.guideOrders)) opsStore.guideOrders = [];
+
+function persistOpsStore(): void {
+  try {
+    writeJsonAtomic(OPS_STORE_FILE, opsStore);
+  } catch (err) {
+    console.error('[Ops Store] Failed to persist data/ops_store.json:', err);
+  }
+}
+
 const enquiryRateMap = new Map<string, number[]>();
+
+const ALLOWED_TRACKS = new Set(['Rescue Existing', 'New Deploy']);
+const ALLOWED_REGIONS = new Set(['Kenya On-Site', 'Global Remote']);
+const ALLOWED_PAYMENT_STATUS = new Set(['Unpaid', 'Paid Consultation', 'Redeemed']);
+const ALLOWED_STAGES = new Set(['New', 'Discovery Paid', 'Quoted', 'In Progress', 'Completed']);
+const ALLOWED_GUIDE_PAY = new Set(['Pending', 'Paid', 'Fulfilled']);
 
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ ok: true, service: 'demi-tech-solutions', timestamp: new Date().toISOString() });
+});
+
+// Public non-sensitive CMS & SEO settings feed for live rendering & dynamic JSON-LD
+app.get('/api/site-data', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  const visibleCaseStudies = Array.isArray(opsStore.caseStudies)
+    ? opsStore.caseStudies.filter((c) => c.visible !== false)
+    : null;
+  const activeServices = Array.isArray(opsStore.services)
+    ? opsStore.services.filter((s) => s.active !== false)
+    : null;
+  const publishedKnowledge = Array.isArray(opsStore.knowledgeItems)
+    ? opsStore.knowledgeItems.filter((k) => k.published !== false)
+    : null;
+  res.json({
+    success: true,
+    services: activeServices,
+    caseStudies: visibleCaseStudies,
+    knowledgeItems: publishedKnowledge,
+    seoSettings: opsStore.seoSettings,
+  });
 });
 
 app.post('/api/enquiry', (req: Request, res: Response): void => {
@@ -911,12 +1194,18 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
       projectTimeline,
       sourcePage,
       message,
+      track,
+      region,
     } = body;
 
     const cleanName = String(name || '').trim();
     const cleanPhone = String(phone || '').trim();
     const cleanEmail = email ? String(email).trim() : '';
     const cleanMessage = String(message || '').trim();
+    const cleanRegion: 'Kenya On-Site' | 'Global Remote' =
+      region === 'Global Remote' ? 'Global Remote' : 'Kenya On-Site';
+    const cleanTrack: 'Rescue Existing' | 'New Deploy' =
+      track === 'Rescue Existing' ? 'Rescue Existing' : 'New Deploy';
 
     if (cleanName.length < 2 || cleanPhone.length < 7 || cleanMessage.length < 5) {
       res.status(400).json({
@@ -927,10 +1216,18 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
     }
 
     const phoneCleaned = cleanPhone.replace(/[\s\-()]/g, '');
-    if (!/^(?:\+?254[71]\d{8}|0[71]\d{8})$/.test(phoneCleaned)) {
+    if (cleanRegion === 'Kenya On-Site') {
+      if (!/^(?:\+?254[71]\d{8}|0[71]\d{8}|\+?[1-9]\d{7,14})$/.test(phoneCleaned)) {
+        res.status(400).json({
+          success: false,
+          error: 'Please enter a valid phone or WhatsApp number (e.g. 0712345678 or +254712345678).',
+        });
+        return;
+      }
+    } else if (!/^\+?[1-9]\d{6,14}$/.test(phoneCleaned)) {
       res.status(400).json({
         success: false,
-        error: 'Please enter a valid Kenyan phone or WhatsApp number (e.g. 0712345678, 0112345678, or +254712345678).',
+        error: 'Please enter a valid international phone or WhatsApp number (e.g. +447700900123).',
       });
       return;
     }
@@ -969,14 +1266,16 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
         : undefined;
 
     const enquiryId = id ? String(id).replace(/[^A-Za-z0-9_-]/g, '') : `DTS-ENQ-${Date.now().toString().slice(-6)}`;
+    const nowIso = new Date().toISOString();
     const record: ServerCustomerEnquiry = {
       id: enquiryId,
-      createdAt: createdAt || new Date().toISOString(),
+      createdAt: createdAt || nowIso,
+      submittedAt: createdAt || nowIso,
       name: cleanName,
       company: company ? String(company).trim().slice(0, 120) : undefined,
       phone: cleanPhone,
       email: cleanEmail || undefined,
-      county: county ? String(county).trim().slice(0, 80) : 'Kisumu',
+      county: county ? String(county).trim().slice(0, 80) : cleanRegion === 'Global Remote' ? 'Remote (Global)' : 'Kisumu',
       projectLocation: projectLocation ? String(projectLocation).trim().slice(0, 120) : undefined,
       projectType: projectType ? String(projectType).trim().slice(0, 60) : undefined,
       servicesRequired: Array.isArray(servicesRequired)
@@ -991,10 +1290,16 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
       sourcePage: sourcePage ? String(sourcePage).trim().slice(0, 80) : undefined,
       message: cleanMessage,
       status: 'NEW',
+      track: cleanTrack,
+      region: cleanRegion,
+      paymentStatus: 'Unpaid',
+      stage: 'New',
+      updatedAt: nowIso,
     };
 
-    customerEnquiriesStore.set(enquiryId, record);
-    console.log(`[Customer Enquiry] Received ${enquiryId} from ${record.name} (${record.county})`);
+    opsStore.enquiries = [record, ...opsStore.enquiries.filter((e) => e.id !== enquiryId)].slice(0, 1000);
+    persistOpsStore();
+    console.log(`[Customer Enquiry] Received ${enquiryId} (${cleanTrack} / ${cleanRegion}) from ${record.name}`);
 
     res.json({ success: true, id: enquiryId, message: 'Enquiry received successfully' });
   } catch (err: unknown) {
@@ -1003,13 +1308,233 @@ app.post('/api/enquiry', (req: Request, res: Response): void => {
   }
 });
 
+// Public consultation booking persistence endpoint
+app.post('/api/consultations', (req: Request, res: Response): void => {
+  try {
+    const b = req.body || {};
+    const fullName = String(b.fullName || '').trim().slice(0, 120);
+    const phoneNumber = String(b.phoneNumber || '').trim().slice(0, 30);
+    const email = String(b.email || '').trim().slice(0, 120);
+    if (!fullName || !phoneNumber) {
+      res.status(400).json({ success: false, error: 'Full name and phone/WhatsApp number are required.' });
+      return;
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ success: false, error: 'Valid email address required.' });
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    const id = b.id ? String(b.id).replace(/[^A-Za-z0-9_-]/g, '') : `DTS-CONS-${Date.now().toString().slice(-6)}`;
+    const mpesaCode = b.mpesaCode ? String(b.mpesaCode).trim().toUpperCase().slice(0, 40) : undefined;
+    const isPaid = Boolean(mpesaCode && mpesaCode.length >= 6);
+    const region: 'Kenya On-Site' | 'Global Remote' =
+      b.region === 'Global Remote' ? 'Global Remote' : 'Kenya On-Site';
+    const track: 'Rescue Existing' | 'New Deploy' =
+      b.track === 'Rescue Existing' ? 'Rescue Existing' : 'New Deploy';
+
+    const record: ServerConsultationBooking = {
+      id,
+      createdAt: b.createdAt || nowIso,
+      fullName,
+      organization: String(b.organization || '').trim().slice(0, 120),
+      phoneNumber,
+      email,
+      location: String(b.location || (region === 'Global Remote' ? 'Remote (Global)' : 'Kisumu')).trim().slice(0, 120),
+      solutionType: String(b.solutionType || 'General Consultation').trim().slice(0, 140),
+      projectDescription: String(b.projectDescription || '').trim().slice(0, 2000),
+      consultationMethod: String(b.consultationMethod || 'Remote Consultation').trim().slice(0, 100),
+      consultationFee: Math.max(0, Math.round(Number(b.consultationFee) || 0)),
+      mpesaCode,
+      status: isPaid ? 'Confirmed' : 'Pending Review',
+      track,
+      region,
+      paymentStatus: isPaid ? 'Paid Consultation' : 'Unpaid',
+      stage: isPaid ? 'Discovery Paid' : 'New',
+      updatedAt: nowIso,
+    };
+
+    opsStore.consultations = [record, ...opsStore.consultations.filter((c) => c.id !== id)].slice(0, 1000);
+    persistOpsStore();
+    res.status(201).json({ success: true, id, booking: record });
+  } catch (err: unknown) {
+    const details = err instanceof Error ? err.message : 'Unknown error';
+    res.status(500).json({ success: false, error: 'Failed to save consultation booking', details });
+  }
+});
+
+// Public field guide order recording endpoint (for M-Pesa revenue KPI tracking)
+app.post('/api/guide-orders', (req: Request, res: Response): void => {
+  try {
+    const b = req.body || {};
+    const buyerName = String(b.buyerName || '').trim().slice(0, 120);
+    const deliveryContact = String(b.deliveryContact || '').trim().slice(0, 120);
+    const mpesaRef = String(b.mpesaRef || '').trim().toUpperCase().slice(0, 40);
+    if (!buyerName || !deliveryContact || !b.guideId || mpesaRef.length < 6) {
+      res.status(400).json({ success: false, error: 'Guide ID, buyer details, and valid M-Pesa reference are required.' });
+      return;
+    }
+
+    const id = b.id ? String(b.id).replace(/[^A-Za-z0-9_-]/g, '') : `DTS-GDE-${Date.now().toString().slice(-6)}`;
+    const record: ServerFieldGuideOrder = {
+      id,
+      guideId: String(b.guideId).slice(0, 80),
+      guideTitle: String(b.guideTitle || 'Field Guide').trim().slice(0, 160),
+      guideCode: String(b.guideCode || 'FG').trim().slice(0, 40),
+      priceKes: Math.max(0, Math.round(Number(b.priceKes) || 0)),
+      buyerName,
+      deliveryContact,
+      mpesaRef,
+      paymentStatus: 'Paid',
+      createdAt: b.createdAt || new Date().toISOString(),
+    };
+
+    opsStore.guideOrders = [record, ...opsStore.guideOrders.filter((o) => o.id !== id)].slice(0, 1000);
+    persistOpsStore();
+    res.status(201).json({ success: true, id, order: record });
+  } catch (err: unknown) {
+    const details = err instanceof Error ? err.message : 'Unknown error';
+    res.status(500).json({ success: false, error: 'Failed to record field guide order', details });
+  }
+});
+
+// Protected Admin Endpoints
 app.get('/api/admin/enquiries', requireAdminAuth, (_req: Request, res: Response): void => {
   res.json({
     success: true,
-    enquiries: Array.from(customerEnquiriesStore.values()).sort(
+    enquiries: [...opsStore.enquiries].sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     ),
   });
+});
+
+app.get('/api/admin/ops-data', requireAdminAuth, (_req: Request, res: Response): void => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    success: true,
+    enquiries: opsStore.enquiries,
+    consultations: opsStore.consultations,
+    guideOrders: opsStore.guideOrders,
+    services: opsStore.services,
+    caseStudies: opsStore.caseStudies,
+    knowledgeItems: opsStore.knowledgeItems,
+    seoSettings: opsStore.seoSettings,
+  });
+});
+
+app.patch('/api/admin/leads/:kind/:id', requireAdminAuth, (req: Request, res: Response): void => {
+  const { kind, id } = req.params;
+  const patch = req.body || {};
+  const nowIso = new Date().toISOString();
+
+  if (kind === 'enquiry') {
+    const idx = opsStore.enquiries.findIndex((e) => e.id === id);
+    if (idx === -1) {
+      res.status(404).json({ success: false, error: 'Enquiry not found' });
+      return;
+    }
+    const cur = opsStore.enquiries[idx];
+    if (patch.track && ALLOWED_TRACKS.has(patch.track)) cur.track = patch.track;
+    if (patch.region && ALLOWED_REGIONS.has(patch.region)) cur.region = patch.region;
+    if (patch.paymentStatus && ALLOWED_PAYMENT_STATUS.has(patch.paymentStatus)) cur.paymentStatus = patch.paymentStatus;
+    if (patch.stage && ALLOWED_STAGES.has(patch.stage)) cur.stage = patch.stage;
+    if (typeof patch.mpesaRef === 'string') cur.mpesaRef = patch.mpesaRef.trim().slice(0, 40);
+    if (typeof patch.internalNotes === 'string') cur.internalNotes = patch.internalNotes.slice(0, 2000);
+    if (typeof patch.followUpSummary === 'string') cur.followUpSummary = patch.followUpSummary.slice(0, 2000);
+    if (patch.status && ['NEW', 'CONTACTED', 'CONVERTED', 'ARCHIVED'].includes(patch.status)) {
+      cur.status = patch.status;
+    }
+    cur.updatedAt = nowIso;
+    opsStore.enquiries[idx] = cur;
+    persistOpsStore();
+    res.json({ success: true, lead: cur });
+    return;
+  }
+
+  if (kind === 'consultation') {
+    const idx = opsStore.consultations.findIndex((c) => c.id === id);
+    if (idx === -1) {
+      res.status(404).json({ success: false, error: 'Consultation not found' });
+      return;
+    }
+    const cur = opsStore.consultations[idx];
+    if (patch.track && ALLOWED_TRACKS.has(patch.track)) cur.track = patch.track;
+    if (patch.region && ALLOWED_REGIONS.has(patch.region)) cur.region = patch.region;
+    if (patch.paymentStatus && ALLOWED_PAYMENT_STATUS.has(patch.paymentStatus)) cur.paymentStatus = patch.paymentStatus;
+    if (patch.stage && ALLOWED_STAGES.has(patch.stage)) cur.stage = patch.stage;
+    if (typeof patch.mpesaCode === 'string') cur.mpesaCode = patch.mpesaCode.trim().slice(0, 40);
+    if (typeof patch.internalNotes === 'string') cur.internalNotes = patch.internalNotes.slice(0, 2000);
+    if (typeof patch.followUpSummary === 'string') cur.followUpSummary = patch.followUpSummary.slice(0, 2000);
+    if (patch.status && ['Pending Review', 'Confirmed', 'Completed'].includes(patch.status)) {
+      cur.status = patch.status;
+    }
+    cur.updatedAt = nowIso;
+    opsStore.consultations[idx] = cur;
+    persistOpsStore();
+    res.json({ success: true, lead: cur });
+    return;
+  }
+
+  res.status(400).json({ success: false, error: 'Invalid lead kind' });
+});
+
+app.patch('/api/admin/guide-orders/:id', requireAdminAuth, (req: Request, res: Response): void => {
+  const { id } = req.params;
+  const { paymentStatus } = req.body || {};
+  const idx = opsStore.guideOrders.findIndex((o) => o.id === id);
+  if (idx === -1) {
+    res.status(404).json({ success: false, error: 'Order not found' });
+    return;
+  }
+  if (paymentStatus && ALLOWED_GUIDE_PAY.has(paymentStatus)) {
+    opsStore.guideOrders[idx].paymentStatus = paymentStatus;
+  }
+  persistOpsStore();
+  res.json({ success: true, order: opsStore.guideOrders[idx] });
+});
+
+app.put('/api/admin/services', requireAdminAuth, (req: Request, res: Response): void => {
+  const { services } = req.body || {};
+  if (!Array.isArray(services) || services.length > 50) {
+    res.status(400).json({ success: false, error: 'services array required (max 50 items).' });
+    return;
+  }
+  opsStore.services = services;
+  persistOpsStore();
+  res.json({ success: true, count: services.length });
+});
+
+app.put('/api/admin/case-studies', requireAdminAuth, (req: Request, res: Response): void => {
+  const { caseStudies } = req.body || {};
+  if (!Array.isArray(caseStudies) || caseStudies.length > 100) {
+    res.status(400).json({ success: false, error: 'caseStudies array required (max 100 items).' });
+    return;
+  }
+  opsStore.caseStudies = caseStudies;
+  persistOpsStore();
+  res.json({ success: true, count: caseStudies.length });
+});
+
+app.put('/api/admin/knowledge', requireAdminAuth, (req: Request, res: Response): void => {
+  const { knowledgeItems } = req.body || {};
+  if (!Array.isArray(knowledgeItems) || knowledgeItems.length > 200) {
+    res.status(400).json({ success: false, error: 'knowledgeItems array required (max 200 items).' });
+    return;
+  }
+  opsStore.knowledgeItems = knowledgeItems;
+  persistOpsStore();
+  res.json({ success: true, count: knowledgeItems.length });
+});
+
+app.put('/api/admin/seo-settings', requireAdminAuth, (req: Request, res: Response): void => {
+  const { seoSettings } = req.body || {};
+  if (!seoSettings || typeof seoSettings !== 'object' || Array.isArray(seoSettings)) {
+    res.status(400).json({ success: false, error: 'seoSettings object required.' });
+    return;
+  }
+  opsStore.seoSettings = seoSettings as Record<string, unknown>;
+  persistOpsStore();
+  res.json({ success: true });
 });
 
 // -----------------------------------------------------------------------------
