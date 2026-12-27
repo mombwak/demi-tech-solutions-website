@@ -49,6 +49,7 @@ import { EngineeringProcessSection } from './components/EngineeringProcessSectio
 import { MaintenanceSection } from './components/MaintenanceSection.tsx';
 import { ProjectEnquiryForm } from './components/ProjectEnquiryForm.tsx';
 import { ServicePageLayout } from './components/ServicePageLayout.tsx';
+import { CctvPricingPage } from './components/CctvPricingPage.tsx';
 import { TechnologySourcingPage } from './components/TechnologySourcingPage.tsx';
 import { IntegratedSolutionsPage } from './components/IntegratedSolutionsPage.tsx';
 import { CompanyIntro } from './components/CompanyIntro.tsx';
@@ -372,6 +373,14 @@ export default function App() {
             onNavigate={(p) => handleNavigate(p)}
             onOpenConsultation={() => openConsultation('Technology Sourcing & Procurement')}
             initialCategory={preselectedSourcingCategory}
+          />
+        )}
+
+        {/* Dedicated Hikvision CCTV Installation Prices in Kenya Page */}
+        {currentPage === 'cctv-prices' && (
+          <CctvPricingPage
+            onNavigate={(p) => handleNavigate(p)}
+            onOpenConsultation={(div) => openConsultation(div)}
           />
         )}
 

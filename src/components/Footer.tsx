@@ -165,6 +165,7 @@ export const Footer: React.FC<FooterProps> = ({
                 { label: 'ERPNext, Dolibarr & eTIMS', page: 'service-erpnext-etims' as PageView },
                 { label: 'Metabase POS BI Reporting', page: 'service-metabase-pos-bi' as PageView },
                 { label: 'CCTV & Network Stabilization', page: 'service-cctv-stabilization' as PageView },
+                { label: 'Hikvision CCTV Prices (Kenya)', page: 'cctv-prices' as PageView },
                 { label: 'Solar Backup Resilience', page: 'service-solar-resilience' as PageView },
                 { label: 'Maintenance & Monitoring SLA', page: 'maintenance' as PageView },
                 { label: 'About Our Engineering', page: 'about' as PageView },

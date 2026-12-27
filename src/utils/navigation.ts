@@ -5,9 +5,15 @@
 
 import { PageView } from '../types.ts';
 import { getSeoPageByView } from '../data/seoPages.ts';
+import {
+  CCTV_ANALOGUE_PACKAGES,
+  CCTV_IP_PACKAGES,
+  CCTV_PRICING_FAQS,
+} from '../data/cctvPricing.ts';
 import { getStoredSeoSettings, getStoredServices } from './storage.ts';
 import {
   buildBreadcrumbSchema,
+  buildFaqSchema,
   buildOrganizationLocalBusinessSchema,
   buildSeoLandingPageSchemaGraph,
   buildServicesSchema,
@@ -105,6 +111,16 @@ export const ROUTES: Record<PageView, RouteConfig> = {
       'CCTV installation Kisumu, biometric access control Kenya, electric fence installation Kisumu, intruder alarms & Hikvision/Dahua/ZKTeco systems.',
     breadcrumbName: 'CCTV Surveillance & Security Installations',
     serviceType: 'CCTV Surveillance & Security Installations',
+  },
+  'cctv-prices': {
+    page: 'cctv-prices',
+    path: '/cctv-installation-prices-kenya/',
+    hash: '#cctv-installation-prices-kenya',
+    title: 'Hikvision CCTV Installation Prices in Kenya | Demi Tech Solutions',
+    description:
+      'Explore Hikvision CCTV installation prices in Kenya. Compare analogue HD and IP CCTV packages, transparent installation charges, warranty and professional after-sales support.',
+    breadcrumbName: 'CCTV Installation Prices Kenya',
+    serviceType: 'Hikvision CCTV Supply & Installation',
   },
   'service-networking': {
     page: 'service-networking',
@@ -350,6 +366,15 @@ export function getPageFromLocation(): PageView {
   if (normalizedPath === '/services/metabase-pos-bi') return 'service-metabase-pos-bi';
   if (normalizedPath === '/services/cctv-stabilization') return 'service-cctv-stabilization';
   if (normalizedPath === '/services/solar-resilience') return 'service-solar-resilience';
+  if (
+    normalizedPath === '/cctv-prices' ||
+    normalizedPath === '/cctv-installation-prices' ||
+    normalizedPath === '/hikvision-cctv-prices' ||
+    normalizedPath === '/hikvision-cctv-prices-kenya' ||
+    normalizedPath === '/hikvision-prices'
+  ) {
+    return 'cctv-prices';
+  }
 
   if (hash && hash in ROUTES) {
     return hash as PageView;
@@ -400,6 +425,52 @@ function injectRouteStructuredData(page: PageView): void {
 
   if (page === 'home' || page === 'solutions') {
     graph.push(...buildServicesSchema(getStoredServices(), settings));
+  } else if (page === 'cctv-prices') {
+    const canonical = getCanonicalUrl(page);
+    const origin = settings.canonicalDomain.replace(/\/+$/, '');
+    graph.push({
+      '@type': 'Service',
+      '@id': `${canonical}#service`,
+      serviceType: route.serviceType,
+      name: 'Hikvision CCTV Installation in Kenya',
+      description: route.description,
+      url: canonical,
+      provider: { '@id': `${origin}/#organization` },
+      areaServed: settings.areaServedKenya.map((name) => ({
+        '@type': name === 'Kenya' ? 'Country' : 'City',
+        name,
+      })),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Hikvision Indicative Equipment Budgets (Excl. 25% Installation Labour)',
+        itemListElement: [
+          {
+            '@type': 'OfferCatalog',
+            name: 'Hikvision Analogue HD CCTV (Turbo HD & DVR)',
+            itemListElement: CCTV_ANALOGUE_PACKAGES.map((pkg) => ({
+              '@type': 'Offer',
+              name: `${pkg.name} — ${pkg.cameras} Cameras (Analogue HD Equipment Budget)`,
+              description: `Indicative equipment budget only. Excludes 25% installation labour and additional site materials.`,
+              price: pkg.equipmentBudgetKes,
+              priceCurrency: 'KES',
+            })),
+          },
+          {
+            '@type': 'OfferCatalog',
+            name: 'Hikvision IP CCTV (Network Cameras, NVR & PoE)',
+            itemListElement: CCTV_IP_PACKAGES.map((pkg) => ({
+              '@type': 'Offer',
+              name: `${pkg.name} — ${pkg.cameras} Cameras (IP CCTV Equipment Budget)`,
+              description: `Indicative equipment budget only. Excludes 25% installation labour and additional site materials.`,
+              price: pkg.equipmentBudgetKes,
+              priceCurrency: 'KES',
+            })),
+          },
+        ],
+      },
+    });
+    const faqNode = buildFaqSchema(CCTV_PRICING_FAQS);
+    if (faqNode) graph.push(faqNode);
   } else if (route.serviceType) {
     const canonical = getCanonicalUrl(page);
     graph.push({

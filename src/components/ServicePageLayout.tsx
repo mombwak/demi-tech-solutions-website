@@ -174,6 +174,30 @@ export const ServicePageLayout: React.FC<ServicePageLayoutProps> = ({
               <span>{division.scopeNote}</span>
             </div>
           )}
+
+          {division.page === 'service-security' && (
+            <div className="mt-6 p-4 sm:p-5 bg-[#07182E] border border-[#0F766E] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-[11px] font-mono uppercase tracking-widest text-[#2DD4BF] mb-1">
+                  Transparent Equipment &amp; Labour Guide
+                </div>
+                <div className="text-sm font-bold text-white">
+                  Compare Hikvision Analogue HD &amp; IP CCTV Installation Prices in Kenya
+                </div>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  View 2 to 64 camera indicative budgets, run the 25% installation labour calculator, and send a quote directly via WhatsApp.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('cctv-prices')}
+                className="px-5 py-3 min-h-[44px] bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold tracking-wider whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>VIEW CCTV PRICES</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

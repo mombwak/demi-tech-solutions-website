@@ -211,6 +211,19 @@ export const HomeDivisionsSection: React.FC<HomeDivisionsSectionProps> = ({
                   <MessageSquare className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
                   <span>WhatsApp {div.shortTitle} Engineer</span>
                 </a>
+                {div.page === 'service-security' && (
+                  <a
+                    href={getPageUrl('cctv-prices')}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('cctv-prices');
+                    }}
+                    className="w-full py-2 px-3 min-h-[38px] text-[11px] font-bold text-white bg-[#07182E] hover:bg-[#0F766E] transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <span>CCTV Prices &amp; 25% Calculator</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                )}
               </div>
             </article>
           ))}

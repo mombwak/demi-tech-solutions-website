@@ -315,6 +315,57 @@ PRERENDER_ROUTES = [
         'breadcrumb': 'Global Remote Engineering',
         'service_type': 'Remote ERP, SQL BI & Workflow Engineering',
     },
+    {
+        'slug': 'cctv-installation-prices-kenya',
+        'title': 'Hikvision CCTV Installation Prices in Kenya | Demi Tech Solutions',
+        'description': 'Explore Hikvision CCTV installation prices in Kenya. Compare analogue HD and IP CCTV packages, transparent installation charges, warranty and professional after-sales support.',
+        'h1': 'Hikvision CCTV Installation Prices in Kenya',
+        'eyebrow': 'Hikvision CCTV Pricing Guide · Kenya',
+        'breadcrumb': 'CCTV Installation Prices Kenya',
+        'service_type': 'Hikvision CCTV Supply & Installation',
+        'faqs': [
+            {
+                'q': 'How much does CCTV installation cost in Kenya?',
+                'a': 'Indicative Hikvision equipment budgets from Demi Tech Solutions start from KES 20,000 for a 2-camera Analogue HD setup and KES 30,000 for a 2-camera IP setup, scaling up to 64-camera systems. Installation labour is calculated separately at 25% of the equipment cost. Additional materials such as extended cabling, conduits, trunking, civil works, or UPS backup are quoted separately after site assessment.'
+            },
+            {
+                'q': 'What is the difference between analogue and IP CCTV?',
+                'a': 'Analogue HD (Turbo HD) systems connect cameras to a compatible DVR using coaxial cabling and offer a cost-effective path for homes, shops, and straightforward upgrades. IP CCTV systems connect network cameras to a compatible NVR using structured Ethernet and PoE infrastructure where applicable, making them well suited for higher scalability, multi-zone sites, and network-integrated commercial security.'
+            },
+            {
+                'q': 'How much does installation labour cost?',
+                'a': 'Installation labour is charged transparently at 25% of the equipment cost. For example, if your equipment estimate is KES 45,000, the installation labour is KES 11,250, bringing the estimated subtotal (before any extra site materials) to KES 56,250.'
+            },
+            {
+                'q': 'Do you install genuine Hikvision cameras?',
+                'a': 'Yes. Demi Tech Solutions supplies and installs genuine Hikvision CCTV equipment, configures compatible DVR or NVR recording systems, and provides professional after-sales technical support for homes, businesses, and industrial sites across Kenya.'
+            },
+            {
+                'q': 'Does Demi Tech provide a warranty?',
+                'a': 'Yes. Every installation includes a 12-month installation workmanship warranty covering workmanship defects, installation-related cable termination faults, and configuration issues attributable to our installation. Hardware defects are handled according to applicable manufacturer or supplier warranties. Physical damage, lightning, electrical surges, unauthorised modifications, and third-party interference are excluded unless separately covered.'
+            },
+            {
+                'q': 'Do you provide CCTV maintenance?',
+                'a': 'Yes. After the initial 12-month installation workmanship warranty, maintenance, servicing, and technical support may attract additional charges. Clients can opt into DEMI TECH CCTV CARE for camera cleaning, functionality inspection, HDD health checks, recording verification, network connectivity checks, DVR/NVR configuration inspection, and preventive maintenance reporting. Contact us to request a maintenance quote tailored to your system.'
+            },
+            {
+                'q': 'Can I install 6, 12 or 24 cameras?',
+                'a': 'Yes. You are not limited to standard 2, 4, 8, 16, 32, or 64 camera counts. We design custom camera layouts for 3, 6, 12, 20, 24, 48, or more than 64 cameras. Non-standard counts shown in our calculator provide a preliminary estimate that is confirmed following technical assessment of recorder channel sizing, camera placement, and cabling routes.'
+            },
+            {
+                'q': 'Can I view my cameras remotely using my phone?',
+                'a': 'Yes. When internet connectivity is available at the premises, we configure remote viewing on compatible mobile and desktop applications during handover so you can monitor live feeds and playback securely from anywhere.'
+            },
+            {
+                'q': 'Do you install CCTV outside Kisumu?',
+                'a': 'Yes. While our field coordination base is in Kisumu serving Western Kenya (including Siaya, Busia, Vihiga, Homa Bay, Oyugis, Migori, Kisii, Kakamega, and Bungoma), we schedule commercial, residential, and industrial CCTV installations across Kenya subject to project scope and mobilisation.'
+            },
+            {
+                'q': 'Can I upgrade my existing CCTV system?',
+                'a': 'Yes. We assess existing coaxial or Cat6 cabling, cameras, DVR/NVR units, hard drives, and network links to advise whether a targeted camera/recorder upgrade, system stabilisation, or phased migration to IP CCTV gives you the best reliability and value.'
+            },
+        ],
+    },
 ]
 
 base_index_path = os.path.join(dist_dir, 'index.html')
@@ -463,7 +514,8 @@ print(f"Creating fresh archive {output_zip} from {dist_dir}...")
 
 file_count = 0
 with zipfile.ZipFile(output_zip, 'w', zipfile.ZIP_DEFLATED) as zipf:
-    for root, _dirs, files in os.walk(dist_dir):
+    for root, dirs, files in os.walk(dist_dir):
+        dirs[:] = [d for d in dirs if d != 'data']
         for file in files:
             if file.endswith('.zip'):
                 continue

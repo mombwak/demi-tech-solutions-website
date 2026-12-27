@@ -1,6 +1,6 @@
 # Demi Tech Solutions – Engineering Intelligent Environments
 > Official Agentic & LLM Context File for https://www.demitechsolutions.com/
-> Last Updated: 2026-12-22
+> Last Updated: 2026-12-26
 
 ## Positioning & Coverage
 Primary Slogan: **Technology That Protects. Systems That Perform. Solutions That Grow With You.**
@@ -60,6 +60,7 @@ Operating Model: Dual-Track Delivery — **On-Site (Kenya)** (hardware, CCTV, ne
 - Solar & Energy Management: https://www.demitechsolutions.com/services/solar-energy-management/
 - Smart Homes & Automation: https://www.demitechsolutions.com/services/smart-homes-automation/
 - Advanced Security & Surveillance: https://www.demitechsolutions.com/services/advanced-security/
+- Hikvision CCTV Installation Prices in Kenya: https://www.demitechsolutions.com/cctv-installation-prices-kenya/
 - Enterprise Networks & Infrastructure: https://www.demitechsolutions.com/services/enterprise-networking/
 - Business Systems & Automation: https://www.demitechsolutions.com/services/business-systems-automation/
 - Electrical & Property Technology: https://www.demitechsolutions.com/services/electrical-property-technology/
@@ -80,6 +81,7 @@ Operating Model: Dual-Track Delivery — **On-Site (Kenya)** (hardware, CCTV, ne
 - Redeemable On-Site Engineering Survey & BOQ: From KES 5,000 (100% credited toward project commissioning within 30 days)
 - Monthly Maintenance & Monitoring Contracts: Essential Care from KES 7,500/mo, Commercial SLA from KES 18,500/mo, Enterprise Multi-Site SLA from KES 45,000/mo
 - Digital Field Guides & Sizing Toolkits (`/insights/`): Priced KES 1,800 to KES 3,500 via M-Pesa Till **5829259**
+- Hikvision CCTV Pricing Guide (`/cctv-installation-prices-kenya/`): Indicative equipment budgets only (NOT complete installed package prices). Analogue HD: 2 cam KES 20,000, 4 cam KES 30,000, 8 cam KES 55,000, 16 cam KES 100,000, 32 cam KES 190,000, 64 cam KES 360,000. IP CCTV: 2 cam KES 30,000, 4 cam KES 45,000, 8 cam KES 85,000, 16 cam KES 160,000, 32 cam KES 300,000, 64 cam KES 580,000. Installation labour is 25% of equipment cost; additional materials (extended cabling, conduits, trunking, civil works, UPS) are quoted after site assessment. Includes 12-month installation workmanship warranty; optional DEMI TECH CCTV CARE maintenance is quoted upon request.
 - Payment Methods: Automated M-Pesa STK Push (when configured on server) or Manual M-Pesa Buy Goods Till Number **5829259**.
 
 ## Direct Contacts
