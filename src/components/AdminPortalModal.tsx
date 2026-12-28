@@ -25,6 +25,8 @@ import {
   Menu,
   ShieldCheck,
   AlertCircle,
+  LifeBuoy,
+  Building2,
 } from 'lucide-react';
 import {
   CaseStudyProofBlock,
@@ -67,6 +69,7 @@ import {
   SeoSettingsView,
   ServicesCmsView,
 } from './admin/AdminCmsViews.tsx';
+import { AdminSupportDeskView, AdminEnterpriseView } from './admin/AdminSupportDeskView.tsx';
 
 interface AdminPortalModalProps {
   isOpen: boolean;
@@ -77,6 +80,8 @@ interface AdminPortalModalProps {
 type AdminTab =
   | 'overview'
   | 'pipeline'
+  | 'tickets'
+  | 'enterprise'
   | 'services'
   | 'cases'
   | 'knowledge'
@@ -93,6 +98,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
   const [adminUser, setAdminUser] = useState<string>('');
   const [authChecked, setAuthChecked] = useState(false);
   const [setupRequired, setSetupRequired] = useState(false);
+  const [configRequired, setConfigRequired] = useState(false);
   const [envManaged, setEnvManaged] = useState(false);
 
   const [usernameInput, setUsernameInput] = useState('admin_demitech');
@@ -170,6 +176,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
       .then((data) => {
         if (data) {
           setSetupRequired(Boolean(data.setupRequired));
+          setConfigRequired(Boolean(data.configRequired));
           setEnvManaged(Boolean(data.envManaged));
           if (data.usernameHint) setUsernameInput(String(data.usernameHint));
         }
@@ -258,6 +265,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success || !data.token) {
         if (data.setupRequired) setSetupRequired(true);
+        if (data.configRequired) setConfigRequired(true);
         setAuthError(data.error || 'Authentication failed.');
         setAuthBusy(false);
         return;
@@ -267,6 +275,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
       setPasswordInput('');
       setConfirmPassInput('');
       setSetupRequired(false);
+      setConfigRequired(false);
       await loadAllData(data.token);
       showToast('Authenticated cleanly.');
     } catch {
@@ -478,6 +487,8 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
   const navItems: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'pipeline', label: 'Leads & Pipeline', icon: Users },
+    { id: 'tickets', label: 'Support Desk', icon: LifeBuoy },
+    { id: 'enterprise', label: 'Enterprise & Quotes', icon: Building2 },
     { id: 'services', label: 'Services CMS', icon: Layers },
     { id: 'cases', label: 'Case Studies', icon: Briefcase },
     { id: 'knowledge', label: 'Knowledge & AI SEO', icon: BookOpen },
@@ -523,6 +534,16 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                     <span>
                       Create the initial administrator credentials (min. 10-char password). Stored as a salted <code className="font-mono">scrypt</code> hash and locked once claimed.
                     </span>
+                  </div>
+                ) : configRequired ? (
+                  <div className="p-3 bg-amber-50 border border-amber-300 text-xs text-amber-950 rounded-sm space-y-1.5">
+                    <div className="font-bold flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" />
+                      Server Environment Setup Required
+                    </div>
+                    <p className="leading-relaxed">
+                      This host requires <code className="font-mono font-semibold">ADMIN_PASSWORD_HASH</code> (a SHA-256 hex or PHP <code className="font-mono">password_hash</code> value) to be set in your server environment variables (or Apache <code className="font-mono">.htaccess</code> via <code className="font-mono">SetEnv</code>) along with an optional <code className="font-mono">ADMIN_USERNAME</code> (defaults to <code className="font-mono">admin_demitech</code>).
+                    </p>
                   </div>
                 ) : (
                   <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1092,6 +1113,16 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* SUPPORT DESK TAB */}
+          {!loadingData && activeTab === 'tickets' && authToken && (
+            <AdminSupportDeskView adminToken={authToken} />
+          )}
+
+          {/* ENTERPRISE & QUOTES TAB */}
+          {!loadingData && activeTab === 'enterprise' && authToken && (
+            <AdminEnterpriseView adminToken={authToken} />
           )}
 
           {/* SERVICES CMS TAB */}

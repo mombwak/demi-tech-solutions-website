@@ -4,17 +4,30 @@
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    http_response_code(405);
+    echo json_encode(['authenticated' => false, 'error' => 'Method not allowed']);
     exit;
 }
 
-$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-$token = preg_replace('/^Bearer\s+/i', '', trim($authHeader));
+$authHeader = $_SERVER['HTTP_AUTHORIZATION']
+    ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+    ?? '';
+
+if ($authHeader === '' && function_exists('apache_request_headers')) {
+    $headers = apache_request_headers();
+    foreach ($headers as $k => $v) {
+        if (strcasecmp($k, 'Authorization') === 0) {
+            $authHeader = (string)$v;
+            break;
+        }
+    }
+}
+
+$token = preg_replace('/^Bearer\s+/i', '', trim((string)$authHeader));
 
 if (empty($token)) {
     echo json_encode(['authenticated' => false]);
@@ -22,6 +35,11 @@ if (empty($token)) {
 }
 
 $safeToken = preg_replace('/[^a-zA-Z0-9]/', '', $token);
+if (strlen($safeToken) < 32) {
+    echo json_encode(['authenticated' => false]);
+    exit;
+}
+
 $sessionFile = sys_get_temp_dir() . '/admin_session_' . $safeToken . '.json';
 
 if (!file_exists($sessionFile)) {
@@ -29,8 +47,8 @@ if (!file_exists($sessionFile)) {
     exit;
 }
 
-$session = json_decode(file_get_contents($sessionFile), true);
-if (empty($session) || empty($session['expiresAt']) || $session['expiresAt'] < time()) {
+$session = json_decode((string)file_get_contents($sessionFile), true);
+if (!is_array($session) || empty($session['expiresAt']) || $session['expiresAt'] < time()) {
     @unlink($sessionFile);
     echo json_encode(['authenticated' => false]);
     exit;

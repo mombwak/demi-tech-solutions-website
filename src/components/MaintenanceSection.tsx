@@ -18,6 +18,7 @@ import { MaintenanceTier, PageView } from '../types.ts';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
 import { ProjectEnquiryForm } from './ProjectEnquiryForm.tsx';
 import { trackEvent } from '../utils/analytics.ts';
+import { BusinessContinuitySection } from './BusinessContinuitySection.tsx';
 
 interface MaintenanceSectionProps {
   onStartProject: (serviceName?: string) => void;
@@ -230,6 +231,18 @@ export const MaintenanceSection: React.FC<MaintenanceSectionProps> = ({
               ))}
             </div>
           </div>
+
+          <BusinessContinuitySection
+            onNavigate={onNavigate}
+            onStartContract={() => {
+              if (standalonePage) {
+                const el = document.getElementById('maintenance-enquiry-form');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+              }
+              onStartProject('Business Continuity & Maintenance SLA Retainer');
+            }}
+          />
         </div>
       </section>
 

@@ -49,11 +49,17 @@ export const Header: React.FC<HeaderProps> = ({
     currentPage === 'global-remote' ||
     currentPage === 'maintenance' ||
     currentPage === 'cctv-prices' ||
-    currentPage === 'calculators';
+    currentPage === 'calculators' ||
+    currentPage === 'support' ||
+    currentPage === 'contractors';
 
   const secondaryNavLinks: { label: string; page: PageView; desc: string }[] = [
-    { label: 'MAINTENANCE & SLA CONTRACTS', page: 'maintenance', desc: 'Monthly preventative monitoring & emergency response' },
-    { label: 'KNOWLEDGE CENTRE & GUIDES', page: 'insights', desc: 'Engineering advisories & paid implementation kits' },
+    { label: 'TECHNICAL SUPPORT PORTAL', page: 'support', desc: 'Log a support ticket or track DTS-TKT status' },
+    { label: 'REMOTE IT SUPPORT', page: 'service-remote-it', desc: 'Windows, Wi-Fi, Outlook, POS, ERPNext & SQL help' },
+    { label: 'CONTRACTORS & DEVELOPERS', page: 'contractors', desc: 'BOQs, specifications, subcontracting & first-fix' },
+    { label: 'INVESTORS & PARTNERSHIPS', page: 'partnerships', desc: 'Capability statement & strategic alliance desk' },
+    { label: 'MAINTENANCE & SLA CONTRACTS', page: 'maintenance', desc: 'Monthly preventative monitoring & continuity' },
+    { label: 'KNOWLEDGE CENTRE & GUIDES', page: 'insights', desc: '14 self-service guides & implementation kits' },
     { label: 'ABOUT DEMI TECH', page: 'about', desc: 'Our methodology & operational standards' },
     { label: 'CONTACT & ENQUIRY', page: 'contact', desc: 'Project enquiry & consultation scheduling' },
     { label: 'REQUEST PROPOSAL', page: 'proposals', desc: 'Tenders, BOQs & multi-system architecture specs' },
@@ -252,6 +258,28 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <div className="text-[10px] font-mono text-[#0F766E]">INTERACTIVE TOOLS · FREE</div>
                       <div className="text-xs font-bold leading-snug">Quotation Calculators (CCTV, Solar, Wi-Fi, POS)</div>
+                    </a>
+                    <a
+                      href={getPageUrl('service-remote-it')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick('service-remote-it');
+                      }}
+                      className="px-3 py-2 text-left hover:bg-[#F0FDFA] text-black transition-colors"
+                    >
+                      <div className="text-[10px] font-mono text-[#0F766E]">DIVISION 10 · KENYA</div>
+                      <div className="text-xs font-bold leading-snug">Remote IT Support &amp; Troubleshooting</div>
+                    </a>
+                    <a
+                      href={getPageUrl('contractors')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick('contractors');
+                      }}
+                      className="px-3 py-2 text-left hover:bg-[#F0FDFA] text-black transition-colors"
+                    >
+                      <div className="text-[10px] font-mono text-[#0F766E]">B2B &amp; TENDERS</div>
+                      <div className="text-xs font-bold leading-snug">Contractors &amp; Property Developers</div>
                     </a>
                   </div>
                   <div className="text-[10px] font-mono uppercase tracking-widest text-[#0F766E] font-bold px-3 py-1.5 border-b border-neutral-100">
@@ -524,6 +552,10 @@ export const Header: React.FC<HeaderProps> = ({
               { label: 'INTEGRATED SOLUTIONS', page: 'solutions' as PageView },
               { label: 'CCTV INSTALLATION PRICES (KENYA)', page: 'cctv-prices' as PageView },
               { label: 'QUOTATION CALCULATORS (CCTV, SOLAR, WI-FI, POS)', page: 'calculators' as PageView },
+              { label: 'REMOTE IT SUPPORT', page: 'service-remote-it' as PageView },
+              { label: 'TECHNICAL SUPPORT PORTAL', page: 'support' as PageView },
+              { label: 'CONTRACTORS & DEVELOPERS', page: 'contractors' as PageView },
+              { label: 'INVESTORS & PARTNERSHIPS', page: 'partnerships' as PageView },
               { label: 'MAINTENANCE & MONITORING', page: 'maintenance' as PageView },
               { label: 'PROJECTS', page: 'projects' as PageView },
               { label: 'KNOWLEDGE CENTRE & GUIDES', page: 'insights' as PageView },

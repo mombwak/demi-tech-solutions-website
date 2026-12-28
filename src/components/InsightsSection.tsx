@@ -27,7 +27,8 @@ import { getAdminSettings, saveGuideOrder, getStoredSeoSettings } from '../utils
 import { trackEvent } from '../utils/analytics.ts';
 import { buildTechArticleSchema, injectJsonLdScript } from '../utils/seoSchema.ts';
 import { DiagnosticChecklistsSection } from './DualTrackSections.tsx';
-import { ClientRegion, EngagementTrack, PageView } from '../types.ts';
+import { SelfServiceGuidesSection } from './SelfServiceGuidesSection.tsx';
+import { ClientRegion, EngagementTrack, PageView, SupportCategory } from '../types.ts';
 
 interface FieldGuideCheckoutModalProps {
   guide: DigitalFieldGuide | null;
@@ -319,12 +320,14 @@ interface InsightsSectionProps {
   onOpenConsultation: (defaultDivision?: string, track?: EngagementTrack, region?: ClientRegion) => void;
   onOrderGuide?: (guide: DigitalFieldGuide) => void;
   onNavigate?: (page: PageView) => void;
+  onStartSupportTicket?: (category: SupportCategory) => void;
 }
 
 export const InsightsSection: React.FC<InsightsSectionProps> = ({
   onOpenConsultation,
   onOrderGuide,
   onNavigate,
+  onStartSupportTicket,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -579,6 +582,11 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
             ))}
           </div>
         )}
+
+        <SelfServiceGuidesSection
+          onNavigate={onNavigate}
+          onOpenSupport={onStartSupportTicket}
+        />
       </div>
 
       {/* Article Reader Modal */}

@@ -132,6 +132,89 @@ export const ROUTES: Record<PageView, RouteConfig> = {
     breadcrumbName: 'Quotation Calculators',
     serviceType: 'Technology Quotation & Sizing Estimators',
   },
+  'service-remote-it': {
+    page: 'service-remote-it',
+    path: '/services/remote-it-support/',
+    hash: '#remote-it-support',
+    title: 'Remote IT Support Kenya | Windows, Network, ERP & POS | Demi Tech Solutions',
+    description:
+      'Secure remote computer troubleshooting, Windows, Wi-Fi, Outlook, Microsoft 365, POS, ERPNext, SQL, and backup support across Kenya. Explicit approval required; unattended access disabled by default.',
+    breadcrumbName: 'Remote IT Support',
+    serviceType: 'Remote IT Support & Technical Troubleshooting',
+  },
+  support: {
+    page: 'support',
+    path: '/support/',
+    hash: '#support',
+    title: 'Technical Support Portal | Submit or Track Ticket | Demi Tech Solutions',
+    description:
+      'Submit a technical support ticket, upload error screenshots securely, track DTS-TKT ticket status, view authorised remote session logs, and share satisfaction feedback.',
+    breadcrumbName: 'Technical Support Portal',
+  },
+  contractors: {
+    page: 'contractors',
+    path: '/solutions/contractors-and-developers/',
+    hash: '#contractors-and-developers',
+    title: 'Contractors & Property Developers Partner Desk | Demi Tech Solutions Kenya',
+    description:
+      'Technology engineering partner for developers, main contractors, QSs, and architects: CCTV, structured cabling, fibre, access control, solar backup, BOQs, and maintenance contracts.',
+    breadcrumbName: 'Contractors & Developers',
+    serviceType: 'Contractor & Property Developer Technology Integration',
+  },
+  partnerships: {
+    page: 'partnerships',
+    path: '/partnerships/',
+    hash: '#partnerships',
+    title: 'Investors & Strategic Partnerships | Demi Tech Solutions Kenya',
+    description:
+      'Partner with Demi Tech Solutions across OEM technology distribution, managed IT services, solar resilience, enterprise software, and regional technical support in East Africa.',
+    breadcrumbName: 'Partnerships & Investors',
+  },
+  'privacy-policy': {
+    page: 'privacy-policy',
+    path: '/privacy-policy/',
+    hash: '#privacy-policy',
+    title: 'Privacy Policy & Data Protection Notice | Demi Tech Solutions Kenya',
+    description:
+      'How Demi Tech Solutions collects, processes, protects, and retains personal data in alignment with the Constitution of Kenya Article 31 and the Data Protection Act, 2019.',
+    breadcrumbName: 'Privacy Policy',
+  },
+  'cookie-policy': {
+    page: 'cookie-policy',
+    path: '/cookie-policy/',
+    hash: '#cookie-policy',
+    title: 'Cookie & Local Storage Policy | Demi Tech Solutions',
+    description:
+      'Details on strictly necessary storage, optional analytics, and consent preference management on www.demitechsolutions.com.',
+    breadcrumbName: 'Cookie Policy',
+  },
+  'terms-of-service': {
+    page: 'terms-of-service',
+    path: '/terms-of-service/',
+    hash: '#terms-of-service',
+    title: 'Terms of Service | Demi Tech Solutions Kenya',
+    description:
+      'Terms covering indicative calculator estimates, formal quotations, redeemable consultations, M-Pesa Till 5829259 payments, electrical licensing, and workmanship warranties.',
+    breadcrumbName: 'Terms of Service',
+  },
+  'remote-support-policy': {
+    page: 'remote-support-policy',
+    path: '/remote-support-policy/',
+    hash: '#remote-support-policy',
+    title: 'Remote Support Security Policy | Demi Tech Solutions',
+    description:
+      'Explicit live customer approval, unattended access disabled by default, technician identification, session logging, zero credential storage, and incident escalation.',
+    breadcrumbName: 'Remote Support Policy',
+  },
+  'data-processing-policy': {
+    page: 'data-processing-policy',
+    path: '/data-processing-policy/',
+    hash: '#data-processing-policy',
+    title: 'Data Processing Policy (Controller vs. Processor) | Demi Tech Solutions',
+    description:
+      'Clear Data Controller and Data Processor boundaries for client-owned CCTV, biometric access control, POS, SQL, and ERPNext systems in Kenya.',
+    breadcrumbName: 'Data Processing Policy',
+  },
   'service-networking': {
     page: 'service-networking',
     path: '/services/enterprise-networking/',
@@ -396,6 +479,22 @@ export function getPageFromLocation(): PageView {
   ) {
     return 'calculators';
   }
+  if (normalizedPath === '/remote-it' || normalizedPath === '/remote-support' || normalizedPath === '/services/remote-support') {
+    return 'service-remote-it';
+  }
+  if (normalizedPath === '/support-portal' || normalizedPath === '/tickets' || normalizedPath === '/ticket') {
+    return 'support';
+  }
+  if (normalizedPath === '/contractors' || normalizedPath === '/developers' || normalizedPath === '/solutions/contractors') {
+    return 'contractors';
+  }
+  if (normalizedPath === '/partners' || normalizedPath === '/strategic-partnerships') {
+    return 'partnerships';
+  }
+  if (normalizedPath === '/privacy') return 'privacy-policy';
+  if (normalizedPath === '/cookies') return 'cookie-policy';
+  if (normalizedPath === '/terms') return 'terms-of-service';
+  if (normalizedPath === '/dpa') return 'data-processing-policy';
 
   if (hash && hash in ROUTES) {
     return hash as PageView;

@@ -38,6 +38,7 @@ import { CctvTechnologyId, formatKes } from '../data/cctvPricing.ts';
 import { COMPANY_INFO, KENYA_COUNTIES, buildWhatsappUrl } from '../data/content.ts';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
 import { trackEvent } from '../utils/analytics.ts';
+import { FileCheck2 } from 'lucide-react';
 
 export type CalculatorTabId = 'cctv' | 'solar' | 'networking' | 'pos';
 
@@ -1075,6 +1076,9 @@ export const CalculatorsHub: React.FC<CalculatorsHubProps> = ({
           {activeTab === 'networking' && <NetworkingEstimator />}
           {activeTab === 'pos' && <PosSystemConfigurator />}
 
+          {/* Automated Formal Quotation Request (Pending Human Engineering Approval) */}
+          <CalculatorQuotationRequestForm calculatorType={activeTab} />
+
           {standalonePage && onNavigate && (
             <div className="mt-10 pt-8 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4 text-xs">
               <div className="inline-flex items-center gap-2 text-neutral-600">
@@ -1093,6 +1097,169 @@ export const CalculatorsHub: React.FC<CalculatorsHubProps> = ({
           )}
         </div>
       </section>
+    </div>
+  );
+};
+
+const CALCULATOR_LABELS: Record<CalculatorTabId, string> = {
+  cctv: 'CCTV System',
+  solar: 'Solar & Backup',
+  networking: 'Networking & Wi-Fi',
+  pos: 'POS & Business Automation',
+};
+
+const CalculatorQuotationRequestForm: React.FC<{ calculatorType: CalculatorTabId }> = ({
+  calculatorType,
+}) => {
+  const [customerName, setCustomerName] = useState('');
+  const [company, setCompany] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [location, setLocation] = useState('Kisumu');
+  const [summary, setSummary] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [submittedRef, setSubmittedRef] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (!customerName.trim() || !phone.trim()) {
+      setErrorMsg('Please enter your name and phone/WhatsApp number.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/quotations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          calculatorType,
+          customerName: customerName.trim(),
+          company: company.trim(),
+          phone: phone.trim(),
+          email: email.trim() || undefined,
+          location: location.trim() || 'Kisumu',
+          summary: summary.trim() || `${CALCULATOR_LABELS[calculatorType]} quotation request from interactive estimator`,
+          configuration: { calculatorType, requestedFrom: '/calculators/' },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.id) {
+        setErrorMsg(data.error || 'Could not log your quotation request.');
+      } else {
+        setSubmittedRef(data.id);
+        trackEvent('cta_click', { cta: 'calculator_quote_submitted', calculator: calculatorType });
+      }
+    } catch {
+      setErrorMsg('Network error submitting request. Please retry or use WhatsApp.');
+    }
+    setSubmitting(false);
+  };
+
+  return (
+    <div className="mt-10 border border-neutral-200 bg-neutral-50 p-6 sm:p-8">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-4 border-b border-neutral-200">
+        <div>
+          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#0F766E] font-bold mb-1.5">
+            <FileCheck2 className="w-4 h-4" />
+            <span>Formal Quotation Desk · Human Engineering Review</span>
+          </div>
+          <h3 className="text-xl font-extrabold text-black">
+            Request a Formal {CALCULATOR_LABELS[calculatorType]} Quotation
+          </h3>
+          <p className="text-xs sm:text-sm text-neutral-600 mt-1 max-w-2xl">
+            Calculator figures are indicative only. Submit your requirement to receive a reference number—every final commercial quotation is reviewed and approved by a human engineer.
+          </p>
+        </div>
+      </div>
+
+      {submittedRef ? (
+        <div className="bg-white border border-neutral-300 p-6 text-center space-y-2.5">
+          <CheckCircle2 className="w-10 h-10 text-[#0F766E] mx-auto" />
+          <div className="text-xs font-mono uppercase tracking-widest text-[#0F766E] font-bold">
+            Pending Human Approval
+          </div>
+          <div className="text-2xl font-mono font-extrabold text-black">{submittedRef}</div>
+          <p className="text-xs text-neutral-600 max-w-lg mx-auto">
+            Your quotation request has been saved. Our engineering team will review equipment availability, cabling routes, and site conditions before issuing a binding quote.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSubmittedRef('');
+              setSummary('');
+            }}
+            className="mt-2 px-4 py-2 text-xs font-semibold border border-neutral-300 hover:border-black cursor-pointer"
+          >
+            Submit Another Request
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {errorMsg && (
+            <div className="p-3 bg-red-50 border border-red-300 text-xs font-semibold text-red-900">
+              {errorMsg}
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <input
+              type="text"
+              required
+              placeholder="Full Name *"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              className="px-3.5 py-2.5 min-h-[44px] bg-white border border-neutral-300 text-sm focus:border-[#0F766E] focus:outline-none"
+            />
+            <input
+              type="text"
+              placeholder="Company (Optional)"
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              className="px-3.5 py-2.5 min-h-[44px] bg-white border border-neutral-300 text-sm focus:border-[#0F766E] focus:outline-none"
+            />
+            <input
+              type="tel"
+              required
+              placeholder="Phone / WhatsApp *"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="px-3.5 py-2.5 min-h-[44px] bg-white border border-neutral-300 text-sm focus:border-[#0F766E] focus:outline-none"
+            />
+            <input
+              type="text"
+              placeholder="Site Location (e.g. Kisumu)"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="px-3.5 py-2.5 min-h-[44px] bg-white border border-neutral-300 text-sm focus:border-[#0F766E] focus:outline-none"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <input
+              type="email"
+              placeholder="Email (Optional)"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="px-3.5 py-2.5 min-h-[44px] bg-white border border-neutral-300 text-sm focus:border-[#0F766E] focus:outline-none"
+            />
+            <input
+              type="text"
+              placeholder="Brief system specs / camera count / inverter size / counters"
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              className="sm:col-span-2 px-3.5 py-2.5 min-h-[44px] bg-white border border-neutral-300 text-sm focus:border-[#0F766E] focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="px-6 py-3.5 min-h-[46px] bg-black hover:bg-[#0F766E] disabled:opacity-60 text-white text-xs font-extrabold tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <span>{submitting ? 'SUBMITTING...' : 'SUBMIT FOR HUMAN APPROVAL'}</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </button>
+        </form>
+      )}
     </div>
   );
 };

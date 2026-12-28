@@ -37,7 +37,15 @@ function resolveServerPort(): number {
 const app = express();
 const PORT = resolveServerPort();
 
-app.use(express.json({ limit: '1mb' }));
+const defaultJsonParser = express.json({ limit: '1mb' });
+const supportTicketJsonParser = express.json({ limit: '4mb' });
+app.use((req, res, next) => {
+  if (req.path === '/api/support/tickets') {
+    supportTicketJsonParser(req, res, next);
+    return;
+  }
+  defaultJsonParser(req, res, next);
+});
 
 // Global security headers
 app.use((_req, res, next) => {
@@ -108,6 +116,12 @@ app.use('/api/mpesa/stkpush', createRateLimiter('mpesa_stkpush', 10, 10 * 60 * 1
 app.use('/api/enquiry', createRateLimiter('enquiry', 20, 10 * 60 * 1000));
 app.use('/api/consultations', createRateLimiter('consultations', 20, 10 * 60 * 1000));
 app.use('/api/guide-orders', createRateLimiter('guide_orders', 20, 10 * 60 * 1000));
+app.use('/api/support/tickets', createRateLimiter('support_tickets', 15, 10 * 60 * 1000));
+app.use('/api/support/lookup', createRateLimiter('support_lookup', 30, 10 * 60 * 1000));
+app.use('/api/support/feedback', createRateLimiter('support_feedback', 15, 10 * 60 * 1000));
+app.use('/api/contractors', createRateLimiter('contractors', 15, 10 * 60 * 1000));
+app.use('/api/partnerships', createRateLimiter('partnerships', 15, 10 * 60 * 1000));
+app.use('/api/quotations', createRateLimiter('quotations', 20, 10 * 60 * 1000));
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 const ALLOW_SIM = !IS_PROD || process.env.ALLOW_SIMULATION === 'true';
@@ -1148,10 +1162,102 @@ interface ServerFieldGuideOrder {
   createdAt: string;
 }
 
+interface ServerSupportSessionLog {
+  id: string;
+  technicianId: string;
+  technicianName: string;
+  scope: string;
+  customerApproved: boolean;
+  startedAt: string;
+  endedAt?: string;
+  terminationNote?: string;
+  workSummary: string;
+}
+
+interface ServerSupportTicket {
+  id: string;
+  customerName: string;
+  company?: string;
+  phone: string;
+  email: string;
+  preferredContact: 'WhatsApp' | 'Email' | 'Phone Call';
+  category: string;
+  deviceInfo: string;
+  problemDescription: string;
+  screenshotDataUrl?: string;
+  screenshotName?: string;
+  remoteConsent: boolean;
+  unattendedAccessAllowed: false;
+  urgency: 'Normal' | 'High' | 'Business Critical';
+  escalateOnsite: boolean;
+  status: 'New' | 'Triaged' | 'Awaiting Customer Approval' | 'In Progress' | 'Escalated to On-Site' | 'Resolved' | 'Closed';
+  assignedTechnician?: string;
+  diagnosis?: string;
+  workPerformed?: string;
+  materialsUsed?: string;
+  invoiceAmountKes?: number;
+  invoiceStatus?: 'Not Prepared' | 'Draft' | 'Issued' | 'Paid';
+  sessionLogs?: ServerSupportSessionLog[];
+  feedbackRating?: number;
+  feedbackComment?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ServerContractorRegistration {
+  id: string;
+  companyName: string;
+  contactPerson: string;
+  phone: string;
+  email: string;
+  county: string;
+  role: string;
+  requestTypes: string[];
+  projectScope: string;
+  timeline?: string;
+  status: 'New' | 'Reviewing' | 'Quoted' | 'Approved Partner';
+  createdAt: string;
+}
+
+interface ServerPartnershipEnquiry {
+  id: string;
+  organisation: string;
+  contactPerson: string;
+  email: string;
+  phone?: string;
+  country: string;
+  opportunityAreas: string[];
+  partnershipType: string;
+  message: string;
+  status: 'New' | 'Under Review' | 'Discussion Active';
+  createdAt: string;
+}
+
+interface ServerQuotationRequest {
+  id: string;
+  calculatorType: 'cctv' | 'solar' | 'networking' | 'pos' | 'general';
+  customerName: string;
+  company?: string;
+  phone: string;
+  email?: string;
+  location: string;
+  summary: string;
+  indicativeEstimateKes?: number;
+  configuration: Record<string, unknown>;
+  status: 'Pending Human Approval' | 'Under Review' | 'Final Quote Issued' | 'Closed';
+  adminNotes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface ServerOpsStore {
   enquiries: ServerCustomerEnquiry[];
   consultations: ServerConsultationBooking[];
   guideOrders: ServerFieldGuideOrder[];
+  supportTickets: ServerSupportTicket[];
+  contractors: ServerContractorRegistration[];
+  partnerships: ServerPartnershipEnquiry[];
+  quotationRequests: ServerQuotationRequest[];
   services: Record<string, unknown>[] | null;
   caseStudies: Record<string, unknown>[] | null;
   knowledgeItems: Record<string, unknown>[] | null;
@@ -1162,6 +1268,10 @@ const DEFAULT_OPS_STORE: ServerOpsStore = {
   enquiries: [],
   consultations: [],
   guideOrders: [],
+  supportTickets: [],
+  contractors: [],
+  partnerships: [],
+  quotationRequests: [],
   services: null,
   caseStudies: null,
   knowledgeItems: null,
@@ -1174,6 +1284,71 @@ const opsStore: ServerOpsStore = readJsonFile<ServerOpsStore>(OPS_STORE_FILE, {
 if (!Array.isArray(opsStore.enquiries)) opsStore.enquiries = [];
 if (!Array.isArray(opsStore.consultations)) opsStore.consultations = [];
 if (!Array.isArray(opsStore.guideOrders)) opsStore.guideOrders = [];
+if (!Array.isArray(opsStore.supportTickets)) opsStore.supportTickets = [];
+if (!Array.isArray(opsStore.contractors)) opsStore.contractors = [];
+if (!Array.isArray(opsStore.partnerships)) opsStore.partnerships = [];
+if (!Array.isArray(opsStore.quotationRequests)) opsStore.quotationRequests = [];
+
+function normalizeContactValue(value: string): string {
+  const trimmed = value.trim().toLowerCase();
+  if (trimmed.includes('@')) return trimmed;
+  return trimmed.replace(/[^\d+]/g, '').replace(/^\+?254/, '0');
+}
+
+function generateEnterpriseRef(prefix: string): string {
+  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const tail = Date.now().toString().slice(-5);
+  return `${prefix}-${tail}${rand}`;
+}
+
+function dispatchAutomationWebhook(eventType: string, payload: Record<string, unknown>): void {
+  const targets = [process.env.N8N_WEBHOOK_URL, process.env.CRM_WEBHOOK_URL]
+    .map((u) => (u || '').trim())
+    .filter((u) => {
+      if (!u) return false;
+      try {
+        const parsed = new URL(u);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    });
+
+  if (targets.length === 0) return;
+
+  const secret = (process.env.AUTOMATION_WEBHOOK_SECRET || '').trim();
+  const body = JSON.stringify({ eventType, timestamp: new Date().toISOString(), payload });
+
+  for (const url of targets) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(secret ? { 'X-DemiTech-Webhook-Secret': secret } : {}),
+      },
+      body,
+      signal: controller.signal,
+    })
+      .catch((err) => {
+        console.warn(`[Automation Webhook] Delivery skipped/failed for ${eventType}:`, err instanceof Error ? err.message : err);
+      })
+      .finally(() => clearTimeout(timer));
+  }
+}
+
+function getIntegrationReadiness(): Record<string, boolean> {
+  return {
+    erpnext: Boolean(process.env.ERPNEXT_URL?.trim() && process.env.ERPNEXT_API_KEY?.trim() && process.env.ERPNEXT_API_SECRET?.trim()),
+    n8nWebhook: Boolean(process.env.N8N_WEBHOOK_URL?.trim()),
+    crmWebhook: Boolean(process.env.CRM_WEBHOOK_URL?.trim()),
+    whatsappApi: Boolean(process.env.WHATSAPP_API_TOKEN?.trim() && process.env.WHATSAPP_PHONE_NUMBER_ID?.trim()),
+    smtpEmail: Boolean(process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim()),
+    mpesaDaraja: Boolean(process.env.MPESA_CONSUMER_KEY?.trim() && process.env.MPESA_CONSUMER_SECRET?.trim()),
+    metabase: Boolean(process.env.METABASE_SITE_URL?.trim()),
+  };
+}
 
 function persistOpsStore(): void {
   try {
@@ -1597,6 +1772,419 @@ app.put('/api/admin/seo-settings', requireAdminAuth, (req: Request, res: Respons
   opsStore.seoSettings = seoSettings as Record<string, unknown>;
   persistOpsStore();
   res.json({ success: true });
+});
+
+// -----------------------------------------------------------------------------
+// Enterprise Expansion Endpoints: Support Portal, Contractors, Partnerships & Quotes
+// -----------------------------------------------------------------------------
+
+const ALLOWED_TICKET_STATUSES = new Set([
+  'New',
+  'Triaged',
+  'Awaiting Customer Approval',
+  'In Progress',
+  'Escalated to On-Site',
+  'Resolved',
+  'Closed',
+]);
+
+const ALLOWED_INVOICE_STATUSES = new Set(['Not Prepared', 'Draft', 'Issued', 'Paid']);
+const ALLOWED_QUOTE_STATUSES = new Set(['Pending Human Approval', 'Under Review', 'Final Quote Issued', 'Closed']);
+const ALLOWED_CALC_TYPES = new Set(['cctv', 'solar', 'networking', 'pos', 'general']);
+const FORBIDDEN_CREDENTIAL_KEYS = ['password', 'passcode', 'pin', 'mpesaPin', 'adminPassword', 'remotePassword'];
+
+function ticketMatchesContact(ticket: ServerSupportTicket, rawContact: string): boolean {
+  const needle = normalizeContactValue(rawContact);
+  if (!needle) return false;
+  return (
+    normalizeContactValue(ticket.email) === needle ||
+    normalizeContactValue(ticket.phone) === needle
+  );
+}
+
+app.post('/api/support/tickets', (req: Request, res: Response): void => {
+  try {
+    const b = req.body || {};
+    // Refuse obvious password-like payload fields so credentials are never stored
+    for (const key of FORBIDDEN_CREDENTIAL_KEYS) {
+      if (b[key] !== undefined && String(b[key]).trim() !== '') {
+        res.status(400).json({
+          success: false,
+          error: 'For your security, do not submit passwords, PINs, or remote access codes in support tickets.',
+        });
+        return;
+      }
+    }
+
+    const customerName = String(b.customerName || '').trim().slice(0, 120);
+    const phone = String(b.phone || '').trim().slice(0, 32);
+    const email = String(b.email || '').trim().toLowerCase().slice(0, 140);
+    const problemDescription = String(b.problemDescription || '').trim().slice(0, 3000);
+
+    if (customerName.length < 2 || phone.length < 7 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || problemDescription.length < 5) {
+      res.status(400).json({
+        success: false,
+        error: 'Please provide your name, phone, valid email address, and a clear problem description.',
+      });
+      return;
+    }
+
+    // Strict screenshot validation (PNG / JPEG / WebP base64 <= 2 MB decoded)
+    let screenshotDataUrl: string | undefined;
+    let screenshotName: string | undefined;
+    if (typeof b.screenshotDataUrl === 'string' && b.screenshotDataUrl.trim()) {
+      const rawUrl = b.screenshotDataUrl.trim();
+      const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(rawUrl);
+      if (!match) {
+        res.status(400).json({
+          success: false,
+          error: 'Screenshot must be a valid PNG, JPEG, or WebP image.',
+        });
+        return;
+      }
+      const decodedBytes = Buffer.from(match[2], 'base64').length;
+      if (decodedBytes > 2 * 1024 * 1024) {
+        res.status(400).json({
+          success: false,
+          error: 'Screenshot exceeds the 2 MB maximum file size.',
+        });
+        return;
+      }
+      screenshotDataUrl = rawUrl;
+      screenshotName = String(b.screenshotName || `screenshot.${match[1] === 'jpeg' ? 'jpg' : match[1]}`).trim().slice(0, 100);
+    }
+
+    const nowIso = new Date().toISOString();
+    const ticketId = generateEnterpriseRef('DTS-TKT');
+    const preferredContact: 'WhatsApp' | 'Email' | 'Phone Call' =
+      b.preferredContact === 'Email' || b.preferredContact === 'Phone Call' ? b.preferredContact : 'WhatsApp';
+    const urgency: 'Normal' | 'High' | 'Business Critical' =
+      b.urgency === 'High' || b.urgency === 'Business Critical' ? b.urgency : 'Normal';
+
+    const ticket: ServerSupportTicket = {
+      id: ticketId,
+      customerName,
+      company: b.company ? String(b.company).trim().slice(0, 120) : undefined,
+      phone,
+      email,
+      preferredContact,
+      category: String(b.category || 'Other Technical Issue').trim().slice(0, 80),
+      deviceInfo: String(b.deviceInfo || 'Not specified').trim().slice(0, 240),
+      problemDescription,
+      screenshotDataUrl,
+      screenshotName,
+      remoteConsent: Boolean(b.remoteConsent),
+      unattendedAccessAllowed: false,
+      urgency,
+      escalateOnsite: Boolean(b.escalateOnsite),
+      status: 'New',
+      invoiceStatus: 'Not Prepared',
+      sessionLogs: [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    opsStore.supportTickets = [ticket, ...opsStore.supportTickets].slice(0, 1000);
+    persistOpsStore();
+    dispatchAutomationWebhook('support_ticket.created', {
+      ticketId: ticket.id,
+      customerName: ticket.customerName,
+      category: ticket.category,
+      urgency: ticket.urgency,
+      preferredContact: ticket.preferredContact,
+      remoteConsent: ticket.remoteConsent,
+    });
+
+    res.status(201).json({ success: true, ticketId: ticket.id, status: ticket.status });
+  } catch (err: unknown) {
+    const details = err instanceof Error ? err.message : 'Unknown error';
+    res.status(500).json({ success: false, error: 'Failed to create support ticket', details });
+  }
+});
+
+app.post('/api/support/lookup', (req: Request, res: Response): void => {
+  const ticketId = String(req.body?.ticketId || '').trim().toUpperCase();
+  const contact = String(req.body?.contact || '').trim();
+  if (!ticketId || !contact) {
+    res.status(400).json({ success: false, error: 'Ticket number and matching email or phone are required.' });
+    return;
+  }
+  const found = opsStore.supportTickets.find((t) => t.id.toUpperCase() === ticketId);
+  if (!found || !ticketMatchesContact(found, contact)) {
+    res.status(404).json({ success: false, error: 'No matching ticket found for those details.' });
+    return;
+  }
+
+  // Return minimal public projection without raw screenshot bytes or internal invoice fields
+  const {
+    screenshotDataUrl: _omitScreenshot,
+    invoiceAmountKes: _omitInvAmt,
+    invoiceStatus: _omitInvStatus,
+    ...publicTicket
+  } = found;
+
+  res.json({
+    success: true,
+    ticket: {
+      ...publicTicket,
+      hasScreenshot: Boolean(_omitScreenshot),
+    },
+  });
+});
+
+app.post('/api/support/feedback', (req: Request, res: Response): void => {
+  const ticketId = String(req.body?.ticketId || '').trim().toUpperCase();
+  const contact = String(req.body?.contact || '').trim();
+  const rating = Math.round(Number(req.body?.rating));
+  const comment = String(req.body?.comment || '').trim().slice(0, 600);
+
+  if (!ticketId || !contact || !Number.isFinite(rating) || rating < 1 || rating > 5) {
+    res.status(400).json({ success: false, error: 'Valid ticket number, contact, and rating (1-5) are required.' });
+    return;
+  }
+  const idx = opsStore.supportTickets.findIndex((t) => t.id.toUpperCase() === ticketId);
+  if (idx === -1 || !ticketMatchesContact(opsStore.supportTickets[idx], contact)) {
+    res.status(404).json({ success: false, error: 'Matching ticket not found.' });
+    return;
+  }
+
+  opsStore.supportTickets[idx].feedbackRating = rating;
+  opsStore.supportTickets[idx].feedbackComment = comment;
+  opsStore.supportTickets[idx].updatedAt = new Date().toISOString();
+  persistOpsStore();
+
+  res.json({ success: true, rating });
+});
+
+app.post('/api/contractors', (req: Request, res: Response): void => {
+  const b = req.body || {};
+  const companyName = String(b.companyName || '').trim().slice(0, 140);
+  const contactPerson = String(b.contactPerson || '').trim().slice(0, 120);
+  const phone = String(b.phone || '').trim().slice(0, 32);
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 140);
+  const projectScope = String(b.projectScope || '').trim().slice(0, 2000);
+
+  if (!companyName || !contactPerson || phone.length < 7 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || projectScope.length < 5) {
+    res.status(400).json({ success: false, error: 'Complete company, contact, phone, email, and project scope fields.' });
+    return;
+  }
+
+  const record: ServerContractorRegistration = {
+    id: generateEnterpriseRef('DTS-CTR'),
+    companyName,
+    contactPerson,
+    phone,
+    email,
+    county: String(b.county || 'Kisumu').trim().slice(0, 80),
+    role: String(b.role || 'Main Contractor').trim().slice(0, 80),
+    requestTypes: Array.isArray(b.requestTypes)
+      ? b.requestTypes.slice(0, 12).map((x: unknown) => String(x).trim().slice(0, 80))
+      : [],
+    projectScope,
+    timeline: b.timeline ? String(b.timeline).trim().slice(0, 140) : undefined,
+    status: 'New',
+    createdAt: new Date().toISOString(),
+  };
+
+  opsStore.contractors = [record, ...opsStore.contractors].slice(0, 500);
+  persistOpsStore();
+  dispatchAutomationWebhook('contractor.registered', {
+    id: record.id,
+    companyName: record.companyName,
+    county: record.county,
+    role: record.role,
+  });
+
+  res.status(201).json({ success: true, id: record.id });
+});
+
+app.post('/api/partnerships', (req: Request, res: Response): void => {
+  const b = req.body || {};
+  const organisation = String(b.organisation || '').trim().slice(0, 140);
+  const contactPerson = String(b.contactPerson || '').trim().slice(0, 120);
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 140);
+  const message = String(b.message || '').trim().slice(0, 2500);
+
+  if (!organisation || !contactPerson || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 5) {
+    res.status(400).json({ success: false, error: 'Organisation, contact person, valid email, and message are required.' });
+    return;
+  }
+
+  const record: ServerPartnershipEnquiry = {
+    id: generateEnterpriseRef('DTS-PRT'),
+    organisation,
+    contactPerson,
+    email,
+    phone: b.phone ? String(b.phone).trim().slice(0, 32) : undefined,
+    country: String(b.country || 'Kenya').trim().slice(0, 80),
+    opportunityAreas: Array.isArray(b.opportunityAreas)
+      ? b.opportunityAreas.slice(0, 10).map((x: unknown) => String(x).trim().slice(0, 80))
+      : [],
+    partnershipType: String(b.partnershipType || 'Technology Vendor / OEM').trim().slice(0, 100),
+    message,
+    status: 'New',
+    createdAt: new Date().toISOString(),
+  };
+
+  opsStore.partnerships = [record, ...opsStore.partnerships].slice(0, 500);
+  persistOpsStore();
+  dispatchAutomationWebhook('partnership.enquiry', {
+    id: record.id,
+    organisation: record.organisation,
+    country: record.country,
+    partnershipType: record.partnershipType,
+  });
+
+  res.status(201).json({ success: true, id: record.id });
+});
+
+app.post('/api/quotations', (req: Request, res: Response): void => {
+  const b = req.body || {};
+  const customerName = String(b.customerName || '').trim().slice(0, 120);
+  const phone = String(b.phone || '').trim().slice(0, 32);
+  const email = b.email ? String(b.email).trim().toLowerCase().slice(0, 140) : undefined;
+  const location = String(b.location || 'Kisumu').trim().slice(0, 120);
+  const summary = String(b.summary || '').trim().slice(0, 1200);
+  const calcType = ALLOWED_CALC_TYPES.has(b.calculatorType) ? b.calculatorType : 'general';
+
+  if (!customerName || phone.length < 7 || !summary) {
+    res.status(400).json({ success: false, error: 'Name, phone number, and system summary are required.' });
+    return;
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ success: false, error: 'Please provide a valid email address.' });
+    return;
+  }
+
+  const nowIso = new Date().toISOString();
+  const estRaw = Number(b.indicativeEstimateKes);
+  const record: ServerQuotationRequest = {
+    id: generateEnterpriseRef('DTS-QTE'),
+    calculatorType: calcType,
+    customerName,
+    company: b.company ? String(b.company).trim().slice(0, 120) : undefined,
+    phone,
+    email,
+    location,
+    summary,
+    indicativeEstimateKes: Number.isFinite(estRaw) && estRaw > 0 ? Math.round(estRaw) : undefined,
+    configuration: b.configuration && typeof b.configuration === 'object' && !Array.isArray(b.configuration)
+      ? (b.configuration as Record<string, unknown>)
+      : {},
+    status: 'Pending Human Approval',
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+
+  opsStore.quotationRequests = [record, ...opsStore.quotationRequests].slice(0, 1000);
+  persistOpsStore();
+  dispatchAutomationWebhook('quotation.requested', {
+    id: record.id,
+    calculatorType: record.calculatorType,
+    customerName: record.customerName,
+    location: record.location,
+    indicativeEstimateKes: record.indicativeEstimateKes,
+    status: record.status,
+  });
+
+  res.status(201).json({ success: true, id: record.id, status: record.status });
+});
+
+app.get('/api/admin/support-tickets', requireAdminAuth, (_req: Request, res: Response): void => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ success: true, tickets: opsStore.supportTickets });
+});
+
+app.patch('/api/admin/support-tickets/:id', requireAdminAuth, (req: Request, res: Response): void => {
+  const { id } = req.params;
+  const idx = opsStore.supportTickets.findIndex((t) => t.id === id);
+  if (idx === -1) {
+    res.status(404).json({ success: false, error: 'Support ticket not found.' });
+    return;
+  }
+
+  const patch = req.body || {};
+  const ticket = opsStore.supportTickets[idx];
+  const prevStatus = ticket.status;
+
+  if (patch.status && ALLOWED_TICKET_STATUSES.has(patch.status)) ticket.status = patch.status;
+  if (typeof patch.assignedTechnician === 'string') ticket.assignedTechnician = patch.assignedTechnician.trim().slice(0, 120);
+  if (typeof patch.diagnosis === 'string') ticket.diagnosis = patch.diagnosis.trim().slice(0, 3000);
+  if (typeof patch.workPerformed === 'string') ticket.workPerformed = patch.workPerformed.trim().slice(0, 3000);
+  if (typeof patch.materialsUsed === 'string') ticket.materialsUsed = patch.materialsUsed.trim().slice(0, 1000);
+  if (patch.invoiceAmountKes !== undefined) {
+    const amt = Number(patch.invoiceAmountKes);
+    ticket.invoiceAmountKes = Number.isFinite(amt) && amt >= 0 ? Math.round(amt) : undefined;
+  }
+  if (patch.invoiceStatus && ALLOWED_INVOICE_STATUSES.has(patch.invoiceStatus)) {
+    ticket.invoiceStatus = patch.invoiceStatus;
+  }
+  if (typeof patch.escalateOnsite === 'boolean') ticket.escalateOnsite = patch.escalateOnsite;
+
+  if (patch.newSessionLog && typeof patch.newSessionLog === 'object') {
+    const logInput = patch.newSessionLog as Record<string, unknown>;
+    const technicianName = String(logInput.technicianName || '').trim().slice(0, 100);
+    const scope = String(logInput.scope || '').trim().slice(0, 240);
+    const workSummary = String(logInput.workSummary || '').trim().slice(0, 1000);
+    if (technicianName && scope && workSummary) {
+      const logEntry: ServerSupportSessionLog = {
+        id: generateEnterpriseRef('SES'),
+        technicianId: String(logInput.technicianId || 'DTS-ENG').trim().slice(0, 40),
+        technicianName,
+        scope,
+        customerApproved: Boolean(logInput.customerApproved),
+        startedAt: new Date().toISOString(),
+        endedAt: new Date().toISOString(),
+        workSummary,
+      };
+      ticket.sessionLogs = [logEntry, ...(ticket.sessionLogs || [])].slice(0, 50);
+    }
+  }
+
+  ticket.updatedAt = new Date().toISOString();
+  opsStore.supportTickets[idx] = ticket;
+  persistOpsStore();
+
+  if (ticket.status !== prevStatus) {
+    dispatchAutomationWebhook('support_ticket.status_changed', {
+      ticketId: ticket.id,
+      previousStatus: prevStatus,
+      status: ticket.status,
+      assignedTechnician: ticket.assignedTechnician,
+    });
+  }
+
+  res.json({ success: true, ticket });
+});
+
+app.get('/api/admin/enterprise-records', requireAdminAuth, (_req: Request, res: Response): void => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    success: true,
+    contractors: opsStore.contractors,
+    partnerships: opsStore.partnerships,
+    quotations: opsStore.quotationRequests,
+    integrations: getIntegrationReadiness(),
+  });
+});
+
+app.patch('/api/admin/quotations/:id', requireAdminAuth, (req: Request, res: Response): void => {
+  const { id } = req.params;
+  const idx = opsStore.quotationRequests.findIndex((q) => q.id === id);
+  if (idx === -1) {
+    res.status(404).json({ success: false, error: 'Quotation request not found.' });
+    return;
+  }
+  const patch = req.body || {};
+  if (patch.status && ALLOWED_QUOTE_STATUSES.has(patch.status)) {
+    opsStore.quotationRequests[idx].status = patch.status;
+  }
+  if (typeof patch.adminNotes === 'string') {
+    opsStore.quotationRequests[idx].adminNotes = patch.adminNotes.trim().slice(0, 1500);
+  }
+  opsStore.quotationRequests[idx].updatedAt = new Date().toISOString();
+  persistOpsStore();
+  res.json({ success: true, quotation: opsStore.quotationRequests[idx] });
 });
 
 // -----------------------------------------------------------------------------

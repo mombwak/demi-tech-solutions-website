@@ -11,6 +11,7 @@ import {
   EngagementTrack,
   OutcomeServiceCard,
   PageView,
+  SupportCategory,
 } from './types.ts';
 import { ENGINEERING_DIVISIONS } from './data/divisions.ts';
 import { DIGITAL_FIELD_GUIDES } from './data/content.ts';
@@ -65,6 +66,12 @@ import { InvestorsSection } from './components/InvestorsSection.tsx';
 import { ProposalRequestSection } from './components/ProposalRequestSection.tsx';
 import { Footer } from './components/Footer.tsx';
 import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton.tsx';
+import { RemoteItSupportPage } from './components/RemoteItSupportPage.tsx';
+import { SupportPortalPage } from './components/SupportPortalPage.tsx';
+import { ContractorsDevelopersPage } from './components/ContractorsDevelopersPage.tsx';
+import { PartnershipsPage } from './components/PartnershipsPage.tsx';
+import { LegalPolicyPage } from './components/LegalPolicyPage.tsx';
+import { CookieConsentBanner } from './components/CookieConsentBanner.tsx';
 
 // Code-split modals for fast initial load
 const ConsultationModal = lazy(() =>
@@ -99,6 +106,7 @@ export default function App() {
   );
   const [selectedFieldGuide, setSelectedFieldGuide] = useState<DigitalFieldGuide | null>(null);
   const [selectedCalculatorTab, setSelectedCalculatorTab] = useState<CalculatorTabId>('cctv');
+  const [supportDefaultCategory, setSupportDefaultCategory] = useState<SupportCategory>('Windows Support');
 
   // Live CMS state synced from localStorage and server /api/site-data
   const [cmsServices, setCmsServices] = useState<OutcomeServiceCard[]>(() => getStoredServices());
@@ -203,6 +211,13 @@ export default function App() {
       setAdminModalOpen(true);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartSupportTicket = (category?: SupportCategory) => {
+    if (category) {
+      setSupportDefaultCategory(category);
+    }
+    handleNavigate('support');
   };
 
   const scrollToHomeEnquiry = (serviceName?: string) => {
@@ -450,9 +465,43 @@ export default function App() {
               onOpenConsultation={(div, trk, reg) => openConsultation(div, trk, reg)}
               onOrderGuide={(guide) => setSelectedFieldGuide(guide)}
               onNavigate={(p) => handleNavigate(p)}
+              onStartSupportTicket={(cat) => handleStartSupportTicket(cat)}
             />
             <ContactSection onOpenConsultation={() => openConsultation()} />
           </>
+        )}
+
+        {/* Enterprise Expansion Routes */}
+        {currentPage === 'service-remote-it' && (
+          <RemoteItSupportPage
+            onNavigate={(p) => handleNavigate(p)}
+            onStartSupportTicket={handleStartSupportTicket}
+            onOpenConsultation={(div) => openConsultation(div)}
+          />
+        )}
+
+        {currentPage === 'support' && (
+          <SupportPortalPage
+            key={supportDefaultCategory}
+            onNavigate={(p) => handleNavigate(p)}
+            defaultCategory={supportDefaultCategory}
+          />
+        )}
+
+        {currentPage === 'contractors' && (
+          <ContractorsDevelopersPage onNavigate={(p) => handleNavigate(p)} />
+        )}
+
+        {currentPage === 'partnerships' && (
+          <PartnershipsPage onNavigate={(p) => handleNavigate(p)} />
+        )}
+
+        {(currentPage === 'privacy-policy' ||
+          currentPage === 'cookie-policy' ||
+          currentPage === 'terms-of-service' ||
+          currentPage === 'remote-support-policy' ||
+          currentPage === 'data-processing-policy') && (
+          <LegalPolicyPage policyKey={currentPage} onNavigate={(p) => handleNavigate(p)} />
         )}
 
         {currentPage === 'technician-network' && (
@@ -525,6 +574,9 @@ export default function App() {
 
       {/* Floating WhatsApp Direct Access */}
       <WhatsAppFloatingButton />
+
+      {/* Cookie & Privacy Preferences Banner */}
+      <CookieConsentBanner onNavigate={(p) => handleNavigate(p)} />
     </div>
   );
 }

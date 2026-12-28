@@ -15,6 +15,15 @@ export type PageView =
   | 'service-security'
   | 'cctv-prices'
   | 'calculators'
+  | 'service-remote-it'
+  | 'support'
+  | 'contractors'
+  | 'partnerships'
+  | 'privacy-policy'
+  | 'cookie-policy'
+  | 'terms-of-service'
+  | 'remote-support-policy'
+  | 'data-processing-policy'
   | 'service-networking'
   | 'service-business-systems'
   | 'service-electrical'
@@ -496,3 +505,163 @@ export interface UnifiedPipelineLead {
   createdAt: string;
   updatedAt: string;
 }
+
+// ---------------------------------------------------------------------------
+// Enterprise Expansion: Remote IT Support, Contractors, Partnerships,
+// Quotations, Self-Service Guides, Legal Policies & Cookie Preferences
+// ---------------------------------------------------------------------------
+
+export type SupportTicketStatus =
+  | 'New'
+  | 'Triaged'
+  | 'Awaiting Customer Approval'
+  | 'In Progress'
+  | 'Escalated to On-Site'
+  | 'Resolved'
+  | 'Closed';
+
+export type SupportCategory =
+  | 'Windows Support'
+  | 'Network Support'
+  | 'Email & Cloud'
+  | 'Business Systems (POS / ERP / SQL)'
+  | 'Security & Backup'
+  | 'CCTV / Security Hardware'
+  | 'Solar & Backup Power'
+  | 'Other Technical Issue';
+
+export interface SupportSessionLog {
+  id: string;
+  technicianId: string;
+  technicianName: string;
+  scope: string;
+  customerApproved: boolean;
+  startedAt: string;
+  endedAt?: string;
+  terminationNote?: string;
+  workSummary: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  customerName: string;
+  company?: string;
+  phone: string;
+  email: string;
+  preferredContact: 'WhatsApp' | 'Email' | 'Phone Call';
+  category: SupportCategory;
+  deviceInfo: string;
+  problemDescription: string;
+  screenshotDataUrl?: string;
+  screenshotName?: string;
+  remoteConsent: boolean;
+  unattendedAccessAllowed: false;
+  urgency: 'Normal' | 'High' | 'Business Critical';
+  escalateOnsite: boolean;
+  status: SupportTicketStatus;
+  assignedTechnician?: string;
+  diagnosis?: string;
+  workPerformed?: string;
+  materialsUsed?: string;
+  invoiceAmountKes?: number;
+  invoiceStatus?: 'Not Prepared' | 'Draft' | 'Issued' | 'Paid';
+  sessionLogs?: SupportSessionLog[];
+  feedbackRating?: number;
+  feedbackComment?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContractorRegistration {
+  id: string;
+  companyName: string;
+  contactPerson: string;
+  phone: string;
+  email: string;
+  county: string;
+  role: 'Property Developer' | 'Main Contractor' | 'Electrical Contractor' | 'Architect / QS' | 'Facility Manager' | 'Other';
+  requestTypes: string[];
+  projectScope: string;
+  timeline?: string;
+  status: 'New' | 'Reviewing' | 'Quoted' | 'Approved Partner';
+  createdAt: string;
+}
+
+export interface PartnershipEnquiry {
+  id: string;
+  organisation: string;
+  contactPerson: string;
+  email: string;
+  phone?: string;
+  country: string;
+  opportunityAreas: string[];
+  partnershipType: string;
+  message: string;
+  status: 'New' | 'Under Review' | 'Discussion Active';
+  createdAt: string;
+}
+
+export interface QuotationRequest {
+  id: string;
+  calculatorType: 'cctv' | 'solar' | 'networking' | 'pos' | 'general';
+  customerName: string;
+  company?: string;
+  phone: string;
+  email?: string;
+  location: string;
+  summary: string;
+  indicativeEstimateKes?: number;
+  configuration: Record<string, unknown>;
+  status: 'Pending Human Approval' | 'Under Review' | 'Final Quote Issued' | 'Closed';
+  adminNotes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TroubleshootingGuide {
+  id: string;
+  slug: string;
+  category:
+    | 'Windows & PC'
+    | 'Networking & Wi-Fi'
+    | 'Email & Cloud'
+    | 'POS & ERP'
+    | 'CCTV & Security'
+    | 'Solar & Power'
+    | 'Backups & Access';
+  title: string;
+  summary: string;
+  symptoms: string[];
+  possibleCauses: string[];
+  safeChecks: string[];
+  whenToEscalate: string[];
+  safetyWarning?: string;
+  relatedServiceLabel: string;
+  relatedServicePage: PageView;
+  supportCategory: SupportCategory;
+}
+
+export interface LegalPolicySection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+}
+
+export interface LegalPolicyDocument {
+  page: PageView;
+  slug: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  lastUpdated: string;
+  sections: LegalPolicySection[];
+}
+
+export interface CookiePreferences {
+  necessary: true;
+  analytics: boolean;
+  marketing: boolean;
+  updatedAt: string;
+}
+

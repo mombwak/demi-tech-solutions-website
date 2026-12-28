@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { PageView } from '../types.ts';
 import { COMPANY_INFO } from '../data/content.ts';
 import { getActiveSocialProfiles } from '../data/socialLinks.ts';
@@ -24,8 +24,6 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenConsultation,
   onOpenAdminPortal,
 }) => {
-  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
-
   const handleNav = (page: PageView) => {
     onNavigate(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -171,6 +169,10 @@ export const Footer: React.FC<FooterProps> = ({
                 { label: 'CCTV & Network Stabilization', page: 'service-cctv-stabilization' as PageView },
                 { label: 'Hikvision CCTV Prices (Kenya)', page: 'cctv-prices' as PageView },
                 { label: 'Quotation Calculators', page: 'calculators' as PageView },
+                { label: 'Remote IT Support', page: 'service-remote-it' as PageView },
+                { label: 'Technical Support Portal', page: 'support' as PageView },
+                { label: 'Contractors & Developers', page: 'contractors' as PageView },
+                { label: 'Investors & Partnerships', page: 'partnerships' as PageView },
                 { label: 'Solar Backup Resilience', page: 'service-solar-resilience' as PageView },
                 { label: 'Maintenance & Monitoring SLA', page: 'maintenance' as PageView },
                 { label: 'About Our Engineering', page: 'about' as PageView },
@@ -290,80 +292,72 @@ export const Footer: React.FC<FooterProps> = ({
             © {new Date().getFullYear()} Demi Tech Solutions · {COMPANY_INFO.divisionStatement} · Kenya. All third-party product trademarks belong to their respective owners.
           </div>
 
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setLegalModal('privacy')}
-              className="hover:text-neutral-300 underline underline-offset-2 cursor-pointer"
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-3 gap-y-2">
+            <a
+              href={getPageUrl('privacy-policy')}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('privacy-policy');
+              }}
+              className="hover:text-neutral-200 underline underline-offset-2"
             >
               Privacy Policy
-            </button>
-            <span>·</span>
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={getPageUrl('cookie-policy')}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('cookie-policy');
+              }}
+              className="hover:text-neutral-200 underline underline-offset-2"
+            >
+              Cookie Policy
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={getPageUrl('terms-of-service')}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('terms-of-service');
+              }}
+              className="hover:text-neutral-200 underline underline-offset-2"
+            >
+              Terms of Service
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={getPageUrl('remote-support-policy')}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('remote-support-policy');
+              }}
+              className="hover:text-neutral-200 underline underline-offset-2"
+            >
+              Remote Support Policy
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={getPageUrl('data-processing-policy')}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('data-processing-policy');
+              }}
+              className="hover:text-neutral-200 underline underline-offset-2"
+            >
+              Data Processing Policy
+            </a>
+            <span aria-hidden="true">·</span>
             <button
               type="button"
-              onClick={() => setLegalModal('terms')}
-              className="hover:text-neutral-300 underline underline-offset-2 cursor-pointer"
+              onClick={() => window.dispatchEvent(new CustomEvent('demitech:open-cookie-prefs'))}
+              className="hover:text-[#2DD4BF] underline underline-offset-2 cursor-pointer"
             >
-              Terms of Engagement
+              Cookie Preferences
             </button>
           </div>
         </div>
       </div>
-
-      {/* Legal Dialog */}
-      {legalModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-black max-w-xl w-full p-6 sm:p-8 border border-neutral-300 shadow-2xl max-h-[80vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-neutral-200 pb-3 mb-4">
-              <h4 className="text-base font-extrabold uppercase tracking-wide">
-                {legalModal === 'privacy' ? 'Privacy & Data Protection Notice' : 'Terms of Engineering Engagement'}
-              </h4>
-              <button
-                type="button"
-                onClick={() => setLegalModal(null)}
-                className="p-1 text-neutral-500 hover:text-black font-bold text-xs cursor-pointer"
-              >
-                CLOSE
-              </button>
-            </div>
-
-            <div className="text-xs text-neutral-700 space-y-3 leading-relaxed">
-              {legalModal === 'privacy' ? (
-                <>
-                  <p>
-                    Demi Tech Solutions handles enquiries, assessment requests, and contractor records in accordance with the Kenya Data Protection Act (2019). Submitted details are used strictly to evaluate project scope, schedule technical consultations, and deliver contracted systems.
-                  </p>
-                  <p>
-                    Administrative access credentials, security NVR recordings, and enterprise system databases configured during client projects belong exclusively to the respective client upon project handover.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    <strong>1. Indicative Consultations:</strong> General project enquiries are free. Dedicated remote consultations (KES 2,000) and on-site property assessments (from KES 5,000) provide indicative technical guidance and formal proposals; detailed infrastructure designs are quoted by project scope.
-                  </p>
-                  <p>
-                    <strong>2. Electrical vs Low-Voltage Disciplines:</strong> Low-voltage technology integration is coordinated distinctly from regulated mains electrical installation, which is performed by appropriately licensed personnel where required.
-                  </p>
-                  <p>
-                    <strong>3. Third-Party Software &amp; Trademarks:</strong> Platforms such as ERPNext, Dolibarr, Hikvision, Dahua, MikroTik, and Ubiquiti remain governed by their respective owners and licenses. Demi Tech Solutions provides implementation, configuration, integration, training, and ongoing support.
-                  </p>
-                </>
-              )}
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-neutral-200 text-right">
-              <button
-                type="button"
-                onClick={() => setLegalModal(null)}
-                className="px-4 py-2 text-xs font-bold bg-black text-white hover:bg-[#0F766E] cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </footer>
   );
 };

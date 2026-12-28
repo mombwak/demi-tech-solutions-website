@@ -10,6 +10,10 @@ DirectoryIndex index.html
   RewriteEngine On
   RewriteBase /
 
+  # Preserve Authorization header across PHP-FPM / FastCGI / suPHP on cPanel
+  RewriteCond %{HTTP:Authorization} ^(.*)
+  RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
   # Block direct web access to internal operational folders & logs
   RewriteRule ^(data|db|scripts|\.git)(/.*)?$ - [F,L]
 
@@ -31,6 +35,7 @@ DirectoryIndex index.html
   RewriteRule ^api/mpesa/temporary-credentials/?$ api/mpesa/temporary-credentials.php [L,QSA]
 
   # Route Administrator Authentication API endpoints to PHP handlers in cPanel environments
+  RewriteRule ^api/admin/auth-status/?$ api/admin/auth-status.php [L,QSA]
   RewriteRule ^api/admin/login/?$ api/admin/login.php [L,QSA]
   RewriteRule ^api/admin/verify-session/?$ api/admin/verify-session.php [L,QSA]
   RewriteRule ^api/admin/logout/?$ api/admin/logout.php [L,QSA]
